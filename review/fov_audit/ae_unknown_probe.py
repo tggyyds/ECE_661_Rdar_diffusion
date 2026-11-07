@@ -33,7 +33,8 @@ from obs_mask_io import ObsMaskStore  # noqa: E402
 
 DATA = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
 MASKS = Path.home() / "datasets/zjufast/coloradar_cascade_obsmask_v1"
-AE = Path.home() / "Lotus-range-aware-v2/outputs/lidar_autoencoder_50k/final/lidar_autoencoder.pt"
+AE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "Lotus-range-aware-v2/outputs/lidar_autoencoder_50k/final/lidar_autoencoder.pt"
+TAG = sys.argv[2] if len(sys.argv) > 2 else "old_ae"
 OUT = HERE / "out"
 H, W = 128, 512
 
@@ -89,7 +90,12 @@ def main(n=240):
             z0 = ae.encode(t(rng), t(occ))
             z1 = ae.encode(t(r2), t(o2))
             logit, _ = ae.decode(z0)
+            logit_f, _ = ae.decode(z1)
         p = torch.sigmoid(logit)[0, 0].numpy()
+        pf = torch.sigmoid(logit_f)[0, 0].numpy()
+        rows.setdefault("filled_input_p_occ@HOLE_fillable", []).append(pf[fill].mean() if fill.any() else np.nan)
+        rows.setdefault("filled_input_p_occ@OCC", []).append(pf[occ].mean())
+        rows.setdefault("filled_input_p_occ@FREE", []).append(pf[free].mean() if free.any() else np.nan)
         rows["p_occ@OCC"].append(p[occ].mean())
         rows["p_occ@FREE"].append(p[free].mean() if free.any() else np.nan)
         rows["p_occ@HOLE"].append(p[hole].mean() if hole.any() else np.nan)
@@ -118,7 +124,7 @@ def main(n=240):
     res["hole_pixel_freq_in_band_p99"] = float(np.percentile(hf[band], 99))
     res["hole_column_profile_dominant_period_px"] = float(W / k)
     res["hole_column_profile_peak_to_mean_spectrum"] = float(spec[k] / spec[1:].mean())
-    (OUT / "ae_unknown_probe.json").write_text(json.dumps(res, indent=2))
+    (OUT / f"ae_unknown_probe_{TAG}.json").write_text(json.dumps(res, indent=2))
     print(json.dumps(res, indent=1))
 
     fig, ax = plt.subplots(3, 1, figsize=(10, 7))
@@ -131,8 +137,8 @@ def main(n=240):
     ax[2].bar(range(16), dz_rows / len(frames), color=["tab:blue" if b else "0.6" for b in lat_rows_in_band])
     ax[2].set(title="mean |Δz| per latent row after filling HOLE pixels (blue = rows touching the LiDAR band)", xlabel="latent row (16)", ylabel="|Δz|")
     fig.tight_layout()
-    fig.savefig(OUT / "V2_ae_unknown.png", dpi=160)
-    fig.savefig(OUT / "V2_ae_unknown.pdf")
+    fig.savefig(OUT / f"V2_ae_unknown_{TAG}.png", dpi=160)
+    fig.savefig(OUT / f"V2_ae_unknown_{TAG}.pdf")
 
 
 if __name__ == "__main__":
