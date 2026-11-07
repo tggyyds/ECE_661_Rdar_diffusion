@@ -31,6 +31,7 @@ from radar_ldm.data import LidarAEData  # noqa: E402
 from radar_ldm.geometry import RANGE_MAX_M, spherical_rays  # noqa: E402
 from radar_ldm.lidar_ae import LidarAutoencoder  # noqa: E402
 from radar_ldm.losses import ae_loss  # noqa: E402
+from radar_ldm.xla_compat import patch_strided_convs  # noqa: E402
 
 
 def get_args():
@@ -172,7 +173,12 @@ def main():
                                         prefetch_factor=4 if a.workers > 0 else None,
                                         generator=torch.Generator().manual_seed(a.seed))
     rays = spherical_rays(device=dev)
-    ae = LidarAutoencoder().to(dev)
+    ae = LidarAutoencoder()
+    n_patched = patch_strided_convs(ae) if a.device == "xla" else 0  # exact; see radar_ldm/xla_compat.py
+    run_meta["events"].append({"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                               "event": f"xla_compat.patch_strided_convs applied to {n_patched} layers (exact rewrite)"})
+    (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
+    ae = ae.to(dev)
     opt = torch.optim.AdamW(ae.parameters(), lr=a.lr, weight_decay=a.wd)
     step, log_f = 0, open(out / "train_log.jsonl", "a")
     ck = out / "ckpt_latest.pt"
