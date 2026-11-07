@@ -26,10 +26,14 @@ def _conv3d_s1_slice(self, x):
     return y[..., :: self.stride[0], :: self.stride[1], :: self.stride[2]]
 
 
-def patch_strided_convs(module: nn.Module) -> int:
-    """Patch every strided Conv2d/Conv3d inside `module` in place; returns the number of patched layers."""
+def patch_strided_convs(module: nn.Module, skip=()) -> int:
+    """Patch every strided Conv2d/Conv3d inside `module` in place (except modules in `skip`, e.g. a first layer whose
+    input needs no gradient, so the problematic input-gradient convolution never occurs); returns #patched layers."""
     n = 0
+    skip = {id(s) for s in skip}
     for m in module.modules():
+        if id(m) in skip:
+            continue
         if isinstance(m, nn.Conv2d) and tuple(m.stride) != (1, 1):
             m.forward = types.MethodType(_conv2d_s1_slice, m)
             n += 1

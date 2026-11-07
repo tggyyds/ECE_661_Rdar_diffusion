@@ -85,3 +85,28 @@ class LidarAEData(Dataset):
         r_in, o_in = fill_holes(rng, occ, self.store.hole(seq, fid))
         t = lambda a: torch.from_numpy(np.ascontiguousarray(a, dtype=np.float32))[None]  # noqa: E731
         return t(r_in), t(o_in), t(rng), t(occ), t(valid)
+
+
+def radar_tensor(npz, elev_collapse=False):
+    """[2,128(R),32(E),128(A)] float16: (power, power*Doppler). elev_collapse: mean over elevation, broadcast back
+    (E-ELEVCOLLAPSE control; same shape)."""
+    p = npz["radar_power"].astype(np.float32)
+    d = npz["radar_doppler"].astype(np.float32)
+    r = np.stack((p, p * d))
+    if elev_collapse:
+        r = np.broadcast_to(r.mean(axis=2, keepdims=True), r.shape)
+    return torch.from_numpy(np.ascontiguousarray(r, dtype=np.float16))
+
+
+class RadarLidarData(LidarAEData):
+    """Returns radar [2,128,32,128] fp16, ae_inp_range, ae_inp_occ (hole-filled, for the frozen AE target),
+    gt_range, gt_occ, valid ([1,128,512] float32). Radar is the only model input."""
+
+    def __init__(self, root, mask_root, split, allow_test=False, subset=None, elev_collapse=False):
+        super().__init__(root, mask_root, split, allow_test, subset)
+        self.elev_collapse = elev_collapse
+
+    def __getitem__(self, i):
+        seq, fid = self.frames[i]
+        z = np.load(self.root / seq / "range_image_pairs" / f"{fid}.npz")
+        return (radar_tensor(z, self.elev_collapse),) + super().__getitem__(i)
