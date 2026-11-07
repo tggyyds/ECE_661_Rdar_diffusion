@@ -1,0 +1,15 @@
+== [latency_b1] start 22:29:04
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:476: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:120: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:506: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:510: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+32 {'radar_encoder': {'median_ms': 2.2, 'p95_ms': 2.237, 'compiles_during_timing': 0}, 'denoiser_single_call': {'median_ms': 8.236, 'p95_ms': 8.273, 'compiles_during_timing': 0}, 'decoder': {'median_ms': 3.015, 'p95_ms': 3.047, 'compiles_during_timing': 0}, 'e2e_1steps': {'median_ms': 11.688, 'p95_ms': 11.73, 'compiles_during_timing': 0}, 'e2e_2steps': {'median_ms': 20.116, 'p95_ms': 20.2, 'compiles_during_timing': 0}, 'e2e_5steps': {'median_ms': 45.29, 'p95_ms': 45.339, 'compiles_during_timing': 0}, 'e2e_10steps': {'median_ms': 86.95, 'p95_ms': 87.063, 'compiles_during_timing': 0}, 'e2e_50steps': {'median_ms': 417.617, 'p95_ms': 418.189, 'compiles_during_timing': 0}}
+64 {'radar_encoder': {'median_ms': 2.236, 'p95_ms': 2.255, 'compiles_during_timing': 0}, 'denoiser_single_call': {'median_ms': 8.493, 'p95_ms': 8.593, 'compiles_during_timing': 0}, 'decoder': {'median_ms': 3.06, 'p95_ms': 3.089, 'compiles_during_timing': 0}, 'e2e_1steps': {'median_ms': 12.004, 'p95_ms': 12.032, 'compiles_during_timing': 0}, 'e2e_2steps': {'median_ms': 20.659, 'p95_ms': 20.744, 'compiles_during_timing': 0}, 'e2e_5steps': {'median_ms': 46.538, 'p95_ms': 46.623, 'compiles_during_timing': 0}, 'e2e_10steps': {'median_ms': 89.041, 'p95_ms': 89.196, 'compiles_during_timing': 0}, 'e2e_50steps': {'median_ms': 429.211, 'p95_ms': 429.551, 'compiles_during_timing': 0}}
+128 {'radar_encoder': {'median_ms': 2.337, 'p95_ms': 2.384, 'compiles_during_timing': 0}, 'denoiser_single_call': {'median_ms': 8.645, 'p95_ms': 8.736, 'compiles_during_timing': 0}, 'decoder': {'median_ms': 3.103, 'p95_ms': 3.139, 'compiles_during_timing': 0}, 'e2e_1steps': {'median_ms': 12.076, 'p95_ms': 12.123, 'compiles_during_timing': 0}, 'e2e_2steps': {'median_ms': 20.841, 'p95_ms': 20.898, 'compiles_during_timing': 0}, 'e2e_5steps': {'median_ms': 46.678, 'p95_ms': 46.79, 'compiles_during_timing': 0}, 'e2e_10steps': {'median_ms': 89.778, 'p95_ms': 89.921, 'compiles_during_timing': 0}, 'e2e_50steps': {'median_ms': 432.366, 'p95_ms': 433.616, 'compiles_during_timing': 0}}
+== [latency_b1] ok=True 140.3s
+wrote /mnt/group/probe/j0_20261106_212355/j0_latency.json
+LAT_DONE rc=0

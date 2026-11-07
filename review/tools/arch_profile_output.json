@@ -1,0 +1,39 @@
+{
+  "radar_enc_std(16,32,64)": {
+    "params_M": 0.503488,
+    "GMACs": 4.68189184
+  },
+  "radar_enc_lite(8,16,32)": {
+    "params_M": 0.309248,
+    "GMACs": 1.222639616
+  },
+  "unet_w32": {
+    "params_M": 1.605508,
+    "GMACs_per_step": 0.31430656
+  },
+  "unet_w64": {
+    "params_M": 6.360836,
+    "GMACs_per_step": 1.242021888
+  },
+  "unet_w128": {
+    "params_M": 25.320964,
+    "GMACs_per_step": 4.937678848
+  },
+  "unet_w192": {
+    "params_M": 56.880388,
+    "GMACs_per_step": 11.08697088
+  },
+  "lidar_ae": {
+    "params_M": 2.35751,
+    "encoder_params_M": 1.174916,
+    "decoder_GMACs": 6.053429248,
+    "encoder_GMACs": 3.36068608
+  },
+  "sd2_unet": {
+    "params_M": 867.556804,
+    "GMACs_per_step_16x64": 86.27421696
+  },
+  "lotus_v2_radar_conditioner": {
+    "params_M": 55.355648
+  }
+}

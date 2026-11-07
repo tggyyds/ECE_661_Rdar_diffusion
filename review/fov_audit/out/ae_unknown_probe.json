@@ -1,0 +1,42 @@
+{
+  "p_occ@OCC": 0.9599664211273193,
+  "p_occ@FREE": 0.0012592716515726528,
+  "p_occ@HOLE": 0.24551652371883392,
+  "p_occ@HOLE_fillable": 0.30017226934432983,
+  "rel_latent_change": 0.37991611237327255,
+  "filled_frac": 0.03042291005452474,
+  "frames": 240,
+  "ae_checkpoint": "/home/yt250/Lotus-range-aware-v2/outputs/lidar_autoencoder_50k/final/lidar_autoencoder.pt",
+  "latent_rows_touching_band": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "latent_std_across_frames_in_band_rows": 0.2557675540447235,
+  "latent_std_across_frames_outside_band_rows": 0.11686895787715912,
+  "latent_abs_change_from_hole_fill_per_row": [
+    4.623715911060572,
+    6.673831396736205,
+    7.347921504639089,
+    7.5815861714072526,
+    32.51388303656131,
+    28.388690408319235,
+    19.629511611536145,
+    13.183127516880631,
+    11.425375003367662,
+    12.79147055838257,
+    16.52957879193127,
+    21.658555457834154,
+    19.907387027982622,
+    12.096005259081721,
+    5.411591475363821,
+    2.8681147932074964
+  ],
+  "hole_pixel_freq_in_band_mean": 0.10470414179541197,
+  "hole_pixel_freq_in_band_p99": 0.5083333333333333,
+  "hole_column_profile_dominant_period_px": 512.0,
+  "hole_column_profile_peak_to_mean_spectrum": 10.846586347040262
+}

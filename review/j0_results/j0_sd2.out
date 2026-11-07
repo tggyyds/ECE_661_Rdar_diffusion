@@ -1,0 +1,7 @@
+== [sd2_latency_b1] start 22:31:50
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:526: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:120: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+== [sd2_latency_b1] ok=True 11.2s
+wrote /mnt/group/probe/j0_20261106_212355/j0_sd2.json

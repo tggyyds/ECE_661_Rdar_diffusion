@@ -1,0 +1,10 @@
+== [checkpoint] start 22:12:16
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:433: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+/home/yiwei_tang/venv/lib/python3.10/site-packages/torch/autograd/graph.py:841: UserWarning: aten::cross: an autograd kernel was not registered to the Autograd key(s) but we are trying to backprop through it. This may lead to silently incorrect behavior. This behavior is deprecated and will be removed in a future version of PyTorch. If your operator is differentiable, please ensure you have registered an autograd kernel to the correct Autograd key (e.g. DispatchKey::Autograd, DispatchKey::CompositeImplicitAutograd). If your operator is not differentiable, or to squash this warning and use the previous behavior, please register torch::CppFunction::makeFallthrough() to DispatchKey::Autograd. (Triggered internally at /pytorch/torch/csrc/autograd/autograd_not_implemented_fallback.cpp:62.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home/yiwei_tang/j0_bundle/tools/tpu_probe.py:358: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+== [checkpoint] ok=True 473.2s
+wrote /mnt/group/probe/j0_20261106_212355/j0_ckpt_bs32.json
+CKPT_DONE rc=0

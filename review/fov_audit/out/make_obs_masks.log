@@ -1,0 +1,84 @@
+{
+ "version": "obsmask_v1",
+ "created": "2026-11-06 15:47:16",
+ "runtime_s": 755.8,
+ "classes": {
+  "UNKNOWN": 0,
+  "OCCUPIED": 1,
+  "FREE": 2
+ },
+ "label_rule": "label = OCCUPIED if occ else FREE if free else UNKNOWN",
+ "storage": "per-sequence npz; *_bits = np.packbits(bool[128,512].ravel()) row-major; row 0 = -73.0 deg elevation; col 0 = -78.3 deg azimuth",
+ "constants": {
+  "range_max_m": 7.5896825790464,
+  "azimuth_rad": [
+   -1.3669834137,
+   1.3669834137
+  ],
+  "elevation_rad": [
+   -1.27362585068,
+   1.27362585068
+  ],
+  "lidar_vertical_fov_deg": [
+   -16.2,
+   17.09
+  ],
+  "radar_lidar_baseline_m": 0.21574612951337038,
+  "ray_samples_m": [
+   0.3,
+   7.549999999999998,
+   0.05
+  ],
+  "pixel_half_footprint_rad": 0.010382549542252978,
+  "noise_margin_m": 0.02
+ },
+ "provenance": {
+  "script_sha256": "7fa669be14429227b5c62534a16df293a37707c673beae8f36464169011264ba",
+  "fov_audit_sha256": "f3f0fa20dfea6a5878c1e4fec0f13b0d88eafe67534726ef88e815afc8532115",
+  "manifest_sha256": "717e481b1dcc22554781f62107e72352c8a70f1a75388c2d24d9b8c76f484a62",
+  "splits_sha256": "4dc3bb7fc45b2891f605cd30afc5c3259c9b3f4cfed7b1b9c84f8610a97221c3",
+  "base_to_lidar_sha256": "a040bf65363606fc457e5b8a6965a45705ae490988f9c67eaf67b78ce9ac8842",
+  "base_to_cascade_sha256": "402c276cdd5e1bc76da967139519024df1cb2c33a8575df892fb472e64ffb487"
+ },
+ "static_fov": {
+  "band_any": {
+   "rows": 46,
+   "pixel_frac": 0.344512939453125
+  },
+  "band_far": {
+   "rows": 30,
+   "pixel_frac": 0.231231689453125
+  }
+ },
+ "validation": {
+  "total_frames": 42710,
+  "manifest_frames": 42710,
+  "occ_mismatch_pixels_vs_stored_lidar_mask": 0,
+  "far_pixels_total": 174304979,
+  "far_rejected_by_parallax_check": 33104436,
+  "far_rejected_frac": 0.18992249211653328
+ },
+ "per_split": {
+  "train": {
+   "frames": 29633,
+   "occupied": 0.13370604826122903,
+   "free": 0.04971370684792002,
+   "far_unverified": 0.06167017738106192,
+   "unknown": 0.816580244890851
+  },
+  "test": {
+   "frames": 7882,
+   "occupied": 0.11070424728180606,
+   "free": 0.06082615807588195,
+   "far_unverified": 0.07288575093778249,
+   "unknown": 0.828469594642312
+  },
+  "validation": {
+   "frames": 5195,
+   "occupied": 0.15060010952256528,
+   "free": 0.03887415749161604,
+   "far_unverified": 0.049610212103923544,
+   "unknown": 0.8105257329858186
+  }
+ }
+}

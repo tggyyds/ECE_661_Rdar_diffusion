@@ -1,0 +1,7 @@
+key.txt
+**/__pycache__/
+*.pt
+*.ckpt
+*.tgz
+*.tar
+runs_local/

@@ -1,0 +1,43 @@
+{
+  "frames_checked": 42710,
+  "id_mismatch": 0,
+  "ts_mismatch": 0,
+  "occ_vs_stored_mismatch_pixels": 0,
+  "occ_free_overlap_pixels": 0,
+  "free_not_subset_far_pixels": 0,
+  "free_outside_static_band_pixels": 1148,
+  "per_scene_far_rejected_frac": {
+    "arpg_lab": 0.44105837041184154,
+    "ec_hallways": 0.29900222433580814,
+    "longboard": 0.16558827939727053,
+    "edgar_army": 0.19152692546497715,
+    "edgar_classroom": 0.23926215637814943,
+    "aspen": 0.2151847038793685,
+    "outdoors": 0.14654275089185756
+  },
+  "manifest_frames": 42710,
+  "per_split_fractions": {
+    "train": {
+      "frames": 29633,
+      "occupied": 0.13370604826122903,
+      "free": 0.04971370684792002,
+      "far_unverified": 0.06167017738106192,
+      "unknown": 0.816580244890851
+    },
+    "test": {
+      "frames": 7882,
+      "occupied": 0.11070424728180606,
+      "free": 0.06082615807588195,
+      "far_unverified": 0.07288575093778249,
+      "unknown": 0.828469594642312
+    },
+    "validation": {
+      "frames": 5195,
+      "occupied": 0.15060010952256528,
+      "free": 0.03887415749161604,
+      "far_unverified": 0.049610212103923544,
+      "unknown": 0.8105257329858186
+    }
+  },
+  "passed": true
+}

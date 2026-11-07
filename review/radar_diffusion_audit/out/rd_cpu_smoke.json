@@ -1,0 +1,41 @@
+{
+  "sequence_used": "2_24_2021_aspen_run5",
+  "note": "sanity check only; not a baseline result",
+  "cd_load": {
+    "missing": 0,
+    "unexpected": 0,
+    "params_M": 33.991617,
+    "checkpoint_tensors": 638,
+    "checkpoint_MB": 136.233846
+  },
+  "edm_load": {
+    "missing": 0,
+    "unexpected": 0,
+    "params_M": 33.991617,
+    "checkpoint_tensors": 638,
+    "checkpoint_MB": 136.233846
+  },
+  "gmac_per_network_eval_b1": 26.50775552,
+  "head_config_max_abs_output_diff": 0.6926093101501465,
+  "cpu_seconds_per_onestep_sample_b1_median": 0.9744220972061157,
+  "metrics_inference_script": {
+    "frames": 24,
+    "empty_skipped": 0,
+    "cd_sum": 1.0130105211714622,
+    "cd_mean": 0.5065052605857311,
+    "hd": 4.640588679553995,
+    "f01": 0.4864951249019684,
+    "n_gt": 1183.2083333333333,
+    "n_pred": 932.5
+  },
+  "metrics_training_script": {
+    "frames": 24,
+    "empty_skipped": 0,
+    "cd_sum": 1.0417892139244835,
+    "cd_mean": 0.5208946069622418,
+    "hd": 4.923630346117893,
+    "f01": 0.4869992915731493,
+    "n_gt": 1183.2083333333333,
+    "n_pred": 939.5
+  }
+}

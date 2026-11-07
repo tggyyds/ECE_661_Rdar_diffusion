@@ -1,0 +1,17 @@
+{
+  "probe_version": 2,
+  "started": "2026-11-06 22:20:38",
+  "data_loading": {
+    "ok": true,
+    "local_files": 320,
+    "bucket_cross_region_write_MBps": 1.0126710265093635,
+    "bucket_files": 128,
+    "local_disk_workers4_frames_per_s": 206.6,
+    "local_disk_workers8_frames_per_s": 411.1,
+    "local_disk_workers16_frames_per_s": 2321.1,
+    "bucket_mount_cross_region_workers8_frames_per_s": 153.5,
+    "bucket_mount_cross_region_workers16_frames_per_s": 2389.1,
+    "wall_s": 169.1
+  },
+  "finished": "2026-11-06 22:23:27"
+}

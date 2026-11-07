@@ -1,0 +1,9 @@
+/home/yiwei_tang/j0_bundle/tools/step_breakdown.py:36: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+/home/yiwei_tang/j0_bundle/tools/step_breakdown.py:58: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+no_geom {'s_per_step': 0.1709749460220337, 'warmup_s': 132.78006291389465, 'compiles': 2}
+/home/yiwei_tang/venv/lib/python3.10/site-packages/torch/autograd/graph.py:841: UserWarning: aten::cross: an autograd kernel was not registered to the Autograd key(s) but we are trying to backprop through it. This may lead to silently incorrect behavior. This behavior is deprecated and will be removed in a future version of PyTorch. If your operator is differentiable, please ensure you have registered an autograd kernel to the correct Autograd key (e.g. DispatchKey::Autograd, DispatchKey::CompositeImplicitAutograd). If your operator is not differentiable, or to squash this warning and use the previous behavior, please register torch::CppFunction::makeFallthrough() to DispatchKey::Autograd. (Triggered internally at /pytorch/torch/csrc/autograd/autograd_not_implemented_fallback.cpp:62.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+geom_only {'s_per_step': 0.20543622970581055, 'warmup_s': 148.63878297805786, 'compiles': 9}
+BD_DONE rc=0

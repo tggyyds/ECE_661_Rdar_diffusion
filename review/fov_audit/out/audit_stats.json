@@ -1,0 +1,242 @@
+{
+  "radar": {
+    "virtual_elements": 192,
+    "unique_virtual_elements": 134,
+    "unique_azimuth_positions": 86,
+    "unique_elevation_positions": [
+      0.0,
+      1.0,
+      4.0,
+      6.0
+    ],
+    "elements_per_elevation_position": {
+      "0.0": 86,
+      "1.0": 16,
+      "4.0": 16,
+      "6.0": 16
+    },
+    "azimuth_rayleigh_deg_broadside": 1.3325801242793878,
+    "elevation_rayleigh_deg_broadside": 16.601549599020235,
+    "azimuth_hpbw_deg_broadside": 1.1459346897143063,
+    "elevation_hpbw_deg_broadside": 52.91066611549383,
+    "elevation_peak_sidelobe_db": -2.1932341982746353,
+    "heatmap_bins": {
+      "elevation": 32,
+      "azimuth": 128,
+      "range": 128,
+      "elevation_span_deg": [
+        -73.0,
+        73.0
+      ],
+      "azimuth_span_deg": [
+        -78.3,
+        78.3
+      ],
+      "elevation_bin_spacing": "uniform in sin(el), dsin=0.0617 (~3.5 deg at broadside)",
+      "range_bin_m": 0.0592943951488,
+      "max_range_m": 7.5896825790464
+    }
+  },
+  "lidar_sensor_frame": {
+    "points_per_scan": 65536,
+    "zero_points_in_first_scan": 29167,
+    "elevation_min_deg": -16.200000981087786,
+    "elevation_max_deg": 17.090000964662856,
+    "beam_peaks_detected": 64,
+    "beam_spacing_median_deg": 0.5500000000000043,
+    "azimuth_unique_step_deg_est": 0.3515625
+  },
+  "overlap": {
+    "lidar_origin_in_radar_frame_m": [
+      -0.1401,
+      0.1049,
+      0.1262
+    ],
+    "band_rows_by_range": {
+      "0.5m": [
+        57,
+        95
+      ],
+      "1m": [
+        54,
+        86
+      ],
+      "2m": [
+        52,
+        82
+      ],
+      "4m": [
+        51,
+        80
+      ],
+      "7.58968m": [
+        50,
+        79
+      ]
+    },
+    "band_rows_by_range_deg": {
+      "0.5m": [
+        -7.47,
+        36.2
+      ],
+      "1m": [
+        -10.92,
+        25.86
+      ],
+      "2m": [
+        -13.22,
+        21.26
+      ],
+      "4m": [
+        -14.36,
+        18.96
+      ],
+      "7.58968m": [
+        -15.51,
+        17.81
+      ]
+    },
+    "rows_in_band_any_range": 46,
+    "pixels_in_band_any_range_frac": 0.344512939453125,
+    "rows_in_band_at_rmax": 30
+  },
+  "reproduction_check": [
+    {
+      "sample": "2_23_2021_edgar_classroom_run1/range_image_pairs/000240.npz",
+      "stored_valid": 11990,
+      "audit_pos": 11990,
+      "mismatch_vs_stored": 0,
+      "mismatch_repo_fn_vs_stored": 0,
+      "max_abs_range_diff_m": 0.0018523770063652023
+    },
+    {
+      "sample": "2_23_2021_edgar_army_run3/range_image_pairs/000084.npz",
+      "stored_valid": 11635,
+      "audit_pos": 11635,
+      "mismatch_vs_stored": 0,
+      "mismatch_repo_fn_vs_stored": 0,
+      "max_abs_range_diff_m": 0.0018493022154171257
+    },
+    {
+      "sample": "2_28_2021_outdoors_run7/range_image_pairs/000403.npz",
+      "stored_valid": 2216,
+      "audit_pos": 2216,
+      "mismatch_vs_stored": 0,
+      "mismatch_repo_fn_vs_stored": 0,
+      "max_abs_range_diff_m": 0.0018526378576675384
+    }
+  ],
+  "coverage": {
+    "frames": 1416,
+    "mean_fraction_all_pixels": {
+      "POS": 0.13609783797614317,
+      "FAR": 0.0595317775920286,
+      "HOLE": 0.03548799935033766,
+      "NORET": 0.11402207714016155,
+      "OUTFOV": 0.654860307941329
+    },
+    "mean_fraction_by_split": {
+      "train": {
+        "POS": 0.13332075454863995,
+        "FAR": 0.06149617698897555,
+        "HOLE": 0.03532721433924678,
+        "NORET": 0.11501437722646517,
+        "OUTFOV": 0.6548414768966726
+      },
+      "validation": {
+        "POS": 0.1518695759323408,
+        "FAR": 0.04837547158295254,
+        "HOLE": 0.03640113686615566,
+        "NORET": 0.10838656155568249,
+        "OUTFOV": 0.6549672540628685
+      }
+    },
+    "inside_band_fraction_of_pixels": 0.344512939453125,
+    "mean_fraction_inside_band": {
+      "POS": 0.39390183084078145,
+      "FAR": 0.17212295554944992,
+      "HOLE": 0.1030091914883395,
+      "NORET": 0.33096602212142917
+    },
+    "pos_pixels_outside_band": 25.792372881355934,
+    "rows_with_any_pos_over_sample": [
+      50,
+      93
+    ],
+    "raw_zero_points_per_scan_mean": 18007.110875706214
+  },
+  "protocols": {
+    "original (mask=0 -> empty, all pixels)": {
+      "supervised_pixels": 1.0,
+      "positive": 0.13609783797614317,
+      "labeled_empty": 0.8639021620238568,
+      "labeled_empty_that_is_observed_free (FAR)": 0.0595317775920286,
+      "labeled_empty_that_is_unobserved (OUTFOV)": 0.654860307941329,
+      "labeled_empty_that_is_ambiguous (NORET+HOLE)": 0.14951007649049922
+    },
+    "full FoV + validity mask (POS+FAR supervised)": {
+      "supervised_pixels": 0.19562961556817177,
+      "positive": 0.13609783797614317,
+      "labeled_empty": 0.0595317775920286
+    },
+    "overlap FoV + validity mask": {
+      "rows_kept": 46,
+      "supervised_pixels_of_cropped": null,
+      "note": "same supervised set as full-FoV masking; only the evaluated/visualised region shrinks"
+    }
+  },
+  "radar_elevation_spread_measured": {
+    "frames": 30,
+    "peaks": 1200,
+    "fwhm_deg_median": 23.539801910555873,
+    "fwhm_deg_p25": 14.123881146333519,
+    "fwhm_deg_p75": 51.7875642032229,
+    "note": "FWHM of log-power columns (power is normalised log-power, so FWHM in log domain is wider than linear)"
+  },
+  "example_frames": {
+    "arpg_lab": {
+      "sample": "12_21_2020_arpg_lab_run3/range_image_pairs/000166.npz",
+      "split": "train",
+      "fractions": {
+        "POS": 0.2257232666015625,
+        "FAR": 0.0023193359375,
+        "HOLE": 0.047119140625,
+        "NORET": 0.069610595703125,
+        "OUTFOV": 0.6552276611328125
+      }
+    },
+    "ec_hallways": {
+      "sample": "12_21_2020_ec_hallways_run1/range_image_pairs/000423.npz",
+      "split": "validation",
+      "fractions": {
+        "POS": 0.19854736328125,
+        "FAR": 0.014129638671875,
+        "HOLE": 0.0420684814453125,
+        "NORET": 0.0897674560546875,
+        "OUTFOV": 0.655487060546875
+      }
+    },
+    "longboard": {
+      "sample": "2_22_2021_longboard_run2/range_image_pairs/001095.npz",
+      "split": "train",
+      "fractions": {
+        "POS": 0.099609375,
+        "FAR": 0.096435546875,
+        "HOLE": 0.045654296875,
+        "NORET": 0.1055755615234375,
+        "OUTFOV": 0.6527252197265625
+      }
+    },
+    "outdoors": {
+      "sample": "2_28_2021_outdoors_run4/range_image_pairs/000139.npz",
+      "split": "train",
+      "fractions": {
+        "POS": 0.0468902587890625,
+        "FAR": 0.15399169921875,
+        "HOLE": 0.0327606201171875,
+        "NORET": 0.110870361328125,
+        "OUTFOV": 0.655487060546875
+      }
+    }
+  }
+}

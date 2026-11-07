@@ -1,0 +1,297 @@
+{
+  "probe_version": 2,
+  "started": "2026-11-06 21:23:57",
+  "host": {
+    "ok": true,
+    "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+    "platform": "Linux-6.8.0-1073-gcp-x86_64-with-glibc2.35",
+    "nproc": 44,
+    "disk_root_total_GB": 103.9,
+    "disk_root_free_GB": 97.8,
+    "free_g": "               total        used        free      shared  buff/cache   available\nMem:             172           0         167           0           4         170\nSwap:              0           0           0\n",
+    "df": "Filesystem                    Size  Used Avail Use% Mounted on\n/dev/root                      97G  5.7G   92G   6% /\ntmpfs                          87G     0   87G   0% /dev/shm\ntmpfs                          35G  1.2M   35G   1% /run\ntmpfs                         5.0M     0  5.0M   0% /run/lock\nefivarfs                      256K   18K  234K   8% /sys/firmware/efi/efivars\n/dev/nvme0n1p15               105M  6.1M   99M   6% /boot/efi\nece661-grp-3ccd-c4da2d8ce881  1.0P     0  1.0P   0% /mnt/group\ntmpfs                          18G  4.0K   18G   1% /run/user/1001\n",
+    "lscpu_model": "Model name:                              AMD EPYC 9B14\n",
+    "pip": [
+      "diffusers          0.41.0",
+      "libtpu             0.0.21",
+      "numpy              2.2.6",
+      "scipy              1.15.3",
+      "torch              2.9.0+cpu",
+      "torch-xla          2.9.0",
+      "torchvision        0.24.0+cpu"
+    ],
+    "env_tpu": {
+      "TPU_WORKER_ID": "0",
+      "TPU_SKIP_MDS_QUERY": "1",
+      "CLOUD_TPU_TASK_ID": "0",
+      "TPU_CHIPS_PER_PROCESS_BOUNDS": "1,1,1",
+      "TPU_ACCELERATOR_TYPE": "v6e-1",
+      "TPU_PROCESS_BOUNDS": "1,1,1",
+      "PJRT_DEVICE": "TPU"
+    },
+    "wall_s": 0.2
+  },
+  "jax": {
+    "ok": false,
+    "error": "ModuleNotFoundError(\"No module named 'jax'\")",
+    "trace": "Traceback (most recent call last):\n  File \"/home/yiwei_tang/j0_bundle/tools/tpu_probe.py\", line 56, in run\n    RESULT[name] = {\"ok\": True, **(fn(*a, **k) or {})}\n  File \"/home/yiwei_tang/j0_bundle/tools/tpu_probe.py\", line 151, in jax_check\n    import jax\nModuleNotFoundError: No module named 'jax'\n",
+    "wall_s": 0.0
+  },
+  "torch_xla": {
+    "ok": true,
+    "torch": "2.9.0+cpu",
+    "torch_xla": "2.9.0",
+    "device": "xla:0",
+    "device_kind": "TPU",
+    "memory_at_start": {
+      "bytes_used": 33280,
+      "bytes_limit": 33550237696,
+      "peak_bytes_used": 33280
+    },
+    "wall_s": 3.8
+  },
+  "data_loading": {
+    "ok": false,
+    "error": "PermissionError(1, 'Operation not permitted')",
+    "trace": "Traceback (most recent call last):\n  File \"/home/yiwei_tang/j0_bundle/tools/tpu_probe.py\", line 56, in run\n    RESULT[name] = {\"ok\": True, **(fn(*a, **k) or {})}\n  File \"/home/yiwei_tang/j0_bundle/tools/tpu_probe.py\", line 264, in data_loading\n    shutil.copy(f, bdir / Path(f).name)\n  File \"/usr/lib/python3.10/shutil.py\", line 418, in copy\n    copymode(src, dst, follow_symlinks=follow_symlinks)\n  File \"/usr/lib/python3.10/shutil.py\", line 307, in copymode\n    chmod_func(dst, stat.S_IMODE(st.st_mode))\nPermissionError: [Errno 1] Operation not permitted: '/mnt/group/probe/probe_data_128/000000.npz'\n",
+    "wall_s": 1.8
+  },
+  "ops": {
+    "ok": true,
+    "results": {
+      "conv3d_fwd_bwd_bf16": {
+        "ok": true,
+        "compiles_first": 0,
+        "compiles_repeat": [
+          0
+        ]
+      },
+      "conv3d_range_collapse_k16": {
+        "ok": true,
+        "compiles_first": 0,
+        "compiles_repeat": [
+          0
+        ]
+      },
+      "groupnorm": {
+        "ok": true,
+        "compiles_first": 0,
+        "compiles_repeat": [
+          0
+        ]
+      },
+      "sdpa_fwd_bwd": {
+        "ok": true,
+        "compiles_first": 0,
+        "compiles_repeat": [
+          0
+        ]
+      },
+      "adamw_clip_step": {
+        "ok": true,
+        "compiles_first": 1,
+        "compiles_repeat": [
+          1
+        ]
+      },
+      "ema_foreach_lerp": {
+        "ok": true,
+        "compiles_first": 1,
+        "compiles_repeat": [
+          1
+        ]
+      },
+      "geometry_losses_fwd_bwd(topk+cdist chamfer)": {
+        "ok": true,
+        "compiles_first": 5,
+        "compiles_repeat": [
+          4
+        ]
+      },
+      "grid_sample_5d_fwd_bwd": {
+        "ok": true,
+        "compiles_first": 2,
+        "compiles_repeat": [
+          0
+        ]
+      },
+      "nearest_upsample": {
+        "ok": true,
+        "compiles_first": 0,
+        "compiles_repeat": [
+          0
+        ]
+      },
+      "dynamic_bool_mask_select(expected recompile/slow)": {
+        "ok": true,
+        "compiles_first": 1,
+        "compiles_repeat": [
+          0
+        ]
+      }
+    },
+    "wall_s": 4.8
+  },
+  "recompile": {
+    "ok": true,
+    "bs4_t10": 1,
+    "bs4_t500": 0,
+    "bs4_t999": 0,
+    "bs8_t500": 1,
+    "expectation": "t is a tensor value -> 0 new compiles for bs4_t500/t999; new batch size -> recompile",
+    "wall_s": 1.1
+  },
+  "obs_mask_check": {
+    "ok": true,
+    "host_ms_per_frame_with_mask": 17.808526754379272,
+    "device_batch_shapes": [
+      [
+        8,
+        2,
+        128,
+        32,
+        128
+      ],
+      [
+        8,
+        1,
+        128,
+        512
+      ],
+      [
+        8,
+        1,
+        128,
+        512
+      ],
+      [
+        8,
+        1,
+        128,
+        512
+      ]
+    ],
+    "occupied_outside_valid_pixels": 0.0,
+    "valid_frac": 0.20047378540039062,
+    "occupied_frac": 0.18529319763183594,
+    "bce_masked": 1.3836950063705444,
+    "bce_unmasked": 1.3939870595932007,
+    "masks_change_loss": true,
+    "mask_dir": "/home/yiwei_tang/j0_bundle/masks",
+    "wall_s": 22.9
+  },
+  "train_step_partial": {
+    "w32_bs32": {
+      "width": 32,
+      "batch": 32,
+      "workers": 8,
+      "warmup_3steps_s": 362.36,
+      "compiles_warmup": 10,
+      "device_only_s_per_step": 0.532214093208313,
+      "compiles_timed_device_only": 0,
+      "loss_finite": true,
+      "end_to_end_s_per_step": 0.6068266868591309,
+      "compiles_timed_end_to_end": 0,
+      "memory_after": {
+        "bytes_used": 2285858816,
+        "bytes_limit": 33550237696,
+        "peak_bytes_used": 2538449408
+      },
+      "params_M_trainable": 2.108996
+    },
+    "w128_bs32": {
+      "width": 128,
+      "batch": 32,
+      "workers": 8,
+      "warmup_3steps_s": 371.96,
+      "compiles_warmup": 8,
+      "device_only_s_per_step": 0.5489261269569397,
+      "compiles_timed_device_only": 0,
+      "loss_finite": true,
+      "end_to_end_s_per_step": 0.623735535144806,
+      "compiles_timed_end_to_end": 0,
+      "memory_after": {
+        "bytes_used": 3740598272,
+        "bytes_limit": 33550237696,
+        "peak_bytes_used": 3993188864
+      },
+      "params_M_trainable": 25.824452
+    },
+    "w32_bs64": {
+      "width": 32,
+      "batch": 64,
+      "workers": 8,
+      "warmup_3steps_s": 318.44,
+      "compiles_warmup": 10,
+      "device_only_s_per_step": 0.949037742614746,
+      "compiles_timed_device_only": 0,
+      "loss_finite": true,
+      "end_to_end_s_per_step": 1.199807095527649,
+      "compiles_timed_end_to_end": 0,
+      "memory_after": {
+        "bytes_used": 4404417536,
+        "bytes_limit": 33550237696,
+        "peak_bytes_used": 4909583872
+      },
+      "params_M_trainable": 2.108996
+    }
+  },
+  "train_step": {
+    "ok": true,
+    "w32_bs32": {
+      "width": 32,
+      "batch": 32,
+      "workers": 8,
+      "warmup_3steps_s": 362.36,
+      "compiles_warmup": 10,
+      "device_only_s_per_step": 0.532214093208313,
+      "compiles_timed_device_only": 0,
+      "loss_finite": true,
+      "end_to_end_s_per_step": 0.6068266868591309,
+      "compiles_timed_end_to_end": 0,
+      "memory_after": {
+        "bytes_used": 2285858816,
+        "bytes_limit": 33550237696,
+        "peak_bytes_used": 2538449408
+      },
+      "params_M_trainable": 2.108996
+    },
+    "w128_bs32": {
+      "width": 128,
+      "batch": 32,
+      "workers": 8,
+      "warmup_3steps_s": 371.96,
+      "compiles_warmup": 8,
+      "device_only_s_per_step": 0.5489261269569397,
+      "compiles_timed_device_only": 0,
+      "loss_finite": true,
+      "end_to_end_s_per_step": 0.623735535144806,
+      "compiles_timed_end_to_end": 0,
+      "memory_after": {
+        "bytes_used": 3740598272,
+        "bytes_limit": 33550237696,
+        "peak_bytes_used": 3993188864
+      },
+      "params_M_trainable": 25.824452
+    },
+    "w32_bs64": {
+      "width": 32,
+      "batch": 64,
+      "workers": 8,
+      "warmup_3steps_s": 318.44,
+      "compiles_warmup": 10,
+      "device_only_s_per_step": 0.949037742614746,
+      "compiles_timed_device_only": 0,
+      "loss_finite": true,
+      "end_to_end_s_per_step": 1.199807095527649,
+      "compiles_timed_end_to_end": 0,
+      "memory_after": {
+        "bytes_used": 4404417536,
+        "bytes_limit": 33550237696,
+        "peak_bytes_used": 4909583872
+      },
+      "params_M_trainable": 2.108996
+    },
+    "wall_s": 1434.6
+  }
+}

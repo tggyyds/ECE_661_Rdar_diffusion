@@ -1,0 +1,18 @@
+{
+  "probe_version": 2,
+  "started": "2026-11-06 22:12:16",
+  "checkpoint": {
+    "ok": true,
+    "bucket_save_s": 3.42,
+    "bucket_size_MB": 34.1,
+    "bucket_load_s": 22.03,
+    "local_save_s": 0.11,
+    "local_size_MB": 34.1,
+    "local_load_s": 0.04,
+    "max_abs_param_diff_after_resume": 0.0,
+    "max_abs_adam_exp_avg_diff": 0.0,
+    "resumed_step_loss_finite": true,
+    "wall_s": 473.2
+  },
+  "finished": "2026-11-06 22:20:11"
+}
