@@ -57,6 +57,8 @@ def get_args():
     ap.add_argument("--sync_dir", default=None, help="persistent copy (bucket mount); also used to resume")
     ap.add_argument("--run_id", default=None)
     ap.add_argument("--git_sha", default="unknown")
+    ap.add_argument("--precision", default="fp32", choices=["fp32", "bf16"],
+                    help="fp32 default: bf16 autocast diverged to NaN at step 82 on TPU (J2 debug, 2026-11-07)")
     a = ap.parse_args()
     if a.batch < 32 and a.device == "xla":
         raise SystemExit("batch < 32 is forbidden on TPU (J0 SIGSEGV at batch 8)")
@@ -140,8 +142,8 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     dev, sync, wait, wrap, save = device_tools(a.device, a.compile_cache)
-    autocast = (lambda: torch.autocast("xla", dtype=torch.bfloat16)) if a.device == "xla" else (
-        lambda: torch.autocast("cpu", dtype=torch.bfloat16))
+    use_bf16 = a.precision == "bf16"
+    autocast = (lambda: torch.autocast(a.device if a.device == "xla" else "cpu", dtype=torch.bfloat16, enabled=use_bf16))
     (out / "config.json").write_text(json.dumps(vars(a), indent=2))
     env = {"python": platform.python_version(), "torch": torch.__version__, "host": platform.node(),
            "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -159,7 +161,7 @@ def main():
                 "loss_weights": {"bce": 1.0, "tversky": 1.0, "range_huber": 5.0, "normal": 0.2},
                 "optimizer": {"name": "AdamW", "lr": a.lr, "weight_decay": a.wd, "warmup": a.warmup,
                               "schedule": "linear warmup then cosine to 0.1*lr at max_steps", "grad_clip": 1.0},
-                "precision": "bf16 autocast", "splits_used": ["train", "validation"], "events": []}
+                "precision": a.precision, "splits_used": ["train", "validation"], "events": []}
     (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
     persist(out, a.sync_dir, ["config.json", "run_meta.json"])
 
