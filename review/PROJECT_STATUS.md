@@ -21,9 +21,8 @@ Last update: 2026-11-07 (J2 complete; Gate A awaiting decision). Source of truth
 - New engineering facts: strided-conv input-gradient SIGSEGV (exact workaround in xla_compat.py); bf16 autocast diverged → fp32.
 
 ## Next (no paid work without approval)
-1. J2 → Gate A report (AE quality on V, latent re-check per DATA_PROTOCOL §7, cost).
-2. CPU: Tiny-S/Regression-S model + diffusion training script + evaluation suite + B0 CFAR + temporal loader.
-3. Gate A request: J3 (SD2-Radar-Large eval) + J4 (Tiny-S 30 k with val curve).
+1. Await Gate A decisions (AE-v1 acceptance; J4 approval).
+2. CPU meanwhile: SD2-Radar-Large TPU adapter (J3), full evaluation suite (per-frame OR metrics, τ selection on val, TEST_LOCK), B0 CFAR, temporal-3 loader + pose warp, zero/shuffle validation in train_ldm.
 
 ## Blockers / risks
 - Flex capacity: only europe-west4-a has worked (twice); us-east5 on-demand failed 3 times (charged $0.14 and $0.11).
@@ -38,7 +37,7 @@ Last update: 2026-11-07 (J2 complete; Gate A awaiting decision). Source of truth
 | Available after J0 | 148.21 |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
-Data ✅ · AE ⏳ (J2) · schedules/q_sample/embeddings/samplers ✅ code + tests · radar encoder / tiny U-Net: prototype · losses ✅ code · EMA: pending · training / eval / temporal / ablations: pending.
+Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
 1. Accept AE-v1 (recommended) or retrain J2b.
