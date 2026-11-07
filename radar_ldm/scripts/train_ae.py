@@ -13,7 +13,10 @@ Train + validation splits only; the test split is never opened.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
+import shutil
 import math
 import os
 import sys
@@ -50,6 +53,9 @@ def get_args():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--compile_cache", default=None)
     ap.add_argument("--limit_train", type=int, default=None, help="smoke tests only")
+    ap.add_argument("--sync_dir", default=None, help="persistent copy (bucket mount); also used to resume")
+    ap.add_argument("--run_id", default=None)
+    ap.add_argument("--git_sha", default="unknown")
     a = ap.parse_args()
     if a.batch < 32 and a.device == "xla":
         raise SystemExit("batch < 32 is forbidden on TPU (J0 SIGSEGV at batch 8)")
@@ -71,6 +77,28 @@ def device_tools(kind, cache):
     dev = torch.device("cpu")
     noop = lambda: None  # noqa: E731
     return dev, noop, noop, lambda dl: ([t for t in b] for b in dl), torch.save
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def persist(out, sync_dir, names):
+    """Copy files to persistent storage (gcsfuse: copyfile + rename, no chmod)."""
+    if not sync_dir:
+        return
+    d = Path(sync_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    for n in names:
+        src = Path(out) / n
+        if src.exists():
+            tmp = d / (n + ".tmp")
+            shutil.copyfile(src, tmp)
+            os.replace(tmp, d / n)
 
 
 def lr_at(step, a):
@@ -114,6 +142,25 @@ def main():
     autocast = (lambda: torch.autocast("xla", dtype=torch.bfloat16)) if a.device == "xla" else (
         lambda: torch.autocast("cpu", dtype=torch.bfloat16))
     (out / "config.json").write_text(json.dumps(vars(a), indent=2))
+    env = {"python": platform.python_version(), "torch": torch.__version__, "host": platform.node(),
+           "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    try:
+        import torch_xla
+        env["torch_xla"] = torch_xla.__version__
+    except Exception:
+        pass
+    run_meta = {"run_id": a.run_id or out.name, "job": "J2", "git_sha": a.git_sha, "env": env, "config": vars(a),
+                "dataset": {"root": a.data, "manifest_sha256": sha256(Path(a.data) / "manifest.json"),
+                            "splits_sha256": sha256(Path(a.data) / "splits.json"),
+                            "duplicate_report_sha256": sha256(Path(a.data) / "duplicate_radar_report.json")},
+                "obsmask": {"root": a.masks, "manifest_sha256": sha256(Path(a.masks) / "obs_mask_manifest.json")},
+                "recipe": "AE-v1: hole-filled encoder input; BCE+Tversky on V; Huber(beta 0.05)x5 + normal x0.2 on OCCUPIED",
+                "loss_weights": {"bce": 1.0, "tversky": 1.0, "range_huber": 5.0, "normal": 0.2},
+                "optimizer": {"name": "AdamW", "lr": a.lr, "weight_decay": a.wd, "warmup": a.warmup,
+                              "schedule": "linear warmup then cosine to 0.1*lr at max_steps", "grad_clip": 1.0},
+                "precision": "bf16 autocast", "splits_used": ["train", "validation"], "events": []}
+    (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
+    persist(out, a.sync_dir, ["config.json", "run_meta.json"])
 
     train = LidarAEData(a.data, a.masks, "train")
     if a.limit_train:
@@ -129,6 +176,11 @@ def main():
     opt = torch.optim.AdamW(ae.parameters(), lr=a.lr, weight_decay=a.wd)
     step, log_f = 0, open(out / "train_log.jsonl", "a")
     ck = out / "ckpt_latest.pt"
+    if not ck.exists() and a.sync_dir and (Path(a.sync_dir) / "ckpt_latest.pt").exists():
+        shutil.copyfile(Path(a.sync_dir) / "ckpt_latest.pt", ck)  # resume after a lost VM disk
+        for n in ("train_log.jsonl",):
+            if (Path(a.sync_dir) / n).exists() and not (out / n).exists():
+                shutil.copyfile(Path(a.sync_dir) / n, out / n)
     if ck.exists():
         st = torch.load(ck, map_location="cpu", weights_only=False)
         ae.load_state_dict(st["model"])
@@ -141,8 +193,11 @@ def main():
 
     def checkpoint(tag="latest"):
         t0 = time.time()
+        name = f"ckpt_{tag}.pt"
         save({"model": ae.state_dict(), "opt": opt.state_dict(), "step": step, "config": ae.config_dict()},
-             str(out / f"ckpt_{tag}.pt"))
+             str(out / (name + ".tmp")))
+        os.replace(out / (name + ".tmp"), out / name)  # atomic on the local disk
+        persist(out, a.sync_dir, [name, "train_log.jsonl"])
         return time.time() - t0
 
     t_start, t_last, steps_since = time.time(), time.time(), 0
@@ -202,7 +257,14 @@ def main():
     mean = (s1 / n).cpu()
     std = ((s2 / n).cpu() - mean ** 2).clamp(min=1e-8).sqrt()
     final["latent_stats"] = {"mean": mean.tolist(), "std": std.tolist(), "frames": len(stats_ds)}
+    final["ckpt_final_sha256"] = sha256(out / "ckpt_final.pt")
+    torch.save({"state_dict": {k: v.cpu() for k, v in ae.state_dict().items()}, "config": ae.config_dict(),
+                "latent_stats": final["latent_stats"]}, out / "ae_v1_frozen.pt")  # LidarAutoencoder.load-compatible
+    final["ae_v1_frozen_sha256"] = sha256(out / "ae_v1_frozen.pt")
     (out / "final_metrics.json").write_text(json.dumps({**meta, **final}, indent=2))
+    run_meta["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
+    persist(out, a.sync_dir, ["final_metrics.json", "run_meta.json", "ae_v1_frozen.pt", "ckpt_final.pt", "train_log.jsonl"])
     print(json.dumps({"FINAL": final}), flush=True)
 
 
