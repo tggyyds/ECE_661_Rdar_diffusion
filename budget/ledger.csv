@@ -1,0 +1,10 @@
+date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours,est_cost_usd,source
+2026-11-06,J0,0e463db3ef0447a7,us-east5-a,flex,2,2.70,failed ZONE_RESOURCE_POOL_EXHAUSTED,0.00,0.00,ece661 compute list
+2026-11-06,J0,093b951bd1f57d38,us-east5-b,flex,2,2.70,failed ZONE_RESOURCE_POOL_EXHAUSTED,0.00,0.00,ece661 compute list
+2026-11-06,J0,5dc4bcbf00ac59b6,us-central1-b,flex,2,2.70,refused HTTP 409,0.00,0.00,ece661 compute list
+2026-11-06,J0,(refused),us-east5-a,on-demand,2,5.40,refused HTTP 409,0.00,0.00,CLI output
+2026-11-06,J0,8407f9676bb3fec9,us-east5-b,on-demand,2,5.40,failed after ~3 min running without IP,0.05,0.1434,ece661 compute list
+2026-11-06,J0,215a48b6b351cdc7,europe-west4-a,flex,2,2.70,completed J0 probe,1.22,1.6425,ece661 compute list
+2026-11-07,J2,(refused),us-east5-a,on-demand,3,8.10,refused HTTP 409,0.00,0.00,CLI output
+2026-11-07,J2,a192cd82766eb8a1,us-east5-b,on-demand,3,8.10,failed ~2.5 min after SSH appeared,0.04,0.1076,ece661 compute list
+2026-11-07,J2,42728da5a85004cb,europe-west4-a,flex,3,4.05,RUNNING,,,(update at session end)

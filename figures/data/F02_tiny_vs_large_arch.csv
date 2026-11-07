@@ -1,0 +1,5 @@
+model,enc_params_M,denoiser_params_M,decoder_params_M,conditioner_params_M,enc_GMAC,denoiser_GMAC_per_step,decoder_GMAC
+tiny_s,0.503488,1.605508,1.182594,0.0,4.68189184,0.31430656,6.053429248
+tiny_m,0.503488,6.360836,1.182594,0.0,4.68189184,1.242021888,6.053429248
+tiny_l,0.503488,25.320964,1.182594,0.0,4.68189184,4.937678848,6.053429248
+sd2_radar_large,nan,867.556804,nan,55.355648,nan,86.27421696,nan

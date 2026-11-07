@@ -1,0 +1,93 @@
+[
+  {
+    "id": "F02",
+    "title": "Parameters and GMAC per component",
+    "script": "figures/scripts/F02_tiny_vs_large_arch.py",
+    "kind": "calculated",
+    "status": "final",
+    "outputs": [
+      "figures/out/F02_tiny_vs_large_arch.pdf",
+      "figures/out/F02_tiny_vs_large_arch.svg",
+      "figures/out/F02_tiny_vs_large_arch.png"
+    ],
+    "data": [
+      "figures/data/F02_tiny_vs_large_arch.csv"
+    ],
+    "sources": [
+      "review/tools/arch_profile_output.json"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F04",
+    "title": "Dataset statistics and supervision coverage",
+    "script": "figures/scripts/F04_dataset_stats.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F04_dataset_stats.pdf",
+      "figures/out/F04_dataset_stats.svg",
+      "figures/out/F04_dataset_stats.png"
+    ],
+    "data": [
+      "figures/data/F04_dataset_stats_sequences.csv",
+      "figures/data/F04_dataset_stats_dt.csv"
+    ],
+    "sources": [
+      "coloradar_cascade_full_power_doppler_sync60ms/manifest.json, splits.json",
+      "coloradar_cascade_obsmask_v1/obs_mask_manifest.json"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F06",
+    "title": "AE-v1 training and validation curves",
+    "script": "figures/scripts/F06_ae_training.py",
+    "kind": "measured",
+    "status": "PENDING",
+    "outputs": [],
+    "data": [],
+    "sources": [
+      "results/runs/j2_ae_v1_s0/train_log.jsonl"
+    ],
+    "validation": "missing source(s): /home/yt250/ece661/results/runs/j2_ae_v1_s0/train_log.jsonl"
+  },
+  {
+    "id": "F08",
+    "title": "Linear vs cosine noise schedules",
+    "script": "figures/scripts/F08_noise_schedules.py",
+    "kind": "calculated",
+    "status": "final",
+    "outputs": [
+      "figures/out/F08_noise_schedules.pdf",
+      "figures/out/F08_noise_schedules.svg",
+      "figures/out/F08_noise_schedules.png"
+    ],
+    "data": [
+      "figures/data/F08_noise_schedules.csv"
+    ],
+    "sources": [
+      "radar_ldm/radar_ldm/diffusion.py (schedule definitions)"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F15",
+    "title": "TPU v6e-1 batch-1 latency decomposition",
+    "script": "figures/scripts/F15_latency_decomposition.py",
+    "kind": "measured",
+    "status": "preliminary",
+    "outputs": [
+      "figures/out/F15_latency_decomposition.pdf",
+      "figures/out/F15_latency_decomposition.svg",
+      "figures/out/F15_latency_decomposition.png"
+    ],
+    "data": [
+      "figures/data/F15_latency_decomposition.csv"
+    ],
+    "sources": [
+      "J0 probe 2026-11-06 (review/j0_results/j0_latency.json, j0_sd2.json)"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  }
+]

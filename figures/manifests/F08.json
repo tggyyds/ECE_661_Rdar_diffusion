@@ -1,0 +1,21 @@
+{
+  "id": "F08",
+  "title": "Linear vs cosine noise schedules",
+  "kind": "calculated",
+  "status": "final",
+  "sources": [
+    "radar_ldm/radar_ldm/diffusion.py (schedule definitions)"
+  ],
+  "data_files": {
+    "figures/data/F08_noise_schedules.csv": "08b55f41fa4cb364a483e04738830ca328daf7dd67ea73495f644790cbee64a6"
+  },
+  "outputs": [
+    "figures/out/F08_noise_schedules.pdf",
+    "figures/out/F08_noise_schedules.svg",
+    "figures/out/F08_noise_schedules.png"
+  ],
+  "script": "figures/scripts/F08_noise_schedules.py",
+  "plot_params": {},
+  "git_sha": "cbf41b0",
+  "created_utc": "2026-11-07T20:55:03Z"
+}

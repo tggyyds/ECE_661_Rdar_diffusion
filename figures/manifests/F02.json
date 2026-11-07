@@ -1,0 +1,21 @@
+{
+  "id": "F02",
+  "title": "Parameters and GMAC per component",
+  "kind": "calculated",
+  "status": "final",
+  "sources": [
+    "review/tools/arch_profile_output.json"
+  ],
+  "data_files": {
+    "figures/data/F02_tiny_vs_large_arch.csv": "7cecd5c0b8f7e1e184a54de69d6cd0529cc84e67107abd43adafa4b13811bae5"
+  },
+  "outputs": [
+    "figures/out/F02_tiny_vs_large_arch.pdf",
+    "figures/out/F02_tiny_vs_large_arch.svg",
+    "figures/out/F02_tiny_vs_large_arch.png"
+  ],
+  "script": "figures/scripts/F02_tiny_vs_large_arch.py",
+  "plot_params": {},
+  "git_sha": "cbf41b0",
+  "created_utc": "2026-11-07T20:54:59Z"
+}

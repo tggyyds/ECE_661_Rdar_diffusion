@@ -1,0 +1,23 @@
+{
+  "id": "F04",
+  "title": "Dataset statistics and supervision coverage",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "coloradar_cascade_full_power_doppler_sync60ms/manifest.json, splits.json",
+    "coloradar_cascade_obsmask_v1/obs_mask_manifest.json"
+  ],
+  "data_files": {
+    "figures/data/F04_dataset_stats_sequences.csv": "98779054270eb2b075401ddb94cef2a2a0f5d1af186ce3a2985dd2cc9e6a8469",
+    "figures/data/F04_dataset_stats_dt.csv": "cbaaf9cef45fd677394949cedc3d3212658bea39c8d9fdfd9fd49880b64c1fa0"
+  },
+  "outputs": [
+    "figures/out/F04_dataset_stats.pdf",
+    "figures/out/F04_dataset_stats.svg",
+    "figures/out/F04_dataset_stats.png"
+  ],
+  "script": "figures/scripts/F04_dataset_stats.py",
+  "plot_params": {},
+  "git_sha": "cbf41b0",
+  "created_utc": "2026-11-07T20:55:01Z"
+}
