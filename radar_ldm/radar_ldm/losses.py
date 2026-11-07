@@ -15,8 +15,11 @@ from .geometry import RANGE_MAX_M, range_image_to_points
 def _normals(p):
     dx = p[:, :, :-1, 1:] - p[:, :, :-1, :-1]
     dy = p[:, :, 1:, :-1] - p[:, :, :-1, :-1]
-    n = torch.cross(dx, dy, dim=1)
-    return n / (n.norm(dim=1, keepdim=True) + 1e-6)
+    ax, ay, az = dx.unbind(1)
+    bx, by, bz = dy.unbind(1)
+    n = torch.stack((ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx), 1)  # explicit cross (no aten::cross on XLA)
+    # safe normalisation: d||n||/dn is 0/0 at n = 0 under XLA (eager CPU masks it) -> NaN parameters in J2 attempt 3
+    return n * torch.rsqrt((n * n).sum(1, keepdim=True) + 1e-12)
 
 
 def occupancy_losses(occ_logits, gt_occ, valid, alpha=0.3, beta=0.7):

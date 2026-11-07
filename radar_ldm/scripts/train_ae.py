@@ -228,6 +228,11 @@ def main():
                 rec = {"step": step, "loss": float(loss.detach().cpu()), **{k: float(v.detach().cpu()) for k, v in terms.items()},
                        "lr": lr_at(step, a), "s_per_step": (now - t_last) / steps_since, "elapsed_h": (now - t_start) / 3600}
                 t_last, steps_since = now, 0
+                if not math.isfinite(rec["loss"]):  # never continue silently on a diverged model
+                    log_f.write(json.dumps({"step": step, "event": "NON_FINITE_LOSS", **rec}) + "\n")
+                    log_f.flush()
+                    persist(out, a.sync_dir, ["train_log.jsonl"])
+                    raise RuntimeError(f"non-finite loss at step {step}: {rec}")
                 log_f.write(json.dumps(rec) + "\n")
                 log_f.flush()
                 print(json.dumps(rec), flush=True)
