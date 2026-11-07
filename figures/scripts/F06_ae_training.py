@@ -45,18 +45,19 @@ def plot():
     for k, c in zip(TERMS, cols):
         ax[0].plot(tr["step"], tr[k], color=c, label=k, lw=1)
     ax[0].set(xlabel="step", ylabel="training loss (per term)", yscale="log")
-    ax[0].legend(frameon=False, fontsize=6)
+    ax[0].legend(frameon=False, fontsize=6, loc="upper right", ncol=2)
     ax[1].plot(va["step"], va["OR_IoU"], "o-", color=style.OKABE_ITO["blue"], label="OR-IoU (on V)")
     ax[1].plot(va["step"], va["orig_protocol_IoU"], "s--", color=style.OKABE_ITO["grey"], label="original-protocol IoU")
     ax[1].plot(va["step"], va["UPF_pred_in_unknown_frac"], "^:", color=style.OKABE_ITO["purple"], label="UPF")
     ax[1].set(xlabel="step", ylabel="fraction", ylim=(0, 1))
-    ax[1].legend(frameon=False, fontsize=6)
+    ax[1].legend(frameon=False, fontsize=6, loc="lower right")
     ax[2].plot(va["step"], va["range_MAE_m_on_occupied"], "o-", color=style.OKABE_ITO["vermillion"])
     ax[2].set(xlabel="step", ylabel="range MAE on OCCUPIED (m)")
     fig.tight_layout()
     man = common.export(fig, FIG, [DATA_TR, DATA_VA], "Measured during J2 on TPU v6e-1 (batch 32). Left: training "
                         "loss terms (logged every 100 steps). Middle/right: fixed 1 024-frame validation subset, AE "
                         "oracle at occupancy threshold 0.5; OR-IoU on V = OCCUPIED ∪ verified FREE (DATA_PROTOCOL.md); "
-                        "UPF = fraction of predicted-occupied pixels in UNKNOWN.")
+                        "UPF = fraction of predicted-occupied pixels in UNKNOWN, computed here WITHOUT the static band crop (the crop "
+                        "applied at inference removes the out-of-band share; see GATE_A_REPORT.md).")
     plt.close(fig)
     return man

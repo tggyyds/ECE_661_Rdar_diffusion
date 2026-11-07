@@ -1,0 +1,22 @@
+{
+  "id": "F06",
+  "title": "AE-v1 training and validation curves",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/runs/j2_ae_v1_s0/train_log.jsonl"
+  ],
+  "data_files": {
+    "figures/data/F06_ae_training_train.csv": "a1128756cd7142332c2a92c3b457e6c20a7b9ea507f145934bab23f305205a68",
+    "figures/data/F06_ae_training_val.csv": "2d9e790521fae4e74164a9c99d65ce181ff8151e3c74c6b38b576dbf27f832cd"
+  },
+  "outputs": [
+    "figures/out/F06_ae_training.pdf",
+    "figures/out/F06_ae_training.svg",
+    "figures/out/F06_ae_training.png"
+  ],
+  "script": "figures/scripts/F06_ae_training.py",
+  "plot_params": {},
+  "git_sha": "e7faffe",
+  "created_utc": "2026-11-07T22:18:08Z"
+}

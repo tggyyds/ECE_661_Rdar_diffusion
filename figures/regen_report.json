@@ -44,13 +44,20 @@
     "title": "AE-v1 training and validation curves",
     "script": "figures/scripts/F06_ae_training.py",
     "kind": "measured",
-    "status": "PENDING",
-    "outputs": [],
-    "data": [],
+    "status": "final",
+    "outputs": [
+      "figures/out/F06_ae_training.pdf",
+      "figures/out/F06_ae_training.svg",
+      "figures/out/F06_ae_training.png"
+    ],
+    "data": [
+      "figures/data/F06_ae_training_train.csv",
+      "figures/data/F06_ae_training_val.csv"
+    ],
     "sources": [
       "results/runs/j2_ae_v1_s0/train_log.jsonl"
     ],
-    "validation": "missing source(s): /home/yt250/ece661/results/runs/j2_ae_v1_s0/train_log.jsonl"
+    "validation": "outputs present; data hashed in manifest"
   },
   {
     "id": "F08",

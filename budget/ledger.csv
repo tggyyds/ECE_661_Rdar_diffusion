@@ -7,4 +7,4 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-06,J0,215a48b6b351cdc7,europe-west4-a,flex,2,2.70,completed J0 probe,1.22,1.6425,ece661 compute list
 2026-11-07,J2,(refused),us-east5-a,on-demand,3,8.10,refused HTTP 409,0.00,0.00,CLI output
 2026-11-07,J2,a192cd82766eb8a1,us-east5-b,on-demand,3,8.10,failed ~2.5 min after SSH appeared,0.04,0.1076,ece661 compute list
-2026-11-07,J2,42728da5a85004cb,europe-west4-a,flex,3,4.05,RUNNING,,,(update at session end)
+2026-11-07,J2,42728da5a85004cb,europe-west4-a,flex,3,4.05,completed J2 (4 failed attempts inside session: 2 SIGSEGV, 2 NaN; fixed),1.43,1.935,ece661 compute list

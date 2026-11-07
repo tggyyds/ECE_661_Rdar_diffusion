@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-07 (J2 running). Source of truth for priorities: MASTER_PLAN.md. Runs: EXPERIMENT_REGISTRY.csv. Figures: FIGURE_REGISTRY.csv. Money: ../budget/ledger.csv.
+Last update: 2026-11-07 (J2 complete; Gate A awaiting decision). Source of truth for priorities: MASTER_PLAN.md. Runs: EXPERIMENT_REGISTRY.csv. Figures: FIGURE_REGISTRY.csv. Money: ../budget/ledger.csv.
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -8,10 +8,17 @@ Last update: 2026-11-07 (J2 running). Source of truth for priorities: MASTER_PLA
 - J0 TPU feasibility (europe-west4-a flex, $1.64); batch ≥ 32 rule.
 - Dataset (52 GB) uploaded to the bucket (476 s).
 - `radar_ldm/`: data loader (duplicate exclusion, test lock, hole-filled AE input), masked geometry losses, AE training with provenance / atomic checkpoints / bucket sync / resume, diffusion schedules + DDPM + DDIM samplers — **13/13 CPU unit tests pass** (vs diffusers).
-- Figure infrastructure (`figures/`): F02, F04, F08 final; F15 preliminary (J0 latency, untrained weights).
+- Figure infrastructure (`figures/`): F02, F04, F06, F08 final; F15 preliminary (J0 latency, untrained weights).
+- radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- **J2 AE-v1** — `j2_ae_v1_s0`, session `42728da5a85004cb`, europe-west4-a flex (quote $4.05, 3 h reserved, watchdog hard stop 23:42:42Z). Cap: 20 k steps or 1.9 h of training.
+- Nothing (no TPU session open).
+
+## Latest result — J2 (GATE_A_REPORT.md)
+- AE-v1: validation OR-IoU 0.9991, range MAE 0.0786 m (G2 pass); subset OR-CD 0.045 m, OR-F@0.25 0.987.
+- 52 % of raw AE occupancy falls outside the LiDAR band (removed by the static crop at inference).
+- Latent criterion "hole sensitivity < 5 %" failed (23.6 %) → acceptance decision needed.
+- New engineering facts: strided-conv input-gradient SIGSEGV (exact workaround in xla_compat.py); bf16 autocast diverged → fp32.
 
 ## Next (no paid work without approval)
 1. J2 → Gate A report (AE quality on V, latent re-check per DATA_PROTOCOL §7, cost).
@@ -26,11 +33,14 @@ Last update: 2026-11-07 (J2 running). Source of truth for priorities: MASTER_PLA
 | | $ |
 |---|---|
 | Spent before J2 | 1.79 |
-| J2 attempts so far | 0.11 (us-east5-b on-demand failure) + J2 running |
+| J2 (incl. failed us-east5-b attempt) | 2.04 |
+| **Total spent** | **3.83** — available **146.17** |
 | Available after J0 | 148.21 |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ⏳ (J2) · schedules/q_sample/embeddings/samplers ✅ code + tests · radar encoder / tiny U-Net: prototype · losses ✅ code · EMA: pending · training / eval / temporal / ablations: pending.
 
 ## Decisions needed from you
-None right now (J2 is within its approved limits). The Gate A request will follow J2.
+1. Accept AE-v1 (recommended) or retrain J2b.
+2. Approve J4 (Tiny-S x0/cosine, 30 k, ≤ 7 h, ≤ $9.45 flex).
+3. Optional: cached AE latents.

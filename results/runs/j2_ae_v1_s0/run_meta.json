@@ -1,0 +1,73 @@
+{
+  "run_id": "j2_ae_v1_s0",
+  "job": "J2",
+  "git_sha": "9a3af76",
+  "env": {
+    "python": "3.10.12",
+    "torch": "2.9.0+cpu",
+    "host": "ece661-grp-3ccd-c4da2d8ce881-558698",
+    "started_utc": "2026-11-07T21:24:46Z",
+    "torch_xla": "2.9.0"
+  },
+  "config": {
+    "data": "/home/yiwei_tang/data/coloradar_cascade_full_power_doppler_sync60ms",
+    "masks": "/home/yiwei_tang/data/coloradar_cascade_obsmask_v1",
+    "out": "/home/yiwei_tang/runs/j2_ae_v1_s0",
+    "device": "xla",
+    "batch": 32,
+    "lr": 0.0002,
+    "wd": 0.01,
+    "warmup": 500,
+    "max_steps": 20000,
+    "max_hours": 1.75,
+    "ckpt_every": 1000,
+    "val_every": 2000,
+    "val_subset": 1024,
+    "stats_frames": 2048,
+    "workers": 8,
+    "seed": 0,
+    "compile_cache": "/home/yiwei_tang/xla_cache",
+    "limit_train": null,
+    "sync_dir": "/mnt/group/runs/j2_ae_v1_s0",
+    "run_id": "j2_ae_v1_s0",
+    "git_sha": "9a3af76",
+    "precision": "fp32"
+  },
+  "dataset": {
+    "root": "/home/yiwei_tang/data/coloradar_cascade_full_power_doppler_sync60ms",
+    "manifest_sha256": "717e481b1dcc22554781f62107e72352c8a70f1a75388c2d24d9b8c76f484a62",
+    "splits_sha256": "4dc3bb7fc45b2891f605cd30afc5c3259c9b3f4cfed7b1b9c84f8610a97221c3",
+    "duplicate_report_sha256": "2829fd289511b0a1eab7f0216a83cf765ee093740a4df7695c2ca6d5a37c3a1b"
+  },
+  "obsmask": {
+    "root": "/home/yiwei_tang/data/coloradar_cascade_obsmask_v1",
+    "manifest_sha256": "25f62406cb1225bfb858f459bdca43d98f11c42b406da9b1822d70f1dcb48d06"
+  },
+  "recipe": "AE-v1: hole-filled encoder input; BCE+Tversky on V; Huber(beta 0.05)x5 + normal x0.2 on OCCUPIED",
+  "loss_weights": {
+    "bce": 1.0,
+    "tversky": 1.0,
+    "range_huber": 5.0,
+    "normal": 0.2
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0.01,
+    "warmup": 500,
+    "schedule": "linear warmup then cosine to 0.1*lr at max_steps",
+    "grad_clip": 1.0
+  },
+  "precision": "fp32",
+  "splits_used": [
+    "train",
+    "validation"
+  ],
+  "events": [
+    {
+      "utc": "2026-11-07T21:24:49Z",
+      "event": "xla_compat.patch_strided_convs applied to 3 layers (exact rewrite)"
+    }
+  ],
+  "finished_utc": "2026-11-07T22:13:30Z"
+}

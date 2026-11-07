@@ -1,0 +1,27 @@
+ULIMIT_S=524288
+/home/yiwei_tang/radar_ldm/scripts/train_ae.py:76: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+{"train_frames": 29532, "val_frames": 5176, "val_subset": 1024, "params_M": 2.35751}
+2026-11-07 21:12:59.898495: W torch_xla/csrc/runtime/pjrt_computation_client.cpp:694] Failed to deserialize executable: UNIMPLEMENTED: Deserializing serialized executable not supported.
+2026-11-07 21:13:22.942452: W torch_xla/csrc/runtime/pjrt_computation_client.cpp:694] Failed to deserialize executable: UNIMPLEMENTED: Deserializing serialized executable not supported.
+/home/yiwei_tang/venv/lib/python3.10/site-packages/torch/autograd/graph.py:841: UserWarning: aten::cross: an autograd kernel was not registered to the Autograd key(s) but we are trying to backprop through it. This may lead to silently incorrect behavior. This behavior is deprecated and will be removed in a future version of PyTorch. If your operator is differentiable, please ensure you have registered an autograd kernel to the correct Autograd key (e.g. DispatchKey::Autograd, DispatchKey::CompositeImplicitAutograd). If your operator is not differentiable, or to squash this warning and use the previous behavior, please register torch::CppFunction::makeFallthrough() to DispatchKey::Autograd. (Triggered internally at /pytorch/torch/csrc/autograd/autograd_not_implemented_fallback.cpp:62.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home/yiwei_tang/radar_ldm/scripts/train_ae.py:222: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"step": 1, "loss": 2.155827760696411, "bce": 0.7095983028411865, "tversky": 0.43074196577072144, "range_huber": 0.18444699048995972, "normal": 0.46626219153404236, "lr": 8.000000000000001e-07, "s_per_step": 101.6649968624115, "elapsed_h": 0.0282402769724528}
+{"step": 10, "loss": 1.8986862897872925, "bce": 0.6288160085678101, "tversky": 0.3760530352592468, "range_huber": 0.16003437340259552, "normal": 0.46822699904441833, "lr": 4.4e-06, "s_per_step": 7.7796125411987305, "elapsed_h": 0.047689308325449625}
+{"step": 50, "loss": 0.8396099805831909, "bce": 0.2508065104484558, "tversky": 0.15899889171123505, "range_huber": 0.07145310938358307, "normal": 0.36269500851631165, "lr": 2.04e-05, "s_per_step": 0.2743785858154297, "elapsed_h": 0.0507379592789544}
+{"step": 100, "loss": NaN, "bce": NaN, "tversky": NaN, "range_huber": NaN, "normal": NaN, "lr": 4.0400000000000006e-05, "s_per_step": 0.27181219577789306, "elapsed_h": 0.05451312866475847}
+{"step": 200, "loss": NaN, "bce": NaN, "tversky": NaN, "range_huber": NaN, "normal": NaN, "lr": 8.04e-05, "s_per_step": 0.2716271471977234, "elapsed_h": 0.06205832719802856}
+https://symbolize.stripped_domain/r/?trace=7d9c86c910d7,7d9c86c4251f&map= 
+*** SIGTERM received by PID 19366 (TID 19366) on cpu 43 from PID 20514; stack trace: ***
+PC: @     0x7d9c86c910d7  (unknown)  (unknown)
+    @     0x7d901ea9abc5       1904  (unknown)
+    @     0x7d9c86c42520  (unknown)  (unknown)
+    @              0x1bd  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=7d9c86c910d7,7d901ea9abc4,7d9c86c4251f,1bc&map= 
+E1107 21:16:49.884650   19366 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1107 21:16:49.954431   19366 process_state.cc:808] RAW: Raising signal 15 with default behavior
+Terminated
+TRAIN_RC=143
+J2_DONE

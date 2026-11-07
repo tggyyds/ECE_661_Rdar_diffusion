@@ -1,0 +1,18 @@
+ULIMIT_S=524288
+/home/yiwei_tang/radar_ldm/scripts/train_ae.py:76: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+{"train_frames": 29532, "val_frames": 5176, "val_subset": 1024, "params_M": 2.35751}
+2026-11-07 21:17:33.508751: W torch_xla/csrc/runtime/pjrt_computation_client.cpp:694] Failed to deserialize executable: UNIMPLEMENTED: Deserializing serialized executable not supported.
+/home/yiwei_tang/radar_ldm/scripts/train_ae.py:222: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"step": 1, "loss": 2.1556525230407715, "bce": 0.7095983028411865, "tversky": 0.43074196577072144, "range_huber": 0.18444661796092987, "normal": 0.46539559960365295, "lr": 8.000000000000001e-07, "s_per_step": 39.609283447265625, "elapsed_h": 0.011002578801578946}
+{"step": 10, "loss": 1.8987815380096436, "bce": 0.6288158297538757, "tversky": 0.3760625720024109, "range_huber": 0.16006997227668762, "normal": 0.4677664041519165, "lr": 4.4e-06, "s_per_step": 7.5783313910166425, "elapsed_h": 0.029948407279120553}
+{"step": 50, "loss": 0.8388353586196899, "bce": 0.25073304772377014, "tversky": 0.15901070833206177, "range_huber": 0.07131102681159973, "normal": 0.3626824617385864, "lr": 2.04e-05, "s_per_step": 0.09381836652755737, "elapsed_h": 0.03099083357387119}
+Traceback (most recent call last):
+  File "/home/yiwei_tang/radar_ldm/scripts/train_ae.py", line 283, in <module>
+    main()
+  File "/home/yiwei_tang/radar_ldm/scripts/train_ae.py", line 235, in main
+    raise RuntimeError(f"non-finite loss at step {step}: {rec}")
+RuntimeError: non-finite loss at step 100: {'step': 100, 'loss': nan, 'bce': nan, 'tversky': nan, 'range_huber': nan, 'normal': nan, 'lr': 4.0400000000000006e-05, 's_per_step': 0.09373874187469483, 'elapsed_h': 0.03229276054435306}
+TRAIN_RC=1
+J2_DONE

@@ -1,0 +1,197 @@
+J2_START 2026-11-07T20:50:09Z run=j2_ae_v1_s0 git=cbf41b0
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.10-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /home/yiwei_tang/venv/bin/python3
+
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Selecting previously unselected package python3-pip-whl.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 66845 files and directories currently installed.)
+Preparing to unpack .../python3-pip-whl_22.0.2+dfsg-1ubuntu0.7_all.deb ...
+Unpacking python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../python3-setuptools-whl_59.6.0-1.2ubuntu0.22.04.3_all.deb ...
+Unpacking python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Selecting previously unselected package python3.10-venv.
+Preparing to unpack .../python3.10-venv_3.10.12-1~22.04.18_amd64.deb ...
+Unpacking python3.10-venv (3.10.12-1~22.04.18) ...
+Selecting previously unselected package python3-venv.
+Preparing to unpack .../python3-venv_3.10.6-1~22.04.1_amd64.deb ...
+Unpacking python3-venv (3.10.6-1~22.04.1) ...
+Setting up python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Setting up python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Setting up python3.10-venv (3.10.12-1~22.04.18) ...
+Setting up python3-venv (3.10.6-1~22.04.1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+OK 2.9.0+cpu 2.9.0 TPU
+{"splits": ["train", "validation"], "sequences": 44, "files": 34918, "GB": 45.014869646, "seconds": 336.1, "MBps": 133.92370246308974, "count_mismatch": {}}
+/home/yiwei_tang/radar_ldm/scripts/train_ae.py:75: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+{"train_frames": 29532, "val_frames": 5176, "val_subset": 1024, "params_M": 2.35751}
+/home/yiwei_tang/venv/lib/python3.10/site-packages/torch/autograd/graph.py:841: UserWarning: aten::cross: an autograd kernel was not registered to the Autograd key(s) but we are trying to backprop through it. This may lead to silently incorrect behavior. This behavior is deprecated and will be removed in a future version of PyTorch. If your operator is differentiable, please ensure you have registered an autograd kernel to the correct Autograd key (e.g. DispatchKey::Autograd, DispatchKey::CompositeImplicitAutograd). If your operator is not differentiable, or to squash this warning and use the previous behavior, please register torch::CppFunction::makeFallthrough() to DispatchKey::Autograd. (Triggered internally at /pytorch/torch/csrc/autograd/autograd_not_implemented_fallback.cpp:62.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/home/yiwei_tang/radar_ldm/scripts/train_ae.py:216: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+https://symbolize.stripped_domain/r/?trace=7ca7b6326c83,7ca8fdc4251f,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85&map= 
+*** SIGSEGV STACK OVERFLOW (see go/cppstackoverflow) received by PID 9568 (TID 10070) on cpu 33; stack trace: ***
+PC: @     0x7ca7b6326c83  (unknown)  (unknown)
+    @     0x7ca7bea9abc5       1904  (unknown)
+    @     0x7ca8fdc42520  (unknown)  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @     0x7ca7b6326e86        272  (unknown)
+    @ ... and at least 362 more frames
+https://symbolize.stripped_domain/r/?trace=7ca7b6326c83,7ca7bea9abc4,7ca8fdc4251f,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85,7ca7b6326e85&map= 
+E1107 20:57:54.411953   10070 coredump_hook.cc:301] RAW: Remote crash data gathering hook invoked.
+E1107 20:57:54.411975   10070 coredump_hook.cc:340] RAW: Skipping coredump since rlimit was 0 at process start.
+E1107 20:57:54.412069   10070 client.cc:270] RAW: Coroner client retries enabled, will retry for up to 30 sec.
+E1107 20:57:54.412075   10070 coredump_hook.cc:396] RAW: Sending fingerprint to remote end.
+E1107 20:57:54.412100   10070 coredump_hook.cc:405] RAW: Cannot send fingerprint to Coroner: [NOT_FOUND] stat failed on crash reporting socket /var/google/services/logmanagerd/remote_coredump.socket (Is the listener running?): No such file or directory
+E1107 20:57:54.412106   10070 coredump_hook.cc:457] RAW: Dumping core locally.
+E1107 20:57:54.590938   10070 process_state.cc:808] RAW: Raising signal 11 with default behavior
+/home/yiwei_tang/radar_ldm/scripts/run_j2.sh: line 22:  9568 Segmentation fault      (core dumped) ~/venv/bin/python ~/radar_ldm/scripts/train_ae.py --data ~/data/coloradar_cascade_full_power_doppler_sync60ms --masks ~/data/coloradar_cascade_obsmask_v1 --out ~/runs/$RUN_ID --sync_dir "$SYNC" --run_id "$RUN_ID" --git_sha "${GIT_SHA:-unknown}" --device xla --batch 32 --max_steps ${MAX_STEPS:-20000} --max_hours ${MAX_HOURS:-1.9} --ckpt_every 1000 --val_every 2000 --workers 8 --compile_cache ~/xla_cache
+TRAIN_RC=139
+J2_DONE 2026-11-07T20:57:56Z
