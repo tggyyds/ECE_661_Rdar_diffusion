@@ -1,0 +1,19 @@
+{
+ "version": "latent_cache_ae_v1",
+ "created_utc": "2026-11-08T19:39:54Z",
+ "runtime_s": 178.5,
+ "ae_path": "/home/yt250/ece661/results/runs/j2_ae_v1_s0/ae_v1_frozen.pt",
+ "ae_sha256": "af7fcd9fdc37c0078ae92e66f15c2262497f434c625593fdd64a7c68f6046e2e",
+ "stored": "raw AE latents (NOT standardised), float32, [4,16,64]",
+ "preprocessing": "fill_holes(GT range, GT occupancy, obsmask_v1 HOLE) -> AE.encode (fp32, CPU)",
+ "obsmask_manifest_sha256": "25f62406cb1225bfb858f459bdca43d98f11c42b406da9b1822d70f1dcb48d06",
+ "dataset_manifest_sha256": "717e481b1dcc22554781f62107e72352c8a70f1a75388c2d24d9b8c76f484a62",
+ "splits_sha256": "4dc3bb7fc45b2891f605cd30afc5c3259c9b3f4cfed7b1b9c84f8610a97221c3",
+ "splits": [
+  "train",
+  "validation"
+ ],
+ "frames": 34708,
+ "sequences": 44,
+ "invalidate_if": "any of ae_sha256 / obsmask / dataset manifest / code_sha256 changes"
+}

@@ -1,19 +1,20 @@
 """Train a radar-conditioned latent model (Tiny-S/M/L diffusion or Regression-S) on the frozen AE-v1 latent.
 
 Objective (proposal §1, DATA_PROTOCOL §3/§7, REVISED_RESEARCH_PLAN §3):
-  latent loss  : x0-param ||x0_hat - z0||^2 ; eps-param ||eps_hat - eps||^2 ; regression ||z_hat - z0||^2
-                 restricted to latent rows that touch the static LiDAR band (calibration-derived, DATA_PROTOCOL §7)
-  geometry     : decode x0_hat with the FROZEN AE-v1 decoder -> BCE + Tversky on V, masked range Huber + spherical normal
-                 on OCCUPIED, truncated Chamfer (fixed-size, pred side restricted to V);
-                 per-sample weight 1 (x0, regression) or min(1, SNR(t)) (eps; documented asymmetry)
-  latents      : z0 = AE-v1.encode(hole-filled GT) standardised with the AE-v1 train statistics
-  EMA          : decay 0.999 from --ema_start; validation and saved samplers use EMA weights
-Validation every --val_every steps on a fixed validation subset: DDIM-1 (and --val_ddim) with EMA weights,
-OR-IoU / range MAE / UPF at threshold 0.5. Checkpoints: latest (resume) + preserved every --keep_every steps.
+  latent loss : x0 ||x0_hat - z0||^2 | eps ||eps_hat - eps||^2 | regression ||z_hat - z0||^2,
+                restricted to latent rows touching the static LiDAR band (calibration-derived)
+  geometry    : frozen AE-v1 decoder on x0_hat -> BCE + Tversky on V, masked range Huber + spherical normal on
+                OCCUPIED, truncated Chamfer (pred side in V); weight 1 (x0/regression) or batch-mean min(1, SNR(t)) (eps)
+  targets     : z0 = (AE-v1.encode(hole-filled GT) - mean) / std  (cached or online; identical preprocessing)
+  EMA         : decay 0.999 from --ema_start; validation uses EMA weights
+Validation every --val_every steps on a fixed validation subset (EMA): DDIM-1, DDIM-5 and zero-radar DDIM-1 ->
+per-frame OR metrics (radar_ldm.metrics, static band crop, tau 0.5) saved as CSV; latent validation loss at fixed t.
+Early checks (first 500 steps) -> early_checks.json. Checkpoints: latest every --ckpt_every, kept every --keep_every.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -22,31 +23,33 @@ import platform
 import shutil
 import sys
 import time
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
 import torch
-from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from radar_ldm import diffusion as D  # noqa: E402
-from radar_ldm.data import RadarLidarData  # noqa: E402
+from radar_ldm.data import RadarLidarLatentData  # noqa: E402
 from radar_ldm.geometry import RANGE_MAX_M, spherical_rays  # noqa: E402
 from radar_ldm.lidar_ae import LidarAutoencoder  # noqa: E402
 from radar_ldm.losses import normal_loss, occupancy_losses, range_huber, truncated_chamfer  # noqa: E402
+from radar_ldm.metrics import elevation_bands, frame_metrics  # noqa: E402
 from radar_ldm.models import RadarLatentDenoiser, param_count  # noqa: E402
+from radar_ldm.obs_mask_io import ObsMaskStore  # noqa: E402
 from radar_ldm.xla_compat import patch_strided_convs  # noqa: E402
 
 GEOM_W = {"bce": 1.0, "tversky": 1.0, "range_huber": 5.0, "normal": 0.2, "chamfer": 0.1}
+VAL_T = (50, 250, 500, 750, 950)
 
 
 def get_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True)
-    ap.add_argument("--masks", required=True)
-    ap.add_argument("--ae", required=True, help="ae_v1_frozen.pt (contains latent_stats)")
-    ap.add_argument("--out", required=True)
+    for k in ("--data", "--masks", "--ae", "--out"):
+        ap.add_argument(k, required=True)
+    ap.add_argument("--latent_cache", default=None)
     ap.add_argument("--sync_dir", default=None)
     ap.add_argument("--run_id", default=None)
     ap.add_argument("--job", default="J4")
@@ -66,19 +69,21 @@ def get_args():
     ap.add_argument("--lambda_latent", type=float, default=1.0)
     ap.add_argument("--ema", type=float, default=0.999)
     ap.add_argument("--ema_start", type=int, default=1000)
-    ap.add_argument("--ckpt_every", type=int, default=1000)
+    ap.add_argument("--ckpt_every", type=int, default=2500)
     ap.add_argument("--keep_every", type=int, default=5000)
     ap.add_argument("--val_every", type=int, default=2500)
     ap.add_argument("--val_subset", type=int, default=512)
-    ap.add_argument("--val_ddim", default="1,5")
     ap.add_argument("--precision", default="fp32", choices=["fp32", "bf16"])
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--host_procs", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--compile_cache", default=None)
     ap.add_argument("--limit_train", type=int, default=None)
     a = ap.parse_args()
-    if a.batch < 32 and a.device == "xla":
+    if a.device == "xla" and a.batch < 32:
         raise SystemExit("batch < 32 not validated on TPU")
+    if a.val_subset % a.batch:
+        raise SystemExit("--val_subset must be a multiple of --batch (fixed frame list, drop_last)")
     return a
 
 
@@ -104,6 +109,7 @@ def persist(out, sync_dir, names):
 def device_tools(kind, cache):
     if kind == "xla":
         import torch_xla.core.xla_model as xm
+        import torch_xla.debug.metrics as met
         import torch_xla.distributed.parallel_loader as pl
         if cache:
             try:
@@ -111,10 +117,10 @@ def device_tools(kind, cache):
                 xr.initialize_cache(cache, readonly=False)
             except Exception as e:
                 print("compile cache unavailable:", repr(e), flush=True)
-        dev = xm.xla_device()
-        return dev, xm.mark_step, xm.wait_device_ops, lambda dl: pl.MpDeviceLoader(dl, dev), xm.save
+        compiles = lambda: (met.metric_data("CompileTime") or [0])[0]  # noqa: E731
+        return xm.xla_device(), xm.mark_step, xm.wait_device_ops, lambda dl, d: pl.MpDeviceLoader(dl, d), xm.save, compiles
     noop = lambda: None  # noqa: E731
-    return torch.device("cpu"), noop, noop, lambda dl: ([t for t in b] for b in dl), torch.save
+    return torch.device("cpu"), noop, noop, lambda dl, d: dl, torch.save, lambda: 0
 
 
 def lr_at(step, a):
@@ -124,10 +130,25 @@ def lr_at(step, a):
     return a.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * p)))
 
 
-def latent_band_rows(mask_root):
-    band = np.load(Path(mask_root) / "static_fov.npz")["band_any"]
-    rows = np.array([band[8 * r:8 * r + 8].any() for r in range(16)], dtype=np.float32)
-    return torch.from_numpy(rows).view(1, 1, 16, 1)
+_POOL = {}
+
+
+def _host_metrics(job):
+    """Runs in a host worker: per-frame OR metrics with labels from obsmask_v1."""
+    seq, fid, prob, rng_m, gr, go, mask_root, cfg = job
+    if "store" not in _POOL:
+        _POOL["store"] = ObsMaskStore(mask_root)
+        _POOL["band"] = _POOL["store"].static_band_any
+        _POOL["bands"] = elevation_bands(_POOL["band"])
+        _POOL["far"] = {}
+    st = _POOL["store"]
+    lab = st.label(seq, fid)
+    if seq not in _POOL["far"]:
+        _POOL["far"][seq] = np.load(Path(mask_root) / f"{seq}.npz")["far_bits"]
+    idx, _, _ = st._seq(seq)
+    far = np.unpackbits(_POOL["far"][seq][idx[fid]])[: 128 * 512].reshape(128, 512).astype(bool)
+    m = frame_metrics(prob, rng_m, go, gr, lab == 2, st.hole(seq, fid), far, _POOL["band"], 0.5, _POOL["bands"])
+    return {"config": cfg, "sequence": seq, "frame": fid, **m}
 
 
 def main():
@@ -135,20 +156,27 @@ def main():
     torch.manual_seed(a.seed)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    dev, sync, wait, wrap, save = device_tools(a.device, a.compile_cache)
+    dev, sync, wait, wrap, save, compiles = device_tools(a.device, a.compile_cache)
     use_bf16 = a.precision == "bf16"
     autocast = lambda: torch.autocast(a.device if a.device == "xla" else "cpu", dtype=torch.bfloat16, enabled=use_bf16)  # noqa: E731
 
-    # frozen AE-v1 + latent statistics
-    ae_payload = torch.load(a.ae, map_location="cpu", weights_only=False)
+    ae_sha = sha256(a.ae)
+    payload = torch.load(a.ae, map_location="cpu", weights_only=False)
     ae = LidarAutoencoder.load(a.ae)
     ae.requires_grad_(False)
     ae.eval()
+    ae_checksum0 = float(sum(p.double().abs().sum() for p in ae.parameters()))
     ae = ae.to(dev)
-    stats = ae_payload["latent_stats"]
+    stats = payload["latent_stats"]
+    if a.latent_cache:
+        cm = json.load(open(Path(a.latent_cache) / "latent_cache_manifest.json"))
+        if cm["ae_sha256"] != ae_sha:
+            raise SystemExit("latent cache was built with a different AE checkpoint")
     mu = torch.tensor(stats["mean"]).view(1, 4, 1, 1).to(dev)
     sd = torch.tensor(stats["std"]).view(1, 4, 1, 1).to(dev)
-    lat_w = latent_band_rows(a.masks).to(dev)
+    band = np.load(Path(a.masks) / "static_fov.npz")["band_any"]
+    lat_rows = [bool(band[8 * r:8 * r + 8].any()) for r in range(16)]
+    lat_w = torch.tensor(lat_rows, dtype=torch.float32).view(1, 1, 16, 1).to(dev)
     rays = spherical_rays(device=dev)
     sched = D.make_schedule(a.schedule, 1000)
     abar = sched["alpha_bar"].to(dev)
@@ -159,34 +187,37 @@ def main():
     ema = [p.detach().clone() for p in model.parameters()]
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
 
-    train = RadarLidarData(a.data, a.masks, "train", elev_collapse=a.elev_collapse)
+    train = RadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, elev_collapse=a.elev_collapse)
     if a.limit_train:
         train.frames = train.frames[: a.limit_train]
-    val = RadarLidarData(a.data, a.masks, "validation", subset=a.val_subset, elev_collapse=a.elev_collapse)
+    val = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, subset=a.val_subset, elev_collapse=a.elev_collapse)
+    val.frames = val.frames[: a.val_subset]
     mk = lambda ds, sh: DataLoader(ds, batch_size=a.batch, shuffle=sh, drop_last=True, num_workers=a.workers,  # noqa: E731
                                    persistent_workers=a.workers > 0, prefetch_factor=4 if a.workers > 0 else None,
                                    generator=torch.Generator().manual_seed(a.seed))
     run_meta = {"run_id": a.run_id or out.name, "job": a.job, "git_sha": a.git_sha, "config": vars(a),
                 "env": {"python": platform.python_version(), "torch": torch.__version__, "host": platform.node(),
                         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
-                "params": {"encoder_M": param_count(model.encoder) / 1e6, "denoiser_M": param_count(model.denoiser) / 1e6},
-                "ae": {"path": a.ae, "sha256": sha256(a.ae), "latent_stats": stats},
+                "params_M": {"encoder": param_count(model.encoder) / 1e6, "denoiser": param_count(model.denoiser) / 1e6},
+                "ae": {"path": a.ae, "sha256": ae_sha, "latent_stats": stats},
+                "targets": "latent cache" if a.latent_cache else "online AE-v1 encode", "latent_cache": a.latent_cache,
                 "dataset_manifest_sha256": sha256(Path(a.data) / "manifest.json"),
                 "obsmask_manifest_sha256": sha256(Path(a.masks) / "obs_mask_manifest.json"),
-                "loss": {"lambda_latent": a.lambda_latent, "geometry": GEOM_W,
-                         "eps_geometry_weight": "min(1, SNR(t))" if a.param == "eps" else "1",
-                         "latent_rows": lat_w.flatten().tolist()},
+                "loss": {"lambda_latent": a.lambda_latent, "geometry": GEOM_W, "latent_rows_in_band": lat_rows,
+                         "eps_geometry_weight": "batch-mean min(1, SNR(t))" if a.param == "eps" else "1"},
                 "ema": {"decay": a.ema, "start": a.ema_start}, "xla_compat_patched_layers": n_patch,
-                "train_frames": len(train), "val_subset_frames": len(val), "events": []}
+                "train_frames": len(train), "val_frames": len(val), "val_frames_list": val.frames, "events": []}
+    if a.mode == "diffusion":
+        run_meta["schedule"] = {"name": a.schedule, "T": 1000, "param": a.param}
     (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
     persist(out, a.sync_dir, ["run_meta.json"])
 
     step = 0
     ck = out / "ckpt_latest.pt"
     if not ck.exists() and a.sync_dir and (Path(a.sync_dir) / "ckpt_latest.pt").exists():
-        shutil.copyfile(Path(a.sync_dir) / "ckpt_latest.pt", ck)
-        if (Path(a.sync_dir) / "train_log.jsonl").exists() and not (out / "train_log.jsonl").exists():
-            shutil.copyfile(Path(a.sync_dir) / "train_log.jsonl", out / "train_log.jsonl")
+        for n in ("ckpt_latest.pt", "train_log.jsonl"):
+            if (Path(a.sync_dir) / n).exists():
+                shutil.copyfile(Path(a.sync_dir) / n, out / n)
     if ck.exists():
         st = torch.load(ck, map_location="cpu", weights_only=False)
         model.load_state_dict(st["model"])
@@ -194,147 +225,212 @@ def main():
         for e, v in zip(ema, st["ema"]):
             e.copy_(v.to(dev))
         step = st["step"]
-        print(f"resumed from step {step}", flush=True)
+        run_meta["events"].append({"event": "resumed", "step": step})
     log_f = open(out / "train_log.jsonl", "a")
 
-    def encode_target(inp_r, inp_o):
+    def log(rec):
+        log_f.write(json.dumps(rec) + "\n")
+        log_f.flush()
+        print(json.dumps(rec), flush=True)
+
+    def target(lat):
+        if a.latent_cache:
+            return (lat - mu) / sd
         with torch.no_grad():
-            return (ae.encode(inp_r, inp_o) - mu) / sd
+            return (ae.encode(lat[:, :1], lat[:, 1:]) - mu) / sd
 
-    def decode(z_std):
-        return ae.decode(z_std * sd + mu)
-
-    def geometry(z_std_hat, gt_r, gt_o, valid, w):
-        logits, rng = decode(z_std_hat)
-        lo, rg = logits.float(), rng.float()
-        bce, tv = occupancy_losses(lo, gt_o, valid)
-        terms = {"bce": bce, "tversky": tv, "range_huber": range_huber(rg, gt_r, gt_o),
-                 "normal": normal_loss(rg, gt_r, gt_o, rays), "chamfer": truncated_chamfer(lo, rg, gt_r, gt_o, valid, rays)}
-        return terms
+    def geometry(x0_hat, gr, go, va):
+        lo, rg = ae.decode(x0_hat * sd + mu)
+        lo, rg = lo.float(), rg.float()
+        bce, tv = occupancy_losses(lo, go, va)
+        return {"bce": bce, "tversky": tv, "range_huber": range_huber(rg, gr, go),
+                "normal": normal_loss(rg, gr, go, rays), "chamfer": truncated_chamfer(lo, rg, gr, go, va, rays)}
 
     def checkpoint(tag):
         name = f"ckpt_{tag}.pt"
         save({"model": model.state_dict(), "opt": opt.state_dict(), "ema": ema, "step": step,
-              "config": model.config_dict(), "args": vars(a)}, str(out / (name + ".tmp")))
+              "config": model.config_dict(), "args": vars(a), "ae_sha256": ae_sha}, str(out / (name + ".tmp")))
         os.replace(out / (name + ".tmp"), out / name)
         persist(out, a.sync_dir, [name, "train_log.jsonl"])
 
+    pool = Pool(a.host_procs)
+
     @torch.no_grad()
     def validate():
+        t_v = time.time()
         live = [p.detach().clone() for p in model.parameters()]
         for p, e in zip(model.parameters(), ema):
             p.copy_(e)
         model.eval()
-        res = {}
-        budgets = [int(x) for x in a.val_ddim.split(",")] if a.mode == "diffusion" else [1]
-        for n in budgets:
-            acc = None
+        cfgs = [("ddim1", 1, False), ("ddim5", 5, False), ("ddim1_zero_radar", 1, True)] if a.mode == "diffusion" \
+            else [("regression", 1, False), ("regression_zero_radar", 1, True)]
+        jobs, vloss, n_b = [], {t: 0.0 for t in VAL_T}, 0
+        for name, n, zero in cfgs:
             g = torch.Generator().manual_seed(1234)
-            for radar, ir, io, gr, go, va in wrap(mk(val, False)):
+            for radar, lat, gr, go, va, idx in wrap(mk(val, False), dev):
+                radar = torch.zeros_like(radar) if zero else radar
+                z0 = target(lat)
                 with autocast():
                     feats = model.encode_radar(radar.float())
-                    noise = torch.randn(radar.shape[0], 4, 16, 64, generator=g).to(dev)
+                    noise = torch.randn(z0.shape, generator=g).to(dev)
                     if a.mode == "regression":
-                        z = model.denoise(noise, torch.zeros(radar.shape[0], dtype=torch.long, device=dev), feats)
+                        z = model.denoise(noise, torch.zeros(z0.shape[0], dtype=torch.long, device=dev), feats)
                     else:
-                        z = D.ddim_sample(lambda zt, t: model.denoise(zt, t, feats), sched, noise.shape, a.param,
+                        z = D.ddim_sample(lambda zt, t: model.denoise(zt, t, feats), sched, tuple(z0.shape), a.param,
                                           dev, n, noise=noise, step_hook=lambda *_: sync())
-                    lo, rg = decode(z.float())
-                pred = (lo.float() > 0).float()
-                err = (rg.float() - gr).abs() * RANGE_MAX_M
-                v = torch.stack([(pred * go * va).sum(), (pred * (1 - go) * va).sum(), ((1 - pred) * go * va).sum(),
-                                 (err * go).sum(), go.sum(), (pred * (1 - va)).sum(), pred.sum()])
-                acc = v if acc is None else acc + v
+                    lo, rg = ae.decode(z.float() * sd + mu)
+                    if name == cfgs[0][0] and a.mode == "diffusion":  # latent validation loss at fixed t (x0 space)
+                        for tv in VAL_T:
+                            t = torch.full((z0.shape[0],), tv, device=dev, dtype=torch.long)
+                            ab = abar[t].view(-1, 1, 1, 1)
+                            outp = model.denoise(ab.sqrt() * z0 + (1 - ab).sqrt() * noise, t, feats).float()
+                            x0h = outp if a.param == "x0" else (ab.sqrt() * z0 + (1 - ab).sqrt() * noise - (1 - ab).sqrt() * outp) / ab.sqrt()
+                            vloss[tv] += float((((x0h - z0) ** 2) * lat_w).mean().cpu() / lat_w.mean().cpu())
+                        n_b += 1
                 sync()
-            s = acc.cpu().double().tolist()
-            res[f"ddim{n}"] = {"OR_IoU": s[0] / max(1, s[0] + s[1] + s[2]), "range_MAE_m": s[3] / max(1, s[4]),
-                               "UPF": s[5] / max(1, s[6])}
+                prob = torch.sigmoid(lo.float()).cpu().numpy()[:, 0]
+                rng = rg.float().clamp(0, 1).cpu().numpy()[:, 0] * RANGE_MAX_M
+                grn, gon = gr.cpu().numpy()[:, 0] * RANGE_MAX_M, go.cpu().numpy()[:, 0] > 0.5
+                for k, i in enumerate(idx.cpu().numpy().tolist()):
+                    s, f = val.frames[i]
+                    jobs.append((s, f, prob[k], rng[k], grn[k], gon[k], a.masks, name))
+        rows = pool.map(_host_metrics, jobs, chunksize=8)
         for p, l in zip(model.parameters(), live):
             p.copy_(l)
         model.train()
-        return res
+        fn = f"val_step{step:06d}.csv"
+        keys = sorted({k for r in rows for k in r})
+        with open(out / fn, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=keys)
+            w.writeheader()
+            w.writerows(rows)
+        persist(out, a.sync_dir, [fn])
+        summ = {}
+        for name, _, _ in cfgs:
+            rr = [r for r in rows if r["config"] == name]
+            g = lambda k: [r[k] for r in rr if k in r and r[k] == r[k]]  # noqa: E731
+            tp, fp, fn_ = (sum(r[k] for r in rr) for k in ("OR_IoU_tp", "OR_IoU_fp", "OR_IoU_fn"))
+            summ[name] = {"OR_IoU_micro": tp / max(1, tp + fp + fn_), "OR_CD": float(np.mean(g("OR_CD"))),
+                          "OR_F025": float(np.mean(g("OR_F"))), "OR_HD95": float(np.mean(g("OR_HD95"))),
+                          "range_MAE_m": float(np.mean(g("range_MAE_m"))), "range_err_p95_m": float(np.mean(g("range_err_p95_m"))),
+                          "UPF": float(np.mean(g("UPF"))), "empty_rate": float(np.mean(g("OR_failure"))), "frames": len(rr)}
+        if n_b:
+            summ["val_latent_mse_x0_by_t"] = {str(t): v / n_b for t, v in vloss.items()}
+        summ["val_seconds"] = time.time() - t_v
+        summ["ae_checksum_unchanged"] = abs(float(sum(p.detach().double().abs().sum().cpu() for p in ae.parameters())) - ae_checksum0) < 1e-6 * ae_checksum0
+        return summ
+
+    early = {"checks": {}}
+
+    def early_check(name, ok, detail):
+        early["checks"][name] = {"ok": bool(ok), "detail": detail}
+        (out / "early_checks.json").write_text(json.dumps(early, indent=2, default=str))
+        persist(out, a.sync_dir, ["early_checks.json"])
+
+    early_check("ae_frozen_requires_grad_false", all(not p.requires_grad for p in ae.parameters()), "AE parameters")
+    early_check("same_ae_and_preprocessing_train_val", train.cache_root == val.cache_root,
+                {"ae_sha256": ae_sha, "targets": run_meta["targets"]})
+    early_check("latent_rows_mask", sum(lat_rows) > 0, {"rows_in_band": [i for i, r in enumerate(lat_rows) if r]})
 
     t0, tl, ns = time.time(), time.time(), 0
+    comp_marks = {}
     done = step >= a.max_steps
     while not done:
-        for radar, ir, io, gr, go, va in wrap(mk(train, True)):
+        for radar, lat, gr, go, va, idx in wrap(mk(train, True), dev):
             for gp in opt.param_groups:
                 gp["lr"] = lr_at(step, a)
-            z0 = encode_target(ir, io)
+            z0 = target(lat)
             b = z0.shape[0]
             with autocast():
                 feats = model.encode_radar(radar.float())
                 if a.mode == "regression":
                     t = torch.full((b,), 999, device=dev, dtype=torch.long)
-                    z_hat = model.denoise(z0, t, feats).float()
-                    lat = (((z_hat - z0) ** 2) * lat_w).mean() / lat_w.mean()
-                    x0_hat, w = z_hat, None
+                    noise = torch.zeros_like(z0)
+                    x0_hat = model.denoise(z0, t, feats).float()
+                    lat_l = (((x0_hat - z0) ** 2) * lat_w).mean() / lat_w.mean()
+                    w = None
                 else:
                     t = torch.randint(0, 1000, (b,), device=dev)
                     noise = torch.randn_like(z0)
                     ab = abar[t].view(-1, 1, 1, 1)
                     zt = ab.sqrt() * z0 + (1 - ab).sqrt() * noise
                     outp = model.denoise(zt, t, feats).float()
-                    target = z0 if a.param == "x0" else noise
-                    lat = (((outp - target) ** 2) * lat_w).mean() / lat_w.mean()
-                    x0_hat = outp if a.param == "x0" else (zt - (1 - ab).sqrt() * outp) / ab.sqrt()
-                    if a.param == "eps":
-                        x0_hat = x0_hat.clamp(-6, 6)  # latent std-units; guards 1/sqrt(abar) blow-up at large t
-                    w = None if a.param == "x0" else torch.clamp(abar[t] / (1 - abar[t]), max=1.0)
-                terms = geometry(x0_hat, gr, go, va, w)
-                if w is not None:  # per-sample SNR weighting is applied to the batch-mean terms via the mean weight
-                    terms = {k: v * w.mean() for k, v in terms.items()}
-                loss = a.lambda_latent * lat + sum(GEOM_W[k] * v for k, v in terms.items())
+                    lat_l = (((outp - (z0 if a.param == "x0" else noise)) ** 2) * lat_w).mean() / lat_w.mean()
+                    x0_hat = outp if a.param == "x0" else ((zt - (1 - ab).sqrt() * outp) / ab.sqrt()).clamp(-6, 6)
+                    w = None if a.param == "x0" else torch.clamp(abar[t] / (1 - abar[t]), max=1.0).mean()
+                terms = geometry(x0_hat, gr, go, va)
+                if w is not None:
+                    terms = {k: v * w for k, v in terms.items()}
+                loss = a.lambda_latent * lat_l + sum(GEOM_W[k] * v for k, v in terms.items())
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             opt.zero_grad(set_to_none=True)
             with torch.no_grad():
-                d = 0.0 if step < a.ema_start else 1 - a.ema
                 if step < a.ema_start:
                     torch._foreach_copy_(ema, [p.detach() for p in model.parameters()])
                 else:
-                    torch._foreach_lerp_(ema, [p.detach() for p in model.parameters()], d)
+                    torch._foreach_lerp_(ema, [p.detach() for p in model.parameters()], 1 - a.ema)
             sync()
             step += 1
             ns += 1
+            if step == 1:  # masks must change the decoded-geometry loss
+                with torch.no_grad():
+                    with_v = geometry(x0_hat.detach(), gr, go, va)["bce"]
+                    all_v = geometry(x0_hat.detach(), gr, go, torch.ones_like(va))["bce"]
+                    early_check("obs_mask_changes_geometry_loss", abs(float(with_v.cpu()) - float(all_v.cpu())) > 1e-7,
+                                {"bce_masked": float(with_v.cpu()), "bce_all_pixels": float(all_v.cpu()),
+                                 "valid_frac": float(va.mean().cpu())})
+            if step in (20, 50, 100, 200, 500):
+                comp_marks[step] = compiles()
             if step % 100 == 0 or step in (1, 10, 50):
                 wait()
                 now = time.time()
-                rec = {"step": step, "loss": float(loss.detach().cpu()), "latent": float(lat.detach().cpu()),
-                       **{k: float(v.detach().cpu()) for k, v in terms.items()}, "lr": lr_at(step, a),
-                       "s_per_step": (now - tl) / ns, "elapsed_h": (now - t0) / 3600}
+                rec = {"step": step, "loss": float(loss.detach().cpu()), "latent": float(lat_l.detach().cpu()),
+                       **{k: float(v.detach().cpu()) for k, v in terms.items()}, "grad_norm": float(gnorm.cpu()),
+                       "t_min": int(t.min().cpu()), "t_max": int(t.max().cpu()), "t_std": float(t.float().std().cpu()),
+                       "noise_std": float(noise.std().cpu()), "lr": lr_at(step, a), "s_per_step": (now - tl) / ns,
+                       "elapsed_h": (now - t0) / 3600, "compiles_total": compiles()}
                 tl, ns = now, 0
-                log_f.write(json.dumps(rec) + "\n")
-                log_f.flush()
-                print(json.dumps(rec), flush=True)
-                if not math.isfinite(rec["loss"]):
-                    log_f.write(json.dumps({"step": step, "event": "NON_FINITE_LOSS"}) + "\n")
-                    log_f.flush()
+                log(rec)
+                if not math.isfinite(rec["loss"]) or not math.isfinite(rec["grad_norm"]):
+                    log({"step": step, "event": "NON_FINITE"})
                     persist(out, a.sync_dir, ["train_log.jsonl"])
-                    raise RuntimeError(f"non-finite loss at step {step}")
+                    raise RuntimeError(f"non-finite loss/grad at step {step}")
+                if step <= 500:
+                    early.setdefault("grad_norms", []).append(rec["grad_norm"])
+                    early.setdefault("t_stats", []).append([rec["t_min"], rec["t_max"], rec["t_std"]])
+                    early.setdefault("s_per_step", []).append(rec["s_per_step"])
+            if step == 500:
+                gn = early["grad_norms"]
+                early_check("losses_finite_first_500", True, "guard active every logged step")
+                early_check("grad_norm_finite_nonzero", all(math.isfinite(g) and g > 0 for g in gn), gn)
+                ts = early["t_stats"]
+                early_check("timesteps_and_noise_vary", a.mode == "regression" or all(s[2] > 100 for s in ts), ts)
+                early_check("no_recompilation_steps_100_to_500", comp_marks.get(500, 0) == comp_marks.get(100, 0), comp_marks)
+                early_check("fp32_step_time_measured", True, {"s_per_step_last": early["s_per_step"][-1]})
             if step % a.ckpt_every == 0:
                 checkpoint("latest")
             if step % a.keep_every == 0:
                 checkpoint(f"step{step}")
             if step % a.val_every == 0:
                 r = {"step": step, "val": validate()}
-                log_f.write(json.dumps(r) + "\n")
-                log_f.flush()
-                print(json.dumps(r), flush=True)
+                log(r)
+                if step == a.val_every:
+                    early_check("ae_unchanged_after_training", r["val"]["ae_checksum_unchanged"], "parameter checksum")
             if step >= a.max_steps or (time.time() - t0) / 3600 >= a.max_hours:
                 done = True
                 break
     checkpoint("latest")
     checkpoint("final")
     r = {"step": step, "final_val": validate(), "train_hours": (time.time() - t0) / 3600}
-    log_f.write(json.dumps(r) + "\n")
-    log_f.flush()
+    log(r)
     (out / "final_metrics.json").write_text(json.dumps(r, indent=2))
     run_meta["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     run_meta["ckpt_final_sha256"] = sha256(out / "ckpt_final.pt")
     (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
-    persist(out, a.sync_dir, ["final_metrics.json", "run_meta.json", "ckpt_final.pt", "train_log.jsonl"])
+    persist(out, a.sync_dir, ["final_metrics.json", "run_meta.json", "ckpt_final.pt", "train_log.jsonl", "early_checks.json"])
+    pool.close()
     print(json.dumps({"FINAL": r}), flush=True)
 
 

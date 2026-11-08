@@ -110,3 +110,40 @@ class RadarLidarData(LidarAEData):
         seq, fid = self.frames[i]
         z = np.load(self.root / seq / "range_image_pairs" / f"{fid}.npz")
         return (radar_tensor(z, self.elev_collapse),) + super().__getitem__(i)
+
+
+class LatentCache:
+    """Reader for latent_cache_ae_v1 (raw AE-v1 latents of the hole-filled GT; see scripts/build_latent_cache.py)."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.manifest = json.load(open(self.root / "latent_cache_manifest.json"))
+        self._seq = {}
+
+    def get(self, seq, fid):
+        if seq not in self._seq:
+            z = np.load(self.root / f"{seq}.npz")
+            self._seq[seq] = ({str(f): i for i, f in enumerate(z["frame_ids"])}, z["z"])
+        idx, arr = self._seq[seq]
+        return arr[idx[str(fid)]]
+
+
+class RadarLidarLatentData(LidarAEData):
+    """Returns radar fp16, z_raw [4,16,64] (cached AE-v1 latent or None->online), gt_range, gt_occ, valid, index.
+    When cache_root is None it returns the hole-filled AE inputs instead of z (online encoding)."""
+
+    def __init__(self, root, mask_root, split, cache_root=None, allow_test=False, subset=None, elev_collapse=False):
+        super().__init__(root, mask_root, split, allow_test, subset)
+        self.cache_root, self.cache, self.elev_collapse = cache_root, None, elev_collapse
+
+    def __getitem__(self, i):
+        seq, fid = self.frames[i]
+        z = np.load(self.root / seq / "range_image_pairs" / f"{fid}.npz")
+        radar = radar_tensor(z, self.elev_collapse)
+        r_in, o_in, gr, go, va = super().__getitem__(i)
+        if self.cache_root:
+            if self.cache is None:
+                self.cache = LatentCache(self.cache_root)
+            lat = torch.from_numpy(np.ascontiguousarray(self.cache.get(seq, fid), dtype=np.float32))
+            return radar, lat, gr, go, va, torch.tensor(i)
+        return radar, torch.cat([r_in, o_in], 0), gr, go, va, torch.tensor(i)

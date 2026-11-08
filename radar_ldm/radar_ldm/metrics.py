@@ -51,7 +51,11 @@ def frame_metrics(prob, rng_m, gt_occ, gt_rng_m, free, hole, far, band, tau=0.5,
     tp, fp, fn = (pred & gt_occ).sum(), (pred & free).sum(), (~pred & gt_occ).sum()
     out["OR_IoU_tp"], out["OR_IoU_fp"], out["OR_IoU_fn"] = int(tp), int(fp), int(fn)
     out["OR_IoU"] = float(tp / max(1, tp + fp + fn))
-    out["range_MAE_m"] = float(np.abs(rng_m - gt_rng_m)[gt_occ].mean()) if gt_occ.any() else float("nan")
+    if gt_occ.any():
+        e_occ = np.abs(rng_m - gt_rng_m)[gt_occ]
+        out["range_MAE_m"], out["range_err_p95_m"], out["range_err_max_m"] = float(e_occ.mean()), float(np.percentile(e_occ, 95)), float(e_occ.max())
+    else:
+        out["range_MAE_m"] = out["range_err_p95_m"] = out["range_err_max_m"] = float("nan")
     cf = chamfer_family(points(pred & V, rng_m), points(gt_occ, gt_rng_m))
     if cf is not None:
         out.update({f"OR_{k}": v for k, v in cf.items()})
