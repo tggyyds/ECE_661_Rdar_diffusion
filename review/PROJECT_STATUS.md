@@ -14,14 +14,15 @@ Last update: 2026-11-09 (J4 partial at 15k; Gate B report written; Gate C reques
 ## Running
 - Nothing (no TPU session open).
 
-## Latest result — J2 (GATE_A_REPORT.md)
-- AE-v1: validation OR-IoU 0.9991, range MAE 0.0786 m (G2 pass); subset OR-CD 0.045 m, OR-F@0.25 0.987.
-- 52 % of raw AE occupancy falls outside the LiDAR band (removed by the static crop at inference).
-- Latent criterion "hole sensitivity < 5 %" failed (23.6 %) → acceptance decision needed.
-- New engineering facts: strided-conv input-gradient SIGSEGV (exact workaround in xla_compat.py); bf16 autocast diverged → fp32.
+## Latest results
+- **J4 Tiny-S** (GATE_B_REPORT.md): 15 000/30 000 steps (host-OOM kill, fixed in faefa97).
+  - Validation at 15k, DDIM-1: OR-CD 0.232 m, OR-F@0.25 0.729, OR-IoU 0.935, range MAE 0.47 m, UPF 0.27.
+  - Zero radar: OR-CD 2.71 m (radar used strongly).
+  - DDIM-5 is worse than DDIM-1. Still improving at 15k.
+- **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Await Gate A decisions (AE-v1 acceptance; J4 approval).
+1. Await Gate C approval (J4-resume + J3).
 2. CPU meanwhile: SD2-Radar-Large TPU adapter (J3), full evaluation suite (per-frame OR metrics, τ selection on val, TEST_LOCK), B0 CFAR, temporal-3 loader + pose warp, zero/shuffle validation in train_ldm.
 
 ## Blockers / risks
