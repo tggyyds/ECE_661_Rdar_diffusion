@@ -86,7 +86,7 @@ def plot():
     for k in TERMS:
         ax[0].plot(tr["step"], tr[k], color=cols[k], lw=0.9, label=k)
     ax[0].set(xlabel="step", ylabel="training loss", yscale="log")
-    ax[0].legend(frameon=False, fontsize=5, ncol=2)
+    ax[0].legend(frameon=False, fontsize=5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.28))
     cfg_style = {"ddim1": ("DDIM-1", style.OKABE_ITO["blue"], "o", "-"), "ddim5": ("DDIM-5", style.OKABE_ITO["green"], "^", "-"),
                  "ddim1_zero_radar": ("DDIM-1, zero radar", style.OKABE_ITO["grey"], "x", ":")}
     for i, (k, lab) in enumerate((("OR_CD", "OR-Chamfer (m)"), ("OR_F", "OR-F@0.25"), ("UPF", "UPF (in band)")), start=1):
@@ -99,7 +99,11 @@ def plot():
             ax[i].plot(s[o], va[k + "_mean"][sel][o], color=c, marker=mk, ls=ls, label=name)
             ax[i].fill_between(s[o], va[k + "_seq_bootstrap_lo"][sel][o], va[k + "_seq_bootstrap_hi"][sel][o], color=c, alpha=0.15, lw=0)
         ax[i].set(xlabel="step", ylabel=lab)
-    ax[1].legend(frameon=False, fontsize=5)
+    ax[1].set_yscale("log")  # zero-radar control is ~10x worse; log keeps DDIM-1 vs DDIM-5 readable
+    ax[1].set_yticks([0.2, 0.3, 0.5, 1, 2, 3])
+    ax[1].set_yticklabels(["0.2", "0.3", "0.5", "1", "2", "3"])
+    ax[1].minorticks_off()
+    ax[1].legend(frameon=False, fontsize=5, loc="center right")
     fig.tight_layout()
     man = common.export(fig, FIG, [DATA_TR, DATA_VA], "Measured during J4 (TPU v6e-1, fp32, batch 32). Validation on a "
                         "fixed 512-frame validation subset with EMA weights at occupancy threshold 0.5 and the static "

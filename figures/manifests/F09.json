@@ -1,0 +1,23 @@
+{
+  "id": "F09",
+  "title": "Tiny-S learning curve (training and validation)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/runs/j4_tinys_x0cos_s0/train_log.jsonl",
+    "results/runs/j4_tinys_x0cos_s0/val_step*.csv"
+  ],
+  "data_files": {
+    "figures/data/F09_tinys_learning_curve_train.csv": "4ccd7d2cc52ebc6b149034762c55d0c17d898e4ff6e3d610371cc4ed862494d4",
+    "figures/data/F09_tinys_learning_curve_val.csv": "1275c8438ee85d9eea7805965cadccd12267461720df8eff8390e6e0e7e08cd1"
+  },
+  "outputs": [
+    "figures/out/F09_tinys_learning_curve.pdf",
+    "figures/out/F09_tinys_learning_curve.svg",
+    "figures/out/F09_tinys_learning_curve.png"
+  ],
+  "script": "figures/scripts/F09_tinys_learning_curve.py",
+  "plot_params": {},
+  "git_sha": "faefa97",
+  "created_utc": "2026-11-09T21:16:34Z"
+}

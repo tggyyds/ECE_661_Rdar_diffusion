@@ -8,3 +8,6 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-07,J2,(refused),us-east5-a,on-demand,3,8.10,refused HTTP 409,0.00,0.00,CLI output
 2026-11-07,J2,a192cd82766eb8a1,us-east5-b,on-demand,3,8.10,failed ~2.5 min after SSH appeared,0.04,0.1076,ece661 compute list
 2026-11-07,J2,42728da5a85004cb,europe-west4-a,flex,3,4.05,completed J2 (4 failed attempts inside session: 2 SIGSEGV, 2 NaN; fixed),1.43,1.935,ece661 compute list
+2026-11-08,J4,(us-east5-a flex),us-east5-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED after capacity wait,0.00,0.00,ece661 compute list
+2026-11-08,J4,(us-east5-b flex),us-east5-b,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED after capacity wait,0.00,0.00,ece661 compute list
+2026-11-08,J4,b49bc046687510bd,europe-west4-a,flex,7,9.45,J4 reached 15000 steps; trainer SIGKILLed (host OOM) after step-15000 validation; auto-stopped,1.77,2.385,ece661 compute list

@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-07 (J2 complete; Gate A awaiting decision). Source of truth for priorities: MASTER_PLAN.md. Runs: EXPERIMENT_REGISTRY.csv. Figures: FIGURE_REGISTRY.csv. Money: ../budget/ledger.csv.
+Last update: 2026-11-09 (J4 partial at 15k; Gate B report written; Gate C request pending). Source of truth for priorities: MASTER_PLAN.md. Runs: EXPERIMENT_REGISTRY.csv. Figures: FIGURE_REGISTRY.csv. Money: ../budget/ledger.csv.
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -33,13 +33,12 @@ Last update: 2026-11-07 (J2 complete; Gate A awaiting decision). Source of truth
 |---|---|
 | Spent before J2 | 1.79 |
 | J2 (incl. failed us-east5-b attempt) | 2.04 |
-| **Total spent** | **3.83** — available **146.17** |
+| J4 | 2.39 |
+| **Total spent** | **6.21** — available **143.79** |
 | Available after J0 | 148.21 |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Accept AE-v1 (recommended) or retrain J2b.
-2. Approve J4 (Tiny-S x0/cosine, 30 k, ≤ 7 h, ≤ $9.45 flex).
-3. Optional: cached AE latents.
+1. Gate C: approve one europe-west4-a flex session ≤ 4 h / ≤ $5.40 for J4-resume (15k→30k) + J3 (SD2-Radar-Large validation eval). See GATE_B_REPORT.md.
