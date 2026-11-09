@@ -130,6 +130,24 @@ def lr_at(step, a):
     return a.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * p)))
 
 
+def host_mem():
+    """Host RAM telemetry: MemAvailable (GB) and number of processes sharing our command line (loader workers)."""
+    avail = 0.0
+    for line in open("/proc/meminfo"):
+        if line.startswith("MemAvailable:"):
+            avail = int(line.split()[1]) / 1e6
+    me = open(f"/proc/{os.getpid()}/cmdline", "rb").read()
+    n = 0
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                if open(f"/proc/{d}/cmdline", "rb").read() == me:
+                    n += 1
+            except OSError:
+                pass
+    return round(avail, 2), n
+
+
 _POOL = {}
 
 
@@ -254,6 +272,8 @@ def main():
         persist(out, a.sync_dir, [name, "train_log.jsonl"])
 
     pool = Pool(a.host_procs)
+    train_loader = wrap(mk(train, True), dev)  # created ONCE and re-iterated every epoch (J4 OOM fix)
+    val_loader = wrap(mk(val, False), dev)    # created ONCE and re-iterated by every validation config
 
     @torch.no_grad()
     def validate():
@@ -267,7 +287,7 @@ def main():
         jobs, vloss, n_b = [], {t: 0.0 for t in VAL_T}, 0
         for name, n, zero in cfgs:
             g = torch.Generator().manual_seed(1234)
-            for radar, lat, gr, go, va, idx in wrap(mk(val, False), dev):
+            for radar, lat, gr, go, va, idx in val_loader:
                 radar = torch.zeros_like(radar) if zero else radar
                 z0 = target(lat)
                 with autocast():
@@ -336,7 +356,7 @@ def main():
     comp_marks = {}
     done = step >= a.max_steps
     while not done:
-        for radar, lat, gr, go, va, idx in wrap(mk(train, True), dev):
+        for radar, lat, gr, go, va, idx in train_loader:
             for gp in opt.param_groups:
                 gp["lr"] = lr_at(step, a)
             z0 = target(lat)
@@ -391,8 +411,13 @@ def main():
                        "t_min": int(t.min().cpu()), "t_max": int(t.max().cpu()), "t_std": float(t.float().std().cpu()),
                        "noise_std": float(noise.std().cpu()), "lr": lr_at(step, a), "s_per_step": (now - tl) / ns,
                        "elapsed_h": (now - t0) / 3600, "compiles_total": compiles()}
+                rec["host_mem_avail_GB"], rec["host_procs"] = host_mem()
                 tl, ns = now, 0
                 log(rec)
+                if rec["host_mem_avail_GB"] < 20:  # never get SIGKILLed again: checkpoint and stop cleanly (resumable)
+                    checkpoint("latest")
+                    log({"step": step, "event": "HOST_MEMORY_LOW", "avail_GB": rec["host_mem_avail_GB"], "procs": rec["host_procs"]})
+                    raise RuntimeError(f"host memory low at step {step}")
                 if not math.isfinite(rec["loss"]) or not math.isfinite(rec["grad_norm"]):
                     log({"step": step, "event": "NON_FINITE"})
                     persist(out, a.sync_dir, ["train_log.jsonl"])

@@ -1,0 +1,5 @@
+{
+  "frames": 64,
+  "max_abs_diff_tpu_online_vs_cpu_cache": 0.013067871332168579,
+  "mean_abs_latent": 0.1505337879061699
+}
