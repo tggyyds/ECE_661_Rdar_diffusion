@@ -16,6 +16,6 @@
   ],
   "script": "figures/scripts/F08_noise_schedules.py",
   "plot_params": {},
-  "git_sha": "e7faffe",
-  "created_utc": "2026-11-07T22:18:09Z"
+  "git_sha": "a417b2e",
+  "created_utc": "2026-11-10T03:21:25Z"
 }

@@ -16,6 +16,6 @@
   ],
   "script": "figures/scripts/F15_latency_decomposition.py",
   "plot_params": {},
-  "git_sha": "e7faffe",
-  "created_utc": "2026-11-07T22:18:10Z"
+  "git_sha": "a417b2e",
+  "created_utc": "2026-11-10T03:21:27Z"
 }

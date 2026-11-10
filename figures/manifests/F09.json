@@ -18,6 +18,6 @@
   ],
   "script": "figures/scripts/F09_tinys_learning_curve.py",
   "plot_params": {},
-  "git_sha": "90dacdd",
-  "created_utc": "2026-11-10T03:07:50Z"
+  "git_sha": "a417b2e",
+  "created_utc": "2026-11-10T03:21:26Z"
 }

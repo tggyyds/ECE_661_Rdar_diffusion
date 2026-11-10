@@ -1,7 +1,8 @@
 """Independent host-memory sampler for TPU sessions (Gate C memory-fix verification).
 
-Every --every s: MemAvailable/MemTotal, swap, count + RSS of the parent process(es) matching --match and of all their
-descendants (DataLoader workers, metric pools). TPU device memory is logged by the trainer itself (xm.get_memory_info);
+Every --every s: MemAvailable/MemTotal, swap, count + RSS and PSS of the parent process(es) matching --match and of all
+their descendants (DataLoader workers, metric pools). PSS (proportional set size, /proc/<pid>/smaps_rollup) splits shared
+pages between processes, so parent+children PSS does not double-count copy-on-write memory the way RSS does. TPU device memory is logged by the trainer itself (xm.get_memory_info);
 this sampler is deliberately independent of the trainer so it still records if the trainer stalls or is killed.
 Writes CSV; copies it to --sync every --sync_every s.  python mem_monitor.py --out ~/mem.csv --sync /mnt/group/runs/gate_c
 """
@@ -34,6 +35,16 @@ def procs():
     return out
 
 
+def pss_gb(pid):
+    try:
+        for line in open(f"/proc/{pid}/smaps_rollup"):
+            if line.startswith("Pss:"):
+                return int(line.split()[1]) / 1e6
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0.0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -46,7 +57,8 @@ def main():
     new = not os.path.exists(a.out)
     f = open(a.out, "a")
     if new:
-        f.write("utc,mem_total_GB,mem_avail_GB,swap_used_GB,job,parents,children,rss_parent_GB,rss_children_GB,python_procs_total\n")
+        f.write("utc,mem_total_GB,mem_avail_GB,swap_used_GB,job,parents,children,rss_parent_GB,rss_children_GB,python_procs_total,"
+                "pss_parent_GB,pss_children_GB\n")
     last_sync = 0
     while True:
         m, p = meminfo(), procs()
@@ -73,8 +85,9 @@ def main():
             ch.update(desc(pid))
         rc = sum(p[c][2] for c in ch if c in p)
         npy = sum(1 for _, cmd, _ in p.values() if "python" in cmd)
+        pp_, pc_ = sum(pss_gb(x) for x in par), sum(pss_gb(c) for c in ch if c in p)
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())},{m['MemTotal']:.2f},{m['MemAvailable']:.2f},"
-                f"{m['SwapTotal'] - m['SwapFree']:.2f},{job},{len(par)},{len(ch)},{rp:.2f},{rc:.2f},{npy}\n")
+                f"{m['SwapTotal'] - m['SwapFree']:.2f},{job},{len(par)},{len(ch)},{rp:.2f},{rc:.2f},{npy},{pp_:.2f},{pc_:.2f}\n")
         f.flush()
         if a.sync and time.time() - last_sync > a.sync_every:
             try:

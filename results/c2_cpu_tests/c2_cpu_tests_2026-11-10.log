@@ -1,0 +1,7 @@
+exit=0
+{"T1": "PASS", "rows_old": 64, "rows_new": 64, "differing_cells": 0, "val_mem_events": 1, "procs_per_phase": [[7, 7, 7, 7, 7, 7, 7, 7]], "no_new_processes_during_validation": true}
+{"T2": "PASS", "rc": [0, 0], "cache_keys": 1, "run1_restore": {"restored_files": 0, "key": "9571fd253bf998ee", "reason": "no cache for this key", "other_keys_ignored": []}, "run2_restore": {"restored_files": 48, "restored_MB": 59.7, "key": "9571fd253bf998ee", "reason": "restored", "other_keys_ignored": []}}
+{"T3": "PASS", "same_args": "restored", "width_changed": "no cache for this key", "keys_differ": true, "tampered_manifest": "manifest mismatch (invalidated)"}
+C2_CPU_TESTS_FAILURES=0
+
+[exited with code 0]

@@ -8,7 +8,13 @@ Sources (results/c1/, downloaded from the C1 TPU session):
   results/gmac_calculated.json          calculated GMAC (CPU FLOP counter)
 Threshold protocol (fixed before results were seen): for each model/sampler, tau* = argmax of mean OR-F@0.25 over the
 512-frame validation subset (grid 0.30..0.70 step 0.05); the same tau* is used for the full split; tau = 0.5 also reported.
-Validation is used for both selection and reporting (disclosed; the test split remains locked).
+Selection is kept apart from scoring wherever possible (added 2026-11-10, before any C1 result exists):
+  tau_0.5_fixed          no selection at all
+  tau_loso               512 frames; each sequence scored at the tau selected on the other 7 sequences
+  tau_star_from_val512   complete split and its held-out part (frames not in the 512 selection set)
+  tau_star_in_sample     selected and scored on the same 512 frames - optimistic, transparency only
+Tiny-vs-SD2 verdict: pre-registered criterion A (REVISED_RESEARCH_PLAN.md) applied to OR-Chamfer / OR-F@0.25.
+The test split remains locked.
 """
 import csv
 import json
@@ -69,61 +75,147 @@ def _seq_ci(vals, seqs, n=2000):
     return float(np.percentile(st, 2.5)), float(np.percentile(st, 97.5))
 
 
+TAU_GRID = [round(0.30 + 0.05 * i, 2) for i in range(9)]
+DATA_DIFF = common.DATA / "F22_tinys_vs_sd2_paired_diff.csv"
+DATA_SEL = common.DATA / "F22_tau_selection_frames.csv"
+# Pre-registered criterion A (review/REVISED_RESEARCH_PLAN.md, registered before any SD2 TPU result): Tiny-S approaches
+# SD2-Radar-Large if Chamfer <= 1.15 x SD2 AND F@0.25 >= SD2 - 0.05 (with >= 5x fewer GMAC, >= 100x fewer params);
+# "lightweight costs real accuracy" if Chamfer > 1.30 x SD2. Applied here to OR-Chamfer / OR-F@0.25 on VALIDATION only.
+CRIT_CD_PASS, CRIT_CD_FAIL, CRIT_F_MARGIN = 1.15, 1.30, 0.05
+
+
+def _argmax_tau(by, keys=None):
+    f = {t: _mean([v[k] for k in (keys if keys is not None else v) if k in v], "OR_F") for t, v in by.items()}
+    return max(f, key=lambda t: (f[t], -abs(t - 0.5)))
+
+
+def _row(key, label, split, radar, tname, rr, tau):
+    row = {"model": key, "label": label, "split": split, "radar": radar, "tau_rule": tname, "tau": tau,
+           "frames": len(rr), "OR_IoU_micro": _micro_iou(rr)}
+    for k in METRICS:
+        row[k] = _mean(rr, k)
+        row[k + "_lo"], row[k + "_hi"] = _seq_ci([float(r[k]) for r in rr], [r["sequence"] for r in rr])
+    for k in ("range_err_p95_m", "range_err_max_m"):
+        row[k] = _mean(rr, k) if rr and k in rr[0] else float("nan")
+    return row
+
+
+def _loso(by):
+    """Leave-one-sequence-out: frames of sequence s are scored at the tau selected on the OTHER sequences' frames."""
+    keys = sorted(set().union(*[set(v) for v in by.values()]))
+    seqs = sorted({k[0] for k in keys})
+    out, taus = {}, {}
+    for s_ in seqs:
+        t = _argmax_tau(by, [k for k in keys if k[0] != s_])
+        taus[s_] = t
+        out.update({k: by[t][k] for k in keys if k[0] == s_ and k in by[t]})
+    return out, taus
+
+
+def _paired_diff(a, b, keys, metric, n=2000):
+    """mean(b - a) over identical frames, 95 % CI by resampling sequences (paired)."""
+    d = np.array([float(b[k][metric]) - float(a[k][metric]) for k in keys])
+    seq = np.array([k[0] for k in keys])
+    ok = np.isfinite(d)
+    lo, hi = _seq_ci(d[ok], seq[ok], n)
+    return float(d[ok].mean()), lo, hi, float((d[ok] < 0).mean())
+
+
+def _ratio_ci(a, b, keys, metric, n=2000):
+    """mean(b)/mean(a) with sequence-level paired bootstrap CI."""
+    seq = np.array([k[0] for k in keys])
+    va = np.array([float(a[k][metric]) for k in keys])
+    vb = np.array([float(b[k][metric]) for k in keys])
+    us = np.unique(seq)
+    rng = np.random.default_rng(0)
+    st = []
+    for _ in range(n):
+        idx = np.concatenate([np.flatnonzero(seq == s_) for s_ in rng.choice(us, len(us))])
+        st.append(np.nanmean(vb[idx]) / np.nanmean(va[idx]))
+    return float(np.nanmean(vb) / np.nanmean(va)), float(np.percentile(st, 2.5)), float(np.percentile(st, 97.5))
+
+
 def build():
     common.require(C1 / "sd2_val512", C1 / "tiny17600_val512")
-    summary, per_model_rows, tau_star = [], {}, {}
+    summary, chosen, tau_star, loso_taus = [], {}, {}, {}
+    sel_keys = None
     for key, d, cfg, label in MODELS:
         by = _rows(d, cfg, "correct")
         if by is None:
             raise common.MissingData(f"{d}/per_frame_{cfg}_correct.csv missing")
-        f_by_tau = {t: _mean(list(v.values()), "OR_F") for t, v in by.items()}
-        tau_star[key] = max(f_by_tau, key=lambda t: (f_by_tau[t], -abs(t - 0.5)))
-        for split, src in (("val512", by), ("valfull", _rows(*FULL[key], "correct") if (C1 / FULL[key][0]).exists() else None)):
-            if src is None:
-                continue
-            for tsel, tname in ((tau_star[key], "tau_star"), (0.5, "tau_0.5")):
-                if tsel not in src:
-                    continue
-                rr = list(src[tsel].values())
-                row = {"model": key, "label": label, "split": split, "radar": "correct", "tau_rule": tname, "tau": tsel,
-                       "frames": len(rr), "OR_IoU_micro": _micro_iou(rr)}
-                for k in METRICS:
-                    row[k] = _mean(rr, k)
-                    row[k + "_lo"], row[k + "_hi"] = _seq_ci([float(r[k]) for r in rr], [r["sequence"] for r in rr])
-                for k in ("range_err_p95_m", "range_err_max_m"):
-                    row[k] = _mean(rr, k)
-                summary.append(row)
-                if split == "val512" and tname == "tau_star":
-                    per_model_rows[key] = src[tsel]
+        if sorted(by) != TAU_GRID:
+            raise RuntimeError(f"{d}: tau grid {sorted(by)} != registered {TAU_GRID}")
+        ks = set(next(iter(by.values())))
+        if sel_keys is None:
+            sel_keys = ks
+        elif ks != sel_keys:
+            raise RuntimeError(f"{d}: 512-frame selection set differs from SD2's")
+        tau_star[key] = _argmax_tau(by)
+        loso_rows, loso_taus[key] = _loso(by)
+        # (1) tau = 0.5, fixed before any result: no selection at all
+        summary.append(_row(key, label, "val512", "correct", "tau_0.5_fixed", list(by[0.5].values()), 0.5))
+        # (2) leave-one-sequence-out tau on the 512 selection frames (selection frames != scored frames, per sequence)
+        summary.append(_row(key, label, "val512", "correct", "tau_loso", list(loso_rows.values()), "per-sequence"))
+        # (3) in-sample tau* (selected AND scored on the same 512 frames) - optimistic, reported for transparency only
+        summary.append(_row(key, label, "val512", "correct", "tau_star_in_sample", list(by[tau_star[key]].values()),
+                            tau_star[key]))
+        chosen[key] = {"tau_0.5_fixed": by[0.5], "tau_loso": loso_rows}
+        # (4) complete validation split, and its held-out part (frames NOT used for selection) at tau*
+        if (C1 / FULL[key][0]).exists():
+            full = _rows(*FULL[key], "correct")
+            if full is None:
+                raise common.MissingData(f"{FULL[key][0]}/per_frame_{FULL[key][1]}_correct.csv missing")
+            for tsel, tname in ((0.5, "tau_0.5_fixed"), (tau_star[key], "tau_star_from_val512")):
+                rr = full[tsel]
+                summary.append(_row(key, label, "valfull", "correct", tname, list(rr.values()), tsel))
+                held = {k: v for k, v in rr.items() if k not in sel_keys}
+                summary.append(_row(key, label, "valfull_heldout", "correct", tname, list(held.values()), tsel))
+                chosen[key][f"valfull_heldout:{tname}"] = held
         if key in CTRL and (C1 / CTRL[key][0]).exists():
             for radar in ("zero", "shuffle"):
                 src = _rows(CTRL[key][0], CTRL[key][1], radar)
-                if src and tau_star[key] in src:
-                    rr = list(src[tau_star[key]].values())
-                    row = {"model": key, "label": label, "split": "val512", "radar": radar, "tau_rule": "tau_star",
-                           "tau": tau_star[key], "frames": len(rr), "OR_IoU_micro": _micro_iou(rr)}
-                    for k in METRICS:
-                        row[k] = _mean(rr, k)
-                        row[k + "_lo"], row[k + "_hi"] = _seq_ci([float(r[k]) for r in rr], [r["sequence"] for r in rr])
-                    summary.append(row)
+                for tsel, tname in ((0.5, "tau_0.5_fixed"), (tau_star[key], "tau_star_from_correct_radar")):
+                    if src and tsel in src:
+                        summary.append(_row(key, label, "val512", radar, tname, list(src[tsel].values()), tsel))
     keys = sorted({k for r in summary for k in r}, key=lambda k: (k not in ("model", "label", "split", "radar", "tau_rule", "tau", "frames"), k))
     with open(DATA_SUM, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(summary)
-    # paired per-frame differences on the identical 512 frames (Tiny - SD2), each at its own tau*
-    sd2 = per_model_rows["sd2"]
-    with open(DATA_PAIR, "w", newline="") as f:
+    with open(DATA_SEL, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["sequence", "frame", "metric", "sd2", "tiny_ddim1", "tiny_ddim5"])
-        common_keys = sorted(set(sd2) & set(per_model_rows["tiny_ddim1"]) & set(per_model_rows["tiny_ddim5"]))
-        if len(common_keys) != len(sd2):
-            raise RuntimeError(f"frame sets differ: sd2 {len(sd2)} vs common {len(common_keys)}")
-        for k in common_keys:
-            for m in METRICS:
-                w.writerow([k[0], k[1], m, sd2[k][m], per_model_rows["tiny_ddim1"][k][m], per_model_rows["tiny_ddim5"][k][m]])
-    lat = json.load(open(C1 / "latency_j3.json")) if (C1 / "latency_j3.json").exists() else {}
+        w.writerow(["sequence", "frame", "used_for_tau_selection"])
+        w.writerows([k[0], k[1], 1] for k in sorted(sel_keys))
+    # paired per-frame values and paired differences (Tiny - SD2) on identical frames, per selection-free/held-out rule
     gm = json.load(open(common.ROOT / "results/gmac_calculated.json"))
+    with open(DATA_PAIR, "w", newline="") as fp, open(DATA_DIFF, "w", newline="") as fd:
+        wp, wd = csv.writer(fp), csv.writer(fd)
+        wp.writerow(["rule", "sequence", "frame", "metric", "sd2", "tiny_ddim1", "tiny_ddim5"])
+        wd.writerow(["rule", "frames", "tiny", "metric", "sd2_mean", "tiny_mean", "diff_tiny_minus_sd2", "diff_lo", "diff_hi",
+                     "frac_frames_tiny_lower", "ratio_tiny_over_sd2", "ratio_lo", "ratio_hi", "criterionA_metric_verdict"])
+        for rule in chosen["sd2"]:
+            if not all(rule in chosen[m] for m in ("tiny_ddim1", "tiny_ddim5")):
+                continue
+            s2, t1, t5 = chosen["sd2"][rule], chosen["tiny_ddim1"][rule], chosen["tiny_ddim5"][rule]
+            ck = sorted(set(s2) & set(t1) & set(t5))
+            if not (len(ck) == len(s2) == len(t1) == len(t5)):
+                raise RuntimeError(f"{rule}: frame sets differ ({len(s2)}/{len(t1)}/{len(t5)}, common {len(ck)})")
+            for k in ck:
+                for m in METRICS:
+                    wp.writerow([rule, k[0], k[1], m, s2[k][m], t1[k][m], t5[k][m]])
+            for tk, tr in (("tiny_ddim1", t1), ("tiny_ddim5", t5)):
+                for m in METRICS:
+                    dm, lo, hi, fl = _paired_diff(s2, tr, ck, m)
+                    rat = _ratio_ci(s2, tr, ck, m) if m in ("OR_CD", "range_MAE_m") else ("", "", "")
+                    verdict = ""
+                    if m == "OR_CD":
+                        verdict = ("meets <=1.15x" if rat[0] <= CRIT_CD_PASS else
+                                   "fails >1.30x" if rat[0] > CRIT_CD_FAIL else "between 1.15x and 1.30x")
+                    elif m == "OR_F":
+                        verdict = "meets >= SD2-0.05" if dm >= -CRIT_F_MARGIN else "fails < SD2-0.05"
+                    wd.writerow([rule, len(ck), tk, m, _mean([s2[k] for k in ck], m), _mean([tr[k] for k in ck], m),
+                                 dm, lo, hi, fl, *rat, verdict])
+    lat = json.load(open(C1 / "latency_j3.json")) if (C1 / "latency_j3.json").exists() else {}
     with open(DATA_EFF, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "params_M", "GMAC_per_frame", "tpu_e2e_batch1_median_ms", "tpu_e2e_batch1_p95_ms",
@@ -139,7 +231,10 @@ def build():
             w.writerow([f"tiny_ddim{n}", tp, gm["tiny_s"]["total_GMAC_ddim"][str(n)], g(t, f"e2e_ddim{n}", "median_ms"),
                         g(t, f"e2e_ddim{n}", "p95_ms"), g(t, "e2e_ddim1_batch32", "per_frame_ms") if n == 1 else "",
                         g(t, "device_memory_after", "peak_bytes_used_GB")])
-    (common.DATA / "F22_tau_star.json").write_text(json.dumps(tau_star, indent=2))
+    (common.DATA / "F22_tau_star.json").write_text(json.dumps(
+        {"tau_grid": TAU_GRID, "selection_frames": len(sel_keys), "selection_rule": "argmax mean OR-F@0.25 on the 512-frame "
+         "validation subset (every 10th validation frame); ties -> closest to 0.5", "tau_star": tau_star,
+         "tau_loso_per_sequence": loso_taus}, indent=2))
 
 
 def plot():
@@ -150,19 +245,19 @@ def plot():
     lab = {"sd2": "SD2-Radar-Large", "tiny_ddim1": "Tiny-S DDIM-1", "tiny_ddim5": "Tiny-S DDIM-5"}
     panels = [("OR_CD", "OR-Chamfer (m) ↓"), ("OR_F", "OR-F@0.25 ↑"), ("range_MAE_m", "range MAE (m) ↓"), ("UPF", "UPF ↓")]
     fig, ax = plt.subplots(1, 5, figsize=(style.FULL_W, 2.2), gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.5]})
+    rule = {"val512": "tau_loso", "valfull_heldout": "tau_star_from_val512"}
     sel = lambda m, split: next((r for r in S if r["model"] == m and r["split"] == split and r["radar"] == "correct"  # noqa: E731
-                                 and r["tau_rule"] == "tau_star"), None)
+                                 and r["tau_rule"] == rule[split]), None)
     for i, (k, yl) in enumerate(panels):
         for j, m in enumerate(("sd2", "tiny_ddim1", "tiny_ddim5")):
-            for split, mk, dx in (("val512", "o", -0.12), ("valfull", "s", 0.12)):
+            for split, mk, dx in (("val512", "o", -0.12), ("valfull_heldout", "s", 0.12)):
                 r = sel(m, split)
                 if r is None:
                     continue
                 v, lo, hi = float(r[k]), float(r[k + "_lo"]), float(r[k + "_hi"])
                 ax[i].errorbar(j + dx, v, yerr=[[v - lo], [hi - v]], fmt=mk, color=col[m], ms=3.5, capsize=1.5, lw=0.9,
                                mfc=col[m] if split == "val512" else "white")
-        ax[i].set_xticks(range(3))
-        ax[i].set_xticklabels(["SD2-L", "Tiny-S\nDDIM-1", "Tiny-S\nDDIM-5"], fontsize=6)
+        ax[i].set_xticks([])
         ax[i].set_ylabel(yl)
         ax[i].set_xlim(-0.5, 2.5)
     # quality vs measured latency (batch 1, TPU v6e-1), marker area ~ GMAC
@@ -180,20 +275,30 @@ def plot():
     a.axvline(200, color="grey", ls=":", lw=0.8)
     a.text(200, a.get_ylim()[1], " 5 Hz radar\n budget", fontsize=5.5, va="top", color="grey")
     from matplotlib.lines import Line2D
-    h = [Line2D([], [], marker="o", ls="", color="black", ms=3.5, label="512-frame validation subset (paired frames)"),
-         Line2D([], [], marker="s", ls="", color="black", mfc="white", ms=3.5, label="complete validation split")]
-    fig.legend(handles=h, frameon=False, fontsize=6, ncol=2, loc="lower center", bbox_to_anchor=(0.4, -0.02))
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    h = [Line2D([], [], marker="o", ls="", color=col[m], ms=3.5, label=lab[m]) for m in ("sd2", "tiny_ddim1", "tiny_ddim5")]
+    h += [Line2D([], [], marker="o", ls="", color="black", ms=3.5,
+                label="512 paired validation frames, leave-one-sequence-out τ"),
+         Line2D([], [], marker="s", ls="", color="black", mfc="white", ms=3.5,
+                label="held-out validation frames (not used for τ), τ* from the 512")]
+    fig.legend(handles=h[:3], frameon=False, fontsize=6, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 0.045))
+    fig.legend(handles=h[3:], frameon=False, fontsize=6, ncol=2, loc="lower center", bbox_to_anchor=(0.5, -0.03))
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     tau = json.loads((common.DATA / "F22_tau_star.json").read_text())
-    man = common.export(fig, FIG, [DATA_SUM, DATA_PAIR, DATA_EFF, common.DATA / "F22_tau_star.json"],
+    ts = ", ".join(f"{lab[k]} {v:.2f}" for k, v in tau["tau_star"].items())
+    man = common.export(fig, FIG, [DATA_SUM, DATA_PAIR, DATA_DIFF, DATA_EFF, DATA_SEL, common.DATA / "F22_tau_star.json"],
                         "VALIDATION results (not test). Tiny-S (x0, cosine, seed 0, EMA weights at step 17 600 of a planned "
                         "30 000; not yet converged by the pre-registered rule) vs SD2-Radar-Large (SD2-initialised radar-"
-                        "conditioned single-step predictor; trained earlier with its own LiDAR autoencoder, unmasked "
-                        "supervision and fp16 on GPU; weights unmodified). Both evaluated on identical validation frames "
-                        "with the same obsmask_v1 observed-region metric code on TPU v6e-1. Thresholds: tau* = argmax mean "
-                        f"OR-F@0.25 on the 512-frame validation subset per model/sampler ({tau}); the same tau* is used for "
-                        "the complete split. Error bars: 95 % CI of the frame mean from a sequence-level bootstrap. Right: "
-                        "measured batch-1 end-to-end latency (median; radar encoding/conditioning + denoiser + LiDAR decoder); "
-                        "marker area proportional to calculated GMAC per frame.")
+                        "conditioned single-step predictor, fixed t = 999; trained earlier with its own LiDAR autoencoder, "
+                        "unmasked supervision and fp16 on GPU; weights unmodified). Both evaluated on identical validation "
+                        "frames with the same obsmask_v1 observed-region metric code on TPU v6e-1. Threshold selection is "
+                        "kept apart from scoring: the occupancy threshold is chosen by maximising mean OR-F@0.25 over a "
+                        "0.30-0.70 grid on the 512-frame selection subset (every 10th validation frame; list in "
+                        "F22_tau_selection_frames.csv). Filled circles: the 512 paired frames, each sequence scored at the "
+                        "threshold selected on the other 7 sequences. Open squares: the validation frames NOT used for "
+                        f"selection, scored at the threshold selected on the 512 (tau*: {ts}); these frames interleave in "
+                        "time with the selection frames and are not independent of them. A fixed tau = 0.5 (no selection) is "
+                        "in the data files. Error bars: 95 % CI of the frame mean from a sequence-level bootstrap (8 "
+                        "sequences). Right: measured batch-1 end-to-end TPU latency (median; radar encoding/conditioning + "
+                        "denoiser + LiDAR decoder); marker area proportional to calculated GMAC per frame.")
     plt.close(fig)
     return man
