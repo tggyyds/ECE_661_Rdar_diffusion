@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-09 (J4 partial at 15k; Gate B report written; Gate C request pending). Source of truth for priorities: MASTER_PLAN.md. Runs: EXPERIMENT_REGISTRY.csv. Figures: FIGURE_REGISTRY.csv. Money: ../budget/ledger.csv.
+Last update: 2026-11-10 (Gate C approved, prepared, NOT executed: no flex capacity in any approved zone; see GATE_C_REPORT.md). Source of truth for priorities: MASTER_PLAN.md. Runs: EXPERIMENT_REGISTRY.csv. Figures: FIGURE_REGISTRY.csv. Money: ../budget/ledger.csv.
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -12,7 +12,7 @@ Last update: 2026-11-09 (J4 partial at 15k; Gate B report written; Gate C reques
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing (no TPU session open).
+- Nothing (no TPU session open). Gate C: 5 flex requests (europe-west4-a ×2, us-east5-a, us-east5-b, us-central1-b) all failed, $0.
 
 ## Latest results
 - **J4 Tiny-S** (GATE_B_REPORT.md): 15 000/30 000 steps (host-OOM kill, fixed in faefa97).
@@ -22,11 +22,11 @@ Last update: 2026-11-09 (J4 partial at 15k; Gate B report written; Gate C reques
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Await Gate C approval (J4-resume + J3).
+1. Gate C is ready to launch (commit 55b9352: run_gatec.sh, SD2 assets in the bucket, sha256-verified). Needs approval for another capacity attempt.
 2. CPU meanwhile: SD2-Radar-Large TPU adapter (J3), full evaluation suite (per-frame OR metrics, τ selection on val, TEST_LOCK), B0 CFAR, temporal-3 loader + pose warp, zero/shuffle validation in train_ldm.
 
 ## Blockers / risks
-- Flex capacity: only europe-west4-a has worked (twice); us-east5 on-demand failed 3 times (charged $0.14 and $0.11).
+- Flex capacity: europe-west4-a worked 3/3 before 2026-11-10, then failed twice; all approved zones failed on 2026-11-10; us-east5 on-demand failed 3 times (charged $0.14 and $0.11).
 - Cross-region egress for europe sessions: billing UNVERIFIED.
 
 ## TPU spend
@@ -42,4 +42,4 @@ Last update: 2026-11-09 (J4 partial at 15k; Gate B report written; Gate C reques
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Gate C: approve one europe-west4-a flex session ≤ 4 h / ≤ $5.40 for J4-resume (15k→30k) + J3 (SD2-Radar-Large validation eval). See GATE_B_REPORT.md.
+1. Gate C retry: approve another bounded pass of the same four flex zones (optionally one on-demand attempt). See GATE_C_REPORT.md §8.

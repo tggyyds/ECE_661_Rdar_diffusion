@@ -11,3 +11,8 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-08,J4,(us-east5-a flex),us-east5-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED after capacity wait,0.00,0.00,ece661 compute list
 2026-11-08,J4,(us-east5-b flex),us-east5-b,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED after capacity wait,0.00,0.00,ece661 compute list
 2026-11-08,J4,b49bc046687510bd,europe-west4-a,flex,7,9.45,J4 reached 15000 steps; trainer SIGKILLed (host OOM) after step-15000 validation; auto-stopped,1.77,2.385,ece661 compute list
+2026-11-10,GateC,eb552157c2eb5087,europe-west4-a,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED after ~11 min capacity wait (never running),0.00,0.00,ece661 compute list
+2026-11-10,GateC,894f2bc368e9b1b6,europe-west4-a,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED after ~11 min (approved retry 1/4),0.00,0.00,ece661 compute list
+2026-11-10,GateC,72942a069705c2ad,us-east5-a,flex,4,5.40,failed INTERNAL_ERROR (Google) after ~10 min (retry 2/4),0.00,0.00,ece661 compute list
+2026-11-10,GateC,7dcc50c5dbb5ad68,us-east5-b,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED after ~10 min (retry 3/4),0.00,0.00,ece661 compute list
+2026-11-10,GateC,4f2e1472c304db18,us-central1-b,flex,4,5.40,refused immediately 409 ZONE_RESOURCE_POOL_EXHAUSTED (retry 4/4),0.00,0.00,ece661 compute list
