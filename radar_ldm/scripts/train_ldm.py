@@ -167,6 +167,94 @@ def proc_rss_gb():
     return round(own, 2), round(kids, 2)
 
 
+CACHE_CODE = ["radar_ldm/models.py", "radar_ldm/diffusion.py", "radar_ldm/losses.py", "radar_ldm/geometry.py",
+              "radar_ldm/xla_compat.py", "radar_ldm/lidar_ae.py", "scripts/train_ldm.py"]
+CACHE_ARGS = ["width", "mode", "schedule", "param", "batch", "precision", "elev_collapse", "val_subset", "device"]
+
+
+def compile_cache_manifest(a):
+    """Everything that can change a compiled graph or the executable format. The XLA persistent cache already keys
+    each entry by the HLO fingerprint (a stale entry cannot be used for a different graph); this key additionally
+    isolates software versions and code, so a mismatch starts an empty cache instead of loading incompatible files."""
+    from importlib import metadata
+    vers = {}
+    for pkg in ("torch", "torch_xla", "libtpu", "libtpu-nightly"):
+        try:
+            vers[pkg] = metadata.version(pkg)
+        except metadata.PackageNotFoundError:
+            pass
+    root = Path(__file__).resolve().parents[1]
+    code = {f: sha256(root / f) for f in CACHE_CODE}
+    m = {"versions": vers, "code_sha256": code, "args": {k: getattr(a, k) for k in CACHE_ARGS}}
+    m["key"] = hashlib.sha256(json.dumps(m, sort_keys=True).encode()).hexdigest()[:16]
+    return m
+
+
+def compile_cache_restore(a, man):
+    """Copy the bucket cache for exactly this key into the local cache dir (before XLA initialises the cache)."""
+    if not (a.compile_cache and a.sync_dir):
+        return {"restored_files": 0, "reason": "no cache dir or sync dir"}
+    src = Path(a.sync_dir) / "xla_cache" / man["key"]
+    others = sorted(p.name for p in (Path(a.sync_dir) / "xla_cache").glob("*") if p.name != man["key"]) \
+        if (Path(a.sync_dir) / "xla_cache").exists() else []
+    if not (src / "manifest.json").exists():
+        return {"restored_files": 0, "key": man["key"], "reason": "no cache for this key", "other_keys_ignored": others}
+    stored = json.loads((src / "manifest.json").read_text())
+    if {k: stored.get(k) for k in ("versions", "code_sha256", "args")} != {k: man[k] for k in ("versions", "code_sha256", "args")}:
+        return {"restored_files": 0, "key": man["key"], "reason": "manifest mismatch (invalidated)"}
+    dst = Path(a.compile_cache)
+    dst.mkdir(parents=True, exist_ok=True)
+    n = b = 0
+    for f in src.iterdir():
+        if f.name != "manifest.json" and f.is_file():
+            shutil.copyfile(f, dst / f.name)
+            n, b = n + 1, b + f.stat().st_size
+    return {"restored_files": n, "restored_MB": round(b / 1e6, 1), "key": man["key"], "reason": "restored", "other_keys_ignored": others}
+
+
+def compile_cache_save(a, man):
+    """Copy new local cache entries to the bucket (atomic per file); write the manifest last."""
+    if not (a.compile_cache and a.sync_dir) or not Path(a.compile_cache).exists():
+        return 0
+    dst = Path(a.sync_dir) / "xla_cache" / man["key"]
+    dst.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for f in Path(a.compile_cache).iterdir():
+        if f.is_file() and not (dst / f.name).exists():
+            shutil.copyfile(f, dst / (f.name + ".tmp"))
+            os.replace(dst / (f.name + ".tmp"), dst / f.name)
+            n += 1
+    (dst / "manifest.json.tmp").write_text(json.dumps(man, indent=2))
+    os.replace(dst / "manifest.json.tmp", dst / "manifest.json")
+    return n
+
+
+def cache_counters():
+    try:
+        import torch_xla.debug.metrics as met
+        return {n: met.counter_value(n) for n in met.counter_names() if "PersistentCache" in n or n == "UncachedCompile"}
+    except ImportError:
+        return {}
+
+
+def mem_phase(name):
+    avail, procs = host_mem()
+    own, kids = proc_rss_gb()
+    return {"phase": name, "t": round(time.time(), 1), "avail_GB": avail, "procs": procs, "rss_main_GB": own, "rss_workers_GB": kids}
+
+
+def release_host_memory():
+    """Drop Python garbage and return freed heap pages to the OS (glibc malloc_trim). Diagnostic + cleanup only:
+    it cannot free memory that is still referenced, so it never hides a real leak."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 _POOL = {}
 
 
@@ -193,6 +281,9 @@ def main():
     torch.manual_seed(a.seed)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    cache_man = compile_cache_manifest(a) if a.compile_cache else None
+    cache_restore = compile_cache_restore(a, cache_man) if cache_man else None
+    print(json.dumps({"compile_cache": cache_restore}), flush=True)
     dev, sync, wait, wrap, save, compiles = device_tools(a.device, a.compile_cache)
     use_bf16 = a.precision == "bf16"
     autocast = lambda: torch.autocast(a.device if a.device == "xla" else "cpu", dtype=torch.bfloat16, enabled=use_bf16)  # noqa: E731
@@ -243,7 +334,8 @@ def main():
                 "loss": {"lambda_latent": a.lambda_latent, "geometry": GEOM_W, "latent_rows_in_band": lat_rows,
                          "eps_geometry_weight": "batch-mean min(1, SNR(t))" if a.param == "eps" else "1"},
                 "ema": {"decay": a.ema, "start": a.ema_start}, "xla_compat_patched_layers": n_patch,
-                "train_frames": len(train), "val_frames": len(val), "val_frames_list": val.frames, "events": []}
+                "train_frames": len(train), "val_frames": len(val), "val_frames_list": val.frames, "events": [],
+                "compile_cache": {"manifest": cache_man, "restore": cache_restore}}
     if a.mode == "diffusion":
         run_meta["schedule"] = {"name": a.schedule, "T": 1000, "param": a.param}
     step = 0
@@ -295,15 +387,32 @@ def main():
               "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state()}}, str(out / (name + ".tmp")))
         os.replace(out / (name + ".tmp"), out / name)
         persist(out, a.sync_dir, [name, "train_log.jsonl"])
+        if cache_man:
+            log({"step": step, "event": "compile_cache_saved", "new_files": compile_cache_save(a, cache_man),
+                 "counters": cache_counters()})
 
     pool = Pool(a.host_procs)
     train_loader = wrap(mk(train, True), dev)  # created ONCE and re-iterated every epoch (J4 OOM fix)
-    val_loader = wrap(mk(val, False), dev)    # created ONCE and re-iterated by every validation config
     _seqs = np.array([s_ for s_, _ in val.frames])
     _rng = np.random.default_rng(0)
     donors = [int(_rng.choice(np.where(_seqs != s_)[0])) for s_ in _seqs]  # radar from another validation sequence
     run_meta["val_shuffle_donors"] = donors
-    val_shuffle_loader = wrap(mk(torch.utils.data.Subset(val, donors), False), dev)
+    # Validation data (Gate C memory fix): the fixed validation subset (512 frames, ~1.4 GB) is read ONCE, in the main
+    # process (no worker processes), and kept in host RAM. Every config, including shuffled radar (donor radar taken
+    # from the same cached tensors), iterates it. Same frames, order, batches and donors as before.
+    val_mem = {}
+    mem_hist = []  # avail GB just before each validation (per-cycle drift diagnostics)
+
+    def val_batches():
+        if not val_mem:
+            dl = DataLoader(val, batch_size=a.batch, shuffle=False, drop_last=True, num_workers=0)
+            parts = list(dl)
+            val_mem["batches"] = parts
+            val_mem["radar_all"] = torch.cat([p[0] for p in parts])  # [N,2,128,32,128] fp16, row i = frame i
+            val_mem["bytes"] = sum(t.numel() * t.element_size() for p in parts for t in p if torch.is_tensor(t))
+            log({"step": step, "event": "val_cache_built", "frames": int(val_mem["radar_all"].shape[0]),
+                 "host_GB": round(val_mem["bytes"] / 1e9, 3)})
+        return val_mem["batches"]
 
     @torch.no_grad()
     def validate():
@@ -316,14 +425,16 @@ def main():
                 ("ddim1_shuffle_radar", 1, "shuffle")] if a.mode == "diffusion" \
             else [("regression", 1, "correct"), ("regression_zero_radar", 1, "zero"), ("regression_shuffle_radar", 1, "shuffle")]
         jobs, vloss, n_b = [], {t: 0.0 for t in VAL_T}, 0
+        phases = [mem_phase("val_start")]
+        batches = val_batches()
         for name, n, rmode in cfgs:
             g = torch.Generator().manual_seed(1234)  # identical initial noise for every config (matched comparison)
-            src = zip(val_loader, val_shuffle_loader) if rmode == "shuffle" else ((b_, None) for b_ in val_loader)
-            for (radar, lat, gr, go, va, idx), donor in src:
+            for radar, lat, gr, go, va, idx in batches:
                 if rmode == "zero":
                     radar = torch.zeros_like(radar)
                 elif rmode == "shuffle":
-                    radar = donor[0]
+                    radar = val_mem["radar_all"][torch.as_tensor([donors[int(i)] for i in idx])]
+                radar, lat, gr, go, va = (x.to(dev) for x in (radar, lat, gr, go, va))
                 z0 = target(lat)
                 with autocast():
                     feats = model.encode_radar(radar.float())
@@ -349,9 +460,13 @@ def main():
                 for k, i in enumerate(idx.cpu().numpy().tolist()):
                     s, f = val.frames[i]
                     jobs.append((s, f, prob[k], rng[k], grn[k], gon[k], a.masks, name))
+            phases.append(mem_phase(f"after_{name}"))
         rows = pool.map(_host_metrics, jobs, chunksize=8)
+        del jobs
+        phases.append(mem_phase("after_host_metrics"))
         for p, l in zip(model.parameters(), live):
             p.copy_(l)
+        del live
         model.train()
         fn = f"val_step{step:06d}.csv"
         keys = sorted({k for r in rows for k in r})
@@ -373,6 +488,20 @@ def main():
             summ["val_latent_mse_x0_by_t"] = {str(t): v / n_b for t, v in vloss.items()}
         summ["val_seconds"] = time.time() - t_v
         summ["ae_checksum_unchanged"] = abs(float(sum(p.detach().double().abs().sum().cpu() for p in ae.parameters())) - ae_checksum0) < 1e-6 * ae_checksum0
+        del rows
+        phases.append(mem_phase("before_cleanup"))
+        release_host_memory()
+        phases.append(mem_phase("after_cleanup"))
+        # Diagnostics only (guards unchanged): memory retained by this validation cycle, and drift between cycles
+        # measured at the same phase (just before validation).
+        prev = mem_hist[-1] if mem_hist else None
+        mem_hist.append(phases[0]["avail_GB"])
+        log({"step": step, "event": "val_mem", "phases": phases,
+             "retained_by_cycle_GB": round(phases[0]["avail_GB"] - phases[-1]["avail_GB"], 2),
+             "transient_peak_GB": round(phases[0]["avail_GB"] - min(p["avail_GB"] for p in phases), 2),
+             "pre_val_drift_vs_prev_cycle_GB": None if prev is None else round(prev - phases[0]["avail_GB"], 2),
+             "compiles_total": compiles(), "cache_counters": cache_counters()})
+        summ["mem_retained_by_cycle_GB"] = round(phases[0]["avail_GB"] - phases[-1]["avail_GB"], 2)
         return summ
 
     early = {"checks": {}}
@@ -447,6 +576,14 @@ def main():
                        "t_min": int(t.min().cpu()), "t_max": int(t.max().cpu()), "t_std": float(t.float().std().cpu()),
                        "noise_std": float(noise.std().cpu()), "lr": lr_at(step, a), "s_per_step": (now - tl) / ns,
                        "elapsed_h": (now - t0) / 3600, "compiles_total": compiles()}
+                if step >= start_step + 100 and "trim_diag" not in early:  # is post-compile host memory reclaimable?
+                    before = mem_phase("before_trim")
+                    release_host_memory()
+                    early["trim_diag"] = [before, mem_phase("after_trim")]
+                    log({"step": step, "event": "post_compile_trim_diag", "phases": early["trim_diag"],
+                         "cache_counters": cache_counters()})
+                elif step % 500 == 0:
+                    release_host_memory()  # return freed heap pages to the OS; cannot free referenced memory
                 rec["host_mem_avail_GB"], rec["host_procs"] = host_mem()
                 rec["rss_main_GB"], rec["rss_workers_GB"] = proc_rss_gb()
                 if a.device == "xla":

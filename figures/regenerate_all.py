@@ -60,6 +60,10 @@ def main():
                        validation=repr(e) + " | " + traceback.format_exc()[-300:])
         report.append(row)
         print(f"{fid:5s} {row['status']:9s} {meta['title']}")
+    if only and (HERE / "regen_report.json").exists():  # --only: merge, never drop figures that were not re-run
+        prev = {r["id"]: r for r in json.loads((HERE / "regen_report.json").read_text())}
+        prev.update({r["id"]: r for r in report})
+        report = [prev[k] for k in sorted(prev)]
     (HERE / "regen_report.json").write_text(json.dumps(report, indent=2))
     reg = common.ROOT / "review" / "FIGURE_REGISTRY.csv"
     with open(reg, "w", newline="") as f:
