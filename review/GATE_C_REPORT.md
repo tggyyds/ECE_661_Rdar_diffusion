@@ -131,3 +131,60 @@ Ready: weights in the bucket with sha256 verification, CPU-parity-exact adapter,
 - Can be split into two shorter resumes if capacity is scarce: checkpoints every 2.5k make every segment resumable.
 
 **Then (unchanged plan, separate approvals):** Regression-S, Tiny-S seeds 1–2, Tiny-L, schedule/parameterisation ablations, temporal-3, elevation collapse.
+
+---
+# Addendum (2026-11-10, after the revised Gate C decision)
+
+## A1. C1 — J3 SD2-Radar-Large standalone evaluation: **approved, prepared, not executed (no capacity)**
+All requests were flex, 2 h, quote $2.70, one at a time. Each request's end was recorded by the broker before the next, except us-central1-b, which was refused at creation.
+
+| UTC | Zone | Session | Outcome | Cost |
+|---|---|---|---|---|
+| 03:16 | europe-west4-a | a0b77385e56f15ee | ZONE_RESOURCE_POOL_EXHAUSTED (~10 min) | 0 |
+| 03:27 | us-east5-a | b6b5f46fadf3b3a6 | ZONE_RESOURCE_POOL_EXHAUSTED (~10 min) | 0 |
+| 03:38 | us-east5-b | ccac1ecf83bc2cc6 | ZONE_RESOURCE_POOL_EXHAUSTED (~10 min) | 0 |
+| 03:49 | us-central1-b | 5240df8dd692f4fa | refused immediately (409) | 0 |
+| 03:49 | southamerica-west1-a | 393573bae3c7fcfa | ZONE_RESOURCE_POOL_EXHAUSTED (~10 min) | 0 |
+
+- C1 spend **$0**; balance **$143.05**.
+- **Ready to launch** (commit `a417b2e`, `radar_ldm/scripts/run_j3_only.sh`), in the approved order:
+  1. Integrity: SD2 sha256 and Tiny-S 17.6k checkpoint sha256 (`dbbdd6c1…`). Then **SD2 inference correctness**: TPU vs a CPU reference on 8 fixed validation frames (`sd2_parity_check.py`; reference `results/sd2_radar_large/parity_ref_cpu_8frames.npz`, also in the bucket).
+  2. **Both models on the identical fixed 512-frame validation subset** (the training-validation subset), same obsmask_v1 metric code, τ grid 0.30–0.70.
+  3. TPU latency and device memory.
+  4. Complete validation split for both models.
+  5. Zero/shuffled radar controls for both models (same donors as training validation).
+- **τ protocol (fixed before any C1 result):** for each model and sampler, τ* = argmax mean OR-F@0.25 on the 512-frame validation subset; the same τ* is used for the complete split; τ = 0.5 is also reported. Validation is used for both selection and reporting; this is disclosed, and the test split stays locked.
+- **Comparison figure F22** (`figures/scripts/F22_tinys_vs_sd2_validation.py`):
+  - verifies the frame sets are identical before pairing;
+  - per-metric 95 % sequence-bootstrap CIs; paired per-frame data;
+  - quality vs measured latency, with GMAC and params.
+  
+  The pipeline was smoke-tested on CPU data, and those outputs were deleted, so no F22 output exists until C1 runs.
+
+## A2. C2 — J4 memory fixes: **implemented and CPU-tested** (commit `4796e51`; no paid training)
+| Fix | Test (CPU) | Result |
+|---|---|---|
+| Fixed 512-frame validation subset read once in the main process (0 workers, ≈ 1.4 GB constant) and reused by every config; shuffled radar is taken from the same cached tensors with the same donors | Old (`a417b2e`) vs new trainer, identical settings, validation CSV at step 4 | **Identical: 64/64 rows, 0 differing cells**, all 4 configs incl. shuffled radar. Process count during validation constant (no new workers). |
+| Per-phase validation memory log (start, after each config, after host metrics, before/after cleanup); per-cycle "retained" and "pre-validation drift vs previous cycle" diagnostics | Logged on CPU and XLA-CPU runs | Works |
+| `gc.collect()` + `malloc_trim(0)` after validation, and every 500 steps; one-time before/after measurement at the first telemetry after resume (is compile memory reclaimable?) | Runs | Works. The answer on TPU will come from the next run. |
+| Persistent XLA compile cache in the bucket, keyed by torch/torch_xla/libtpu versions + code hashes + graph-affecting args; restore only on exact manifest match; atomic per-file save after every checkpoint; hit/miss/deserialize counters logged | XLA-CPU: run 1 saved 48 graphs (59.7 MB) → run 2 restored 48 under the same key; changed width → new key, old ignored; tampered version → "manifest mismatch (invalidated)" | Works. The CPU backend cannot load cached executables (counted as `PersistentCacheDeserializeFailure`), so **actual cache hits can only be confirmed on TPU**. |
+| Guards | — | **Unchanged**: 20 GB floor, 30 GB decline rule from baseline at resume + 1000 steps, NaN guard. |
+
+Model, data, objectives, checkpoint and training protocol are unchanged. Unit tests 14/14.
+
+**What the fixes do and do not address:**
+- They remove the 16 extra validation worker processes (≈ 25–30 GB in Gate C).
+- They do **not** remove parent growth during *first-time* XLA compilation of the validation graphs (+38 GB in Gate C). The first C2 session starts with an empty compile cache, because the Gate C VM's cache was lost with the VM. So the 30 GB decline guard **may fire again at the first validation (step 20 000)**.
+- If it does, the run stops safely with a checkpoint at about $1.0 spent. The trim diagnostic and the per-phase log will then show whether that memory is reclaimable or retained.
+
+## A3. Revised J4 continuation plan (needs approval)
+- **Code:** `4796e51`. Resume from bucket `ckpt_latest` (step 17 600, sha256 `dbbdd6c1…`) to 30 000 with identical training arguments. Guards unchanged.
+- **Time [S]:**
+  - setup + staging ≈ 8 min;
+  - 12.4k steps × 0.227 s ≈ 47 min;
+  - 5 validations (no worker start-up; host metrics unchanged) ≈ 30 min.
+  - **Total ≈ 1.5 h → flex 2.5 h reservation, ≈ $3.4.**
+  - Can be split at any 2.5k checkpoint if capacity only allows short sessions.
+- **Stop rules:** unchanged guards. If the decline guard fires at the first validation, stop, report the per-phase memory log, and ask before any further attempt.
+- **Order:** run C1 first (the SD2 comparison is the course priority). Then C2. The C1 evaluation-only run also measures compile-time host memory for the sampling graphs without training.
+- **Capacity:** every allowed zone failed between 03:16 and 04:00 UTC; flex is the only approved mode. Suggest retrying at a different time of day.

@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-10 (Gate C partial: J4 15k→17.6k, memory guard stop; J3 not run; see GATE_C_REPORT.md).
+Last update: 2026-11-10 04:00 UTC (C1 approved, prepared, no capacity in any allowed zone; C2 memory fixes CPU-tested; see GATE_C_REPORT.md addendum).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -22,7 +22,7 @@ Last update: 2026-11-10 (Gate C partial: J4 15k→17.6k, memory guard stop; J3 n
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Approve C1 (J3-only SD2-Radar-Large validation, ~$2.70) and/or C2 (J4 17.6k→30k after CPU-verified memory fixes, ~$4.05). See GATE_C_REPORT.md §2, §8.
+1. C1 (approved) is ready (`a417b2e`, run_j3_only.sh) and waits for capacity. C2 J4 continuation plan (GATE_C_REPORT addendum A3) needs approval.
 2. CPU meanwhile: SD2-Radar-Large TPU adapter (J3), full evaluation suite (per-frame OR metrics, τ selection on val, TEST_LOCK), B0 CFAR, temporal-3 loader + pose warp, zero/shuffle validation in train_ldm.
 
 ## Blockers / risks
