@@ -3,6 +3,8 @@
 Sources (results/c1/, downloaded from the C1 TPU session):
   sd2_val512/, tiny17600_val512/        per-frame OR metrics on the fixed 512-frame validation subset, tau sweep
   sd2_valfull/, tiny17600_valfull/      same on the complete validation split (if completed)
+results/c3/ (C3 session): tiny30000_val512/, tiny30000_valfull/, tiny30000_val512_controls/, session/latency_fixed.json
+  -> when present, Tiny-S rows use the final 30k checkpoint; latency is used only if its timed calls executed ("valid").
   *_val512_controls/                    zero / shuffled radar (if completed)
   latency_j3.json                       TPU v6e-1 batch-1 end-to-end latency + device memory
   results/gmac_calculated.json          calculated GMAC (CPU FLOP counter)
@@ -31,6 +33,11 @@ import style  # noqa: E402
 
 C1 = Path(os.environ.get("C1_DIR", common.ROOT / "results/c1"))
 J4_30K = common.ROOT / "results/runs/j4_tinys_x0cos_s0/val_step030000.csv"
+C3 = Path(os.environ.get("C3_DIR", common.ROOT / "results/c3"))
+# Tiny-S source: the final 30k checkpoint evaluated in C3 if present, else the 17.6k checkpoint from C1.
+# SD2-Radar-Large always comes from C1 (weights/frames/metric code unchanged; single-step inference is deterministic).
+TINY = "tiny30000" if (C3 / "tiny30000_val512").exists() else "tiny17600"
+TINY_STEP = {"tiny30000": "30 000 (final)", "tiny17600": "17 600"}[TINY]
 FIG = {"id": "F22", "slug": "tinys_vs_sd2_validation", "title": "Tiny-S vs SD2-Radar-Large on the same validation frames",
        "kind": "measured", "status": "final", "sources": ["results/c1/*", "results/runs/j4_tinys_x0cos_s0/val_step030000.csv", "results/gmac_calculated.json"]}
 DATA_SUM = common.DATA / "F22_tinys_vs_sd2_summary.csv"
@@ -38,14 +45,18 @@ DATA_PAIR = common.DATA / "F22_tinys_vs_sd2_paired.csv"
 DATA_EFF = common.DATA / "F22_tinys_vs_sd2_efficiency.csv"
 METRICS = ["OR_CD", "OR_F", "OR_IoU", "range_MAE_m", "OR_HD95", "UPF", "OR_failure"]
 MODELS = [("sd2", "sd2_val512", "single", "SD2-Radar-Large (1 step)"),
-          ("tiny_ddim1", "tiny17600_val512", "ddim1", "Tiny-S DDIM-1"),
-          ("tiny_ddim5", "tiny17600_val512", "ddim5", "Tiny-S DDIM-5")]
-FULL = {"sd2": ("sd2_valfull", "single"), "tiny_ddim1": ("tiny17600_valfull", "ddim1"), "tiny_ddim5": ("tiny17600_valfull", "ddim5")}
-CTRL = {"sd2": ("sd2_val512_controls", "single"), "tiny_ddim1": ("tiny17600_val512_controls", "ddim1")}
+          ("tiny_ddim1", f"{TINY}_val512", "ddim1", "Tiny-S DDIM-1"),
+          ("tiny_ddim5", f"{TINY}_val512", "ddim5", "Tiny-S DDIM-5")]
+FULL = {"sd2": ("sd2_valfull", "single"), "tiny_ddim1": (f"{TINY}_valfull", "ddim1"), "tiny_ddim5": (f"{TINY}_valfull", "ddim5")}
+CTRL = {"sd2": ("sd2_val512_controls", "single"), "tiny_ddim1": (f"{TINY}_val512_controls", "ddim1")}
+
+
+def _dir(d):
+    return (C3 if d.startswith("tiny30000") else C1) / d
 
 
 def _rows(d, cfg, radar):
-    fn = C1 / d / f"per_frame_{cfg}_{radar}.csv"
+    fn = _dir(d) / f"per_frame_{cfg}_{radar}.csv"
     if not fn.exists():
         return None
     by = {}
@@ -137,7 +148,7 @@ def _ratio_ci(a, b, keys, metric, n=2000):
 
 
 def build():
-    common.require(C1 / "sd2_val512", C1 / "tiny17600_val512")
+    common.require(C1 / "sd2_val512", _dir(f"{TINY}_val512"))
     summary, chosen, tau_star, loso_taus = [], {}, {}, {}
     sel_keys = None
     for key, d, cfg, label in MODELS:
@@ -162,7 +173,7 @@ def build():
                             tau_star[key]))
         chosen[key] = {"tau_0.5_fixed": by[0.5], "tau_loso": loso_rows}
         # (4) complete validation split, and its held-out part (frames NOT used for selection) at tau*
-        if (C1 / FULL[key][0]).exists():
+        if _dir(FULL[key][0]).exists():
             full = _rows(*FULL[key], "correct")
             if full is None:
                 raise common.MissingData(f"{FULL[key][0]}/per_frame_{FULL[key][1]}_correct.csv missing")
@@ -172,7 +183,7 @@ def build():
                 held = {k: v for k, v in rr.items() if k not in sel_keys}
                 summary.append(_row(key, label, "valfull_heldout", "correct", tname, list(held.values()), tsel))
                 chosen[key][f"valfull_heldout:{tname}"] = held
-        if key in CTRL and (C1 / CTRL[key][0]).exists():
+        if key in CTRL and _dir(CTRL[key][0]).exists():
             for radar in ("zero", "shuffle"):
                 src = _rows(CTRL[key][0], CTRL[key][1], radar)
                 for tsel, tname in ((0.5, "tau_0.5_fixed"), (tau_star[key], "tau_star_from_correct_radar")):
@@ -180,7 +191,7 @@ def build():
                         summary.append(_row(key, label, "val512", radar, tname, list(src[tsel].values()), tsel))
     # Tiny-S at the final 30k checkpoint: in-training validation (same 512 frames, same metric code, tau 0.5, EMA);
     # the standalone evaluator reproduces it (17.5k in-training vs 17.6k standalone: per-frame OR-CD r = 0.9998).
-    if J4_30K.exists():
+    if TINY == "tiny17600" and J4_30K.exists():  # only needed while the 30k checkpoint lacks a standalone evaluation
         for cfg in ("ddim1", "ddim5"):
             rr = {(r["sequence"], r["frame"]): r for r in csv.DictReader(open(J4_30K)) if r["config"] == cfg}
             if set(rr) != sel_keys:
@@ -246,9 +257,12 @@ def build():
                     wd.writerow(["tau_0.5_fixed (Tiny-S 30k in-training validation)", len(ck), tk, m,
                                  _mean([s2[k] for k in ck], m), _mean([tr[k] for k in ck], m), dm, lo, hi, fl, *rat, verdict])
     lat = {}
-    for cand in (C1 / "latency_fixed.json", C1 / "session" / "latency_fixed.json"):
+    for cand in (C3 / "session" / "latency_fixed.json", C1 / "latency_fixed.json", C1 / "session" / "latency_fixed.json"):
         if cand.exists():
             lat = json.load(open(cand))
+            if lat.get("device") != "TPU v6e-1":  # smoke runs on the XLA CPU backend are never used as TPU latency
+                lat = {}
+                continue
             break
     with open(DATA_EFF, "w", newline="") as f:
         w = csv.writer(f)
@@ -295,7 +309,7 @@ def plot():
             src = {0: "sd2", 1: "tiny_ddim1_30k", 2: "tiny_ddim5_30k"}[j]
             r30 = next((r for r in S if r["model"] == src and r["split"] == "val512" and r["radar"] == "correct"
                         and r["tau_rule"] == "tau_0.5_fixed"), None)
-            if r30 is not None:
+            if r30 is not None and TINY == "tiny17600":
                 v, lo, hi = float(r30[k]), float(r30[k + "_lo"]), float(r30[k + "_hi"])
                 ax[i].errorbar(j + 0.36, v, yerr=[[v - lo], [hi - v]], fmt="D", color=col[m], ms=3.2, capsize=1.5, lw=0.9,
                                mfc="black", mec=col[m])
@@ -311,13 +325,19 @@ def plot():
         x, y, gmac = float(e["tpu_e2e_batch1_median_ms"]), float(r["OR_CD"]), float(e["GMAC_per_frame"])
         a.scatter(x, y, s=12 + 1.2 * gmac, color=col[m], alpha=0.85, edgecolor="black", lw=0.4, zorder=3)
         a.annotate(f"{lab[m]}\n{gmac:.0f} GMAC, {float(e['params_M']):.1f} M", (x, y), textcoords="offset points",
-                   xytext=(6, 4), fontsize=5.5)
+                   xytext=(6, 4), fontsize=5.5, annotation_clip=False)
     have_lat = any(E.get(m, {}).get("tpu_e2e_batch1_median_ms") for m in E)
     if have_lat:
+        from matplotlib.ticker import FuncFormatter, NullFormatter
+        xs = [float(E[m]["tpu_e2e_batch1_median_ms"]) for m in E if E[m].get("tpu_e2e_batch1_median_ms")]
         a.set_xscale("log")
+        a.set_xlim(min(xs + [200]) / 2.5, max(xs + [200]) * 6)
+        a.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        a.xaxis.set_minor_formatter(NullFormatter())
+        a.margins(y=0.3)
         a.set(xlabel="TPU v6e-1 end-to-end latency, batch 1 (ms)", ylabel="OR-Chamfer (m) ↓")
         a.axvline(200, color="grey", ls=":", lw=0.8)
-        a.text(200, a.get_ylim()[1], " 5 Hz radar\n budget", fontsize=5.5, va="top", color="grey")
+        a.text(200, a.get_ylim()[0], " 5 Hz radar budget", fontsize=5.5, va="bottom", color="grey")
     else:
         a.axis("off")
         a.text(0.5, 0.5, "Measured TPU latency: pending\n(C1 benchmark did not execute\nSD2 / Tiny-S decoder; see\nGATE_C_REPORT). Calculated\nGMAC/frame: " +
@@ -331,17 +351,23 @@ def plot():
                 label="held-out validation frames (not used for τ), τ* from the 512"),
           Line2D([], [], marker="D", ls="", color="grey", mfc="black", ms=3.2,
                  label="512 frames, fixed τ 0.5: SD2 vs Tiny-S at its final 30k checkpoint")]
+    if TINY != "tiny17600":
+        h = h[:-1]
     fig.legend(handles=h[:3], frameon=False, fontsize=6, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 0.045))
     fig.legend(handles=h[3:], frameon=False, fontsize=6, ncol=2, loc="lower center", bbox_to_anchor=(0.5, -0.06))
     fig.tight_layout(rect=(0, 0.13, 1, 1))
     tau = json.loads((common.DATA / "F22_tau_star.json").read_text())
     ts = ", ".join(f"{lab[k]} {v:.2f}" for k, v in tau["tau_star"].items())
     man = common.export(fig, FIG, [DATA_SUM, DATA_PAIR, DATA_DIFF, DATA_EFF, DATA_SEL, common.DATA / "F22_tau_star.json"],
-                        "VALIDATION results (not test). Circles/squares: Tiny-S (x0, cosine, seed 0, EMA weights) at step 17 600 "
-                        "(C1 standalone evaluation); black diamonds: Tiny-S at the final 30 000-step checkpoint from the trainer's "
-                        "own validation (same 512 frames, same metric code, fixed tau 0.5; the two evaluators agree, per-frame "
-                        "OR-CD r = 0.9998 at 17.5k/17.6k) next to SD2 at the same tau 0.5; the complete split was not "
-                        "re-evaluated at 30k. Tiny-S vs SD2-Radar-Large (SD2-initialised radar-"
+                        "VALIDATION results (not test). " + (
+                            "Circles/squares: Tiny-S (x0, cosine, seed 0, EMA weights) at step 17 600 "
+                            "(C1 standalone evaluation); black diamonds: Tiny-S at the final 30 000-step checkpoint from the "
+                            "trainer's own validation (same 512 frames, same metric code, fixed tau 0.5; the two evaluators "
+                            "agree, per-frame OR-CD r = 0.9998 at 17.5k/17.6k) next to SD2 at the same tau 0.5; the complete "
+                            "split was not re-evaluated at 30k. " if TINY == "tiny17600" else
+                            "Tiny-S (x0, cosine, seed 0, EMA weights) at its final 30 000-step checkpoint (C3 standalone "
+                            "evaluation); SD2-Radar-Large results from C1 (same frames, same metric code, deterministic "
+                            "single-step inference, weights unmodified). ") + "Tiny-S vs SD2-Radar-Large (SD2-initialised radar-"
                         "conditioned single-step predictor, fixed t = 999; trained earlier with its own LiDAR autoencoder, "
                         "unmasked supervision and fp16 on GPU; weights unmodified). Both evaluated on identical validation "
                         "frames with the same obsmask_v1 observed-region metric code on TPU v6e-1. Threshold selection is "
