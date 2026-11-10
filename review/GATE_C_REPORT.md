@@ -188,3 +188,114 @@ Model, data, objectives, checkpoint and training protocol are unchanged. Unit te
 - **Stop rules:** unchanged guards. If the decline guard fires at the first validation, stop, report the per-phase memory log, and ask before any further attempt.
 - **Order:** run C1 first (the SD2 comparison is the course priority). Then C2. The C1 evaluation-only run also measures compile-time host memory for the sampling graphs without training.
 - **Capacity:** every allowed zone failed between 03:16 and 04:00 UTC; flex is the only approved mode. Suggest retrying at a different time of day.
+
+---
+
+# Addendum B (2026-11-10, C1 executed; C2 conditionally approved)
+
+## B1. C1 — SD2-Radar-Large vs Tiny-S evaluation [M]: **done**
+**Session:** `f35cec2a51733e96`, flex, europe-west4-a.
+- Requested 15:00:58 UTC; running from 15:02:58; stopped explicitly; broker `ended_at` 16:15:49.
+- 1.20 h billed, **$1.62**, against the $2.70 quote. This was the first of the two authorized attempts, so southamerica-west1-a was not needed.
+- **Idle time:** about 16 min (~$0.36) were idle before launch. My state watcher keyed on a field the broker does not return, so it never reported SSH as ready. Fixed for C2: the watcher now tests SSH directly.
+
+**Code.** The approved C1 archive `a417b2e` was used unchanged, with two operational differences:
+1. **Deadline.** The launcher's wall-clock deadline was pinned to 16:55 UTC, 15 min before the reservation ended. This is a time bound only.
+2. **Environment fix and continuation.**
+   - On the VM, SD2 failed to load: diffusers 0.32.2 relies on another package having imported `safetensors.torch`. The local reference environment gets this from `accelerate`; the VM had no `accelerate`.
+   - Fix: installed `accelerate==1.14.0` (the same version as the local reference environment) with `--no-deps`, plus `psutil` and `pyyaml`. torch, torch_xla, diffusers and safetensors were unchanged (`results/c1/session/`).
+   - The original launcher had already run Tiny-S val512 correctly. After that, a continuation script (`results/c1/session/j3_continue.sh`) re-ran the remaining steps with **identical command lines, in the approved order**: parity, SD2 val512, latency, full split, controls.
+   - The failed SD2 attempt is kept in `j3_stdout.log`, and its empty output directory was replaced.
+
+### B1.1 Integrity and inference correctness
+- **Checksums.** Tiny-S checkpoint sha256 `dbbdd6c1…` (step 17 600). SD2 weights match `SHA256SUMS_ALL`. SD2 weights were read-only.
+- **SD2 TPU vs CPU reference (8 fixed validation frames): PASS.**
+  - Mask agreement at τ 0.5: 0.99962 (bar ≥ 0.995).
+  - Mean |Δrange|: 7.2e-4 normalized (bar < 5e-3).
+  - Mean |Δprob|: 4.5e-4; max |Δprob|: 0.110, on single pixels near the threshold.
+- **Cross-check, Tiny-S.** The standalone Tiny-S evaluation (DDIM-1, τ 0.5, the 512 frames) gives OR-CD 0.2301. The trainer's own validation at 17.5k gave 0.2303.
+- **Cross-check, SD2 (indicative).** The unmasked Chamfer of SD2 on the full validation split is 0.2329 m at τ 0.5, against its prior GPU number of 0.233 m (G4, within 5 %). This is indicative only: the frame set and τ of the old number differ.
+
+### B1.2 Threshold protocol, as run
+- **Selection frames.** τ was selected on the 512-frame subset only (every 10th validation frame, all 8 sequences; list in `figures/data/F22_tau_selection_frames.csv`).
+- **Rule.** Maximise mean OR-F@0.25 over the registered grid 0.30–0.70.
+- **Result: τ\* = 0.70 for every model and every leave-one-sequence-out fold.** This is the edge of the grid. I did not extend the grid after seeing results.
+- **Sensitivity is small.** Between τ 0.5 and 0.7, OR-F changes by ≤ 0.003 and OR-CD by ≤ 0.002 for every model.
+- The tables below therefore report:
+  - the selection-free τ = 0.5;
+  - the 4664 held-out frames (validation frames not used for selection) at τ\*.
+
+### B1.3 Quality on identical frames (VALIDATION; test locked) — F22
+Values are means, with sequence-bootstrap 95 % CIs for OR-CD. HD95 is the observed-region 95th-percentile Hausdorff distance. Fail = fraction of frames with an empty prediction in the observed region. The empty rate was 0 for every correct-radar run.
+
+**The 512 paired frames, τ = 0.5 (no selection):**
+
+| Model | Frames | OR-CD (m) | OR-F@0.25 | OR-IoU (micro) | OR-HD95 (m) | Range MAE (m) | UPF | Fail |
+|---|---|---|---|---|---|---|---|---|
+| SD2-Radar-Large (1 step) | 512 | 0.221 [0.168, 0.285] | 0.757 | 0.907 | 0.942 | 0.447 | 0.160 | 0 |
+| Tiny-S DDIM-1 | 512 | 0.230 [0.174, 0.293] | 0.731 | 0.934 | 0.921 | 0.471 | 0.269 | 0 |
+| Tiny-S DDIM-5 | 512 | 0.245 [0.190, 0.306] | 0.695 | 0.918 | 0.891 | 0.597 | 0.271 | 0 |
+
+**The 4664 held-out validation frames (not used for selection), τ\* = 0.70 from the 512:**
+
+| Model | Frames | OR-CD (m) | OR-F@0.25 | OR-IoU (micro) | OR-HD95 (m) | Range MAE (m) | UPF | Fail |
+|---|---|---|---|---|---|---|---|---|
+| SD2-Radar-Large | 4664 | 0.226 [0.173, 0.288] | 0.752 | 0.889 | 0.969 | 0.455 | 0.149 | 0 |
+| Tiny-S DDIM-1 | 4664 | 0.236 [0.178, 0.301] | 0.727 | 0.930 | 0.943 | 0.483 | 0.264 | 0 |
+| Tiny-S DDIM-5 | 4664 | 0.251 [0.194, 0.315] | 0.691 | 0.916 | 0.919 | 0.609 | 0.266 | 0 |
+
+The complete split (5176 frames, τ 0.5) is in `figures/data/F22_tinys_vs_sd2_summary.csv`, along with the leave-one-sequence-out and in-sample rows.
+
+**Paired differences, Tiny-S DDIM-1 − SD2.** Same frames; 95 % CI by resampling sequences.
+
+| Metric | 512 frames, τ 0.5 | 4664 held-out frames, τ\* |
+|---|---|---|
+| OR-CD | +0.009 m [+0.002, +0.018]; ratio 1.040 [1.007, 1.076] | +0.010 m [+0.005, +0.017]; ratio 1.046 [1.022, 1.067] |
+| OR-F@0.25 | −0.025 [−0.040, −0.014] | −0.025 [−0.041, −0.013] |
+| OR-IoU (per-frame) | +0.029 [+0.020, +0.038] (Tiny better) | +0.043 [+0.027, +0.057] |
+| OR-HD95 | −0.021 [−0.085, +0.020] | −0.025 [−0.043, −0.013] (Tiny better) |
+| Range MAE | +0.024 m [+0.005, +0.047] (ratio 1.054) | +0.028 m [+0.013, +0.047] (ratio 1.061) |
+| UPF | +0.109 [+0.088, +0.132] | +0.114 [+0.093, +0.136] |
+
+Tiny-S DDIM-1 has the lower OR-CD on 40 % of frames (512) and 39 % (held-out).
+
+**Pre-registered criterion A** (REVISED_RESEARCH_PLAN §A; written for test and applied here to validation). It asks for Chamfer ≤ 1.15 × SD2 **and** F@0.25 ≥ SD2 − 0.05, with ≥ 5× fewer GMAC and ≥ 100× fewer parameters.
+
+| Configuration | OR-CD ratio | ΔOR-F | GMAC ratio | Params ratio | Verdict |
+|---|---|---|---|---|---|
+| Tiny-S DDIM-1 | 1.04–1.05 | −0.025 | 101.1 / 11.0 = 9.1× | 925.5 / 3.29 = 281× | **meets criterion A** on every row |
+| Tiny-S DDIM-5 | 1.11 | −0.06 | — | — | **fails the F margin** (< SD2 − 0.05) |
+
+**Radar-use criterion** (Chamfer(radar) ≤ 0.5 × zero and ≤ 0.5 × shuffle; 512 frames, τ 0.5): met by both models.
+- **SD2:** 0.221 vs zero 1.153 and shuffle 1.247.
+- **Tiny-S:** 0.230 vs zero 2.866 and shuffle 1.209. Zero radar makes Tiny-S produce empty observed-region predictions on 2.0 % of frames.
+
+**Interpretation and caveats:**
+- **Validation, not test.** Tiny-S is the 17.6k checkpoint of a planned 30k, not converged by the registered rule.
+- **Different provenance.** SD2 was trained earlier on GPU in fp16, with its own (old) LiDAR autoencoder and **unmasked** supervision.
+  - On the unmasked metric SD2 is far better: orig-CD 0.233 vs Tiny-S 0.880 on the complete split at τ 0.5. Tiny-S was trained to predict only the observed region.
+  - The pre-registered primary metric is the observed-region (OR) metric. Both views are reported.
+- **Where the gap lies.** Tiny-S DDIM-1 is slightly worse on OR-CD, OR-F and range MAE, better on OR-IoU and HD95, and clearly worse on UPF: 0.27 vs 0.15–0.16 (Tiny-S predicts more points with no LiDAR support in the observed region).
+- **Sequence spread.** Sequence-level spread dominates the marginal CIs, so the paired differences are the informative comparison.
+- **DDIM-5** is worse than DDIM-1 on everything except HD95, consistent with §5.
+
+### B1.4 TPU inference efficiency [M]: **measurement invalid; not reported as a result**
+`bench_latency.py` (C1) and the J0 probe (F15) both discarded the model outputs before the XLA sync. torch_xla only executes tensors that are still referenced at `mark_step`, so these were traced on the host but **never executed on the TPU**:
+- SD2-Radar-Large: C1 "37.2 ms"; J0 "37.6 ms";
+- the Tiny-S AE decode in every e2e run;
+- C1's standalone Tiny-S component timings.
+
+**Evidence:**
+- SD2's first call, which should include compiling an 868 M-param U-Net, took 101 ms.
+- SD2 batch 32 took the same time as batch 1 (37.23 vs 37.22 ms).
+- A local XLA-CPU test shows 0 executions for discarded outputs and 5/5 for kept ones.
+
+**What is valid:**
+- C1 Tiny-S e2e times do include the radar encoder and the DDIM steps, which were held and synced per step, but not the decode: DDIM-1 10.1 ms; DDIM-5 42.2 ms; per extra step ≈ 8.0 ms, including per-step sync.
+- The J0 component timings kept their outputs alive and are valid (random weights).
+
+**Fix:** `bench_latency.py` now returns and holds all outputs, copies the final images to host, and records XLA executions per call, flagging 0 as invalid. Tested on XLA CPU (see B3).
+
+F22 shows calculated GMAC only, and F15's SD2 bar is marked invalid. **A valid TPU latency needs about 10 TPU-minutes and has not been approved** (see B4).
+
+The C1 device memory for SD2 (4.58 GB) reflects only the weights and is not an inference peak.

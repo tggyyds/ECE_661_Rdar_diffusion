@@ -1,0 +1,125 @@
+{
+ "device": "XLA CPU backend (local smoke test of the fixed bench_latency.py; NOT a TPU measurement; written before the device-label fix)",
+ "precision": "fp32 (XLA default matmul precision)",
+ "radar_frame": "/home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms/12_21_2020_arpg_lab_run2/range_image_pairs/000000.npz",
+ "tiny": {
+  "params_M": {
+   "encoder": 0.503488,
+   "denoiser": 1.605508,
+   "ae_decoder": 1.182594
+  },
+  "train_step": 4,
+  "radar_encoder": {
+   "median_ms": 79.20282334089279,
+   "p95_ms": 79.20282334089279,
+   "first_call_ms_incl_compile": 398.6593335866928,
+   "reps": 3,
+   "xla_executions_per_call": 1.0,
+   "valid": true
+  },
+  "denoiser_call": {
+   "median_ms": 32.44097903370857,
+   "p95_ms": 32.44097903370857,
+   "first_call_ms_incl_compile": 1146.7964556068182,
+   "reps": 3,
+   "xla_executions_per_call": 1.0,
+   "valid": true
+  },
+  "ae_decoder": {
+   "median_ms": 211.16640605032444,
+   "p95_ms": 211.16640605032444,
+   "first_call_ms_incl_compile": 425.1977391541004,
+   "reps": 3,
+   "xla_executions_per_call": 1.0,
+   "valid": true
+  },
+  "e2e_ddim1": {
+   "median_ms": 497.1143864095211,
+   "p95_ms": 512.0098534971476,
+   "first_call_ms_incl_compile": 1971.730137243867,
+   "reps": 10,
+   "xla_executions_per_call": 4.0,
+   "valid": true
+  },
+  "e2e_ddim2": {
+   "median_ms": 538.782699033618,
+   "p95_ms": 559.7245749086142,
+   "first_call_ms_incl_compile": 2627.2405181080103,
+   "reps": 10,
+   "xla_executions_per_call": 5.0,
+   "valid": true
+  },
+  "e2e_ddim5": {
+   "median_ms": 582.0191688835621,
+   "p95_ms": 593.1893717497587,
+   "first_call_ms_incl_compile": 5861.753348261118,
+   "reps": 10,
+   "xla_executions_per_call": 8.0,
+   "valid": true
+  },
+  "e2e_ddim10": {
+   "median_ms": 747.8287946432829,
+   "p95_ms": 770.765395835042,
+   "first_call_ms_incl_compile": 11334.965206682682,
+   "reps": 10,
+   "xla_executions_per_call": 13.0,
+   "valid": true
+  },
+  "e2e_ddim50": {
+   "median_ms": 1550.2345748245716,
+   "p95_ms": 1565.3050243854523,
+   "first_call_ms_incl_compile": 54671.716360375285,
+   "reps": 10,
+   "xla_executions_per_call": 53.0,
+   "valid": true
+  },
+  "e2e_ddim1_batch32": {
+   "median_ms": 6670.031346380711,
+   "p95_ms": 6875.701252371073,
+   "first_call_ms_incl_compile": 8785.389326512814,
+   "reps": 20,
+   "xla_executions_per_call": 3.0,
+   "valid": true,
+   "per_frame_ms": 208.4384795743972
+  },
+  "device_memory_after": {
+   "error": "Bad StatusOr access: UNIMPLEMENTED: GetAllocatorStats is not supported"
+  },
+  "note": "checkpoint = 4-step CPU test checkpoint (architecture identical); timings are XLA-CPU, not TPU"
+ },
+ "sd2_radar_large": {
+  "params_M": {
+   "sd2_unet": 867.556804,
+   "radar_conditioner": 55.565634,
+   "old_ae": 2.35751
+  },
+  "e2e_single_step": {
+   "median_ms": 2905.258836224675,
+   "p95_ms": 2905.258836224675,
+   "first_call_ms_incl_compile": 8258.100675418973,
+   "reps": 3,
+   "xla_executions_per_call": 2.0,
+   "valid": true
+  },
+  "conditioner": {
+   "median_ms": 162.54305094480515,
+   "p95_ms": 162.54305094480515,
+   "first_call_ms_incl_compile": 712.2738566249609,
+   "reps": 3,
+   "xla_executions_per_call": 1.0,
+   "valid": true
+  },
+  "e2e_batch32": {
+   "median_ms": 20083.507487550378,
+   "p95_ms": 20308.3143401891,
+   "first_call_ms_incl_compile": 26094.056747853756,
+   "reps": 10,
+   "xla_executions_per_call": 2.0,
+   "valid": true,
+   "per_frame_ms": 627.6096089859493
+  },
+  "device_memory_after": {
+   "error": "Bad StatusOr access: UNIMPLEMENTED: GetAllocatorStats is not supported"
+  }
+ }
+}

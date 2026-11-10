@@ -104,7 +104,7 @@
     "title": "TPU v6e-1 batch-1 latency decomposition",
     "script": "figures/scripts/F15_latency_decomposition.py",
     "kind": "measured",
-    "status": "preliminary",
+    "status": "preliminary (SD2 removed: invalid timing)",
     "outputs": [
       "figures/out/F15_latency_decomposition.pdf",
       "figures/out/F15_latency_decomposition.svg",

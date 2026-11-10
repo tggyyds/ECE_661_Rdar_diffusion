@@ -2,12 +2,12 @@
   "id": "F15",
   "title": "TPU v6e-1 batch-1 latency decomposition",
   "kind": "measured",
-  "status": "preliminary",
+  "status": "preliminary (SD2 removed: invalid timing)",
   "sources": [
     "J0 probe 2026-11-06 (review/j0_results/j0_latency.json, j0_sd2.json)"
   ],
   "data_files": {
-    "figures/data/F15_latency_decomposition.csv": "bb41d8022a5f3e15cb5bcf99344fd9f7caa6cb6d17352858505cf935d7ed5d29"
+    "figures/data/F15_latency_decomposition.csv": "c63dafa144d377ccda16588f7afec690debb7e3df2b5634718ab4a2ce0cb45ae"
   },
   "outputs": [
     "figures/out/F15_latency_decomposition.pdf",
@@ -16,6 +16,6 @@
   ],
   "script": "figures/scripts/F15_latency_decomposition.py",
   "plot_params": {},
-  "git_sha": "a417b2e",
-  "created_utc": "2026-11-10T03:21:27Z"
+  "git_sha": "4523e06",
+  "created_utc": "2026-11-10T16:25:13Z"
 }

@@ -85,7 +85,10 @@ def main():
             xm.wait_device_ops()
 
         def mem():
-            mi = xm.get_memory_info(dev)
+            try:
+                mi = xm.get_memory_info(dev)
+            except RuntimeError as e:  # e.g. XLA CPU backend: GetAllocatorStats unimplemented
+                return {"error": str(e)[:200]}
             return {"bytes_used_GB": mi.get("bytes_used", 0) / 1e9, "peak_bytes_used_GB": mi.get("peak_bytes_used", 0) / 1e9}
     else:
         dev = torch.device("cpu")
@@ -96,7 +99,13 @@ def main():
     pw = torch.from_numpy(z["radar_power"].astype(np.float32))[None]
     dp = torch.from_numpy(z["radar_doppler"].astype(np.float32))[None]
     radar1 = torch.stack((pw, pw * dp), 1).to(dev)
-    res = {"device": "TPU v6e-1" if a.device == "xla" else "cpu (smoke)", "precision": "fp32 (XLA default matmul precision)" if a.device == "xla" else "fp32 cpu", "radar_frame": a.radar_npz}
+    if a.device == "xla":
+        import torch_xla.runtime as xr
+        dtype_ = xr.device_type()
+        devname = "TPU v6e-1" if dtype_ == "TPU" else f"XLA {dtype_} (smoke, not a TPU measurement)"
+    else:
+        devname = "cpu (smoke)"
+    res = {"device": devname, "precision": "fp32 (XLA default matmul precision)" if a.device == "xla" else "fp32 cpu", "radar_frame": a.radar_npz}
     if a.tiny_ckpt:
         st = torch.load(a.tiny_ckpt, map_location="cpu", weights_only=False)
         model = RadarLatentDenoiser(width=st["args"]["width"], mode=st["args"]["mode"])
