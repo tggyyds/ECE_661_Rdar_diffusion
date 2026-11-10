@@ -7,7 +7,7 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-06,J0,215a48b6b351cdc7,europe-west4-a,flex,2,2.70,completed J0 probe,1.22,1.6425,ece661 compute list
 2026-11-07,J2,(refused),us-east5-a,on-demand,3,8.10,refused HTTP 409,0.00,0.00,CLI output
 2026-11-07,J2,a192cd82766eb8a1,us-east5-b,on-demand,3,8.10,failed ~2.5 min after SSH appeared,0.04,0.1076,ece661 compute list
-2026-11-07,J2,42728da5a85004cb,europe-west4-a,flex,3,4.05,completed J2 (4 failed attempts inside session: 2 SIGSEGV, 2 NaN; fixed),1.43,1.935,ece661 compute list
+2026-11-07,J2,42728da5a85004cb,europe-west4-a,flex,3,4.05,"completed J2 (4 failed attempts inside session: 2 SIGSEGV, 2 NaN; fixed)",1.43,1.935,ece661 compute list
 2026-11-08,J4,(us-east5-a flex),us-east5-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED after capacity wait,0.00,0.00,ece661 compute list
 2026-11-08,J4,(us-east5-b flex),us-east5-b,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED after capacity wait,0.00,0.00,ece661 compute list
 2026-11-08,J4,b49bc046687510bd,europe-west4-a,flex,7,9.45,J4 reached 15000 steps; trainer SIGKILLed (host OOM) after step-15000 validation; auto-stopped,1.77,2.385,ece661 compute list
@@ -27,3 +27,5 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-10,C1-J3,ccac1ecf83bc2cc6,us-east5-b,flex,2,2.70,failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min),0.00,0.00,ece661 compute list
 2026-11-10,C1-J3,5240df8dd692f4fa,us-central1-b,flex,2,2.70,refused immediately 409 ZONE_RESOURCE_POOL_EXHAUSTED,0.00,0.00,ece661 compute list
 2026-11-10,C1-J3,393573bae3c7fcfa,southamerica-west1-a,flex,2,2.70,failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min),0.00,0.00,ece661 compute list
+2026-11-10,C1-J3,f35cec2a51733e96,europe-west4-a,flex,2,2.70,"completed C1 (parity PASS, SD2+Tiny-S val512 + full val + controls; latency invalid - bench bug); running 15:02:58, ~16 min idle before launch (watcher bug); stopped explicitly, ended 16:15:49",1.20,1.62,ece661 compute list
+2026-11-10,C2-J4,cfea935bfbfd51eb,europe-west4-a,flex,2.5,3.38,"completed J4 17600->30000 (TRAIN_RC 0, no memory-guard event; ckpts 20k/25k/30k kept); running 16:24:56, launched 16:27:25; stopped explicitly, ended 17:37:49",1.20,1.62,ece661 compute list

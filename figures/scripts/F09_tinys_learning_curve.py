@@ -111,13 +111,15 @@ def plot():
                title="validation configuration", title_fontsize=5.5, handlelength=2.0, columnspacing=1.0)
     from matplotlib.ticker import FuncFormatter, MultipleLocator
     for x in ax:
-        x.xaxis.set_major_locator(MultipleLocator(5000))
+        x.xaxis.set_major_locator(MultipleLocator(10000))
         x.xaxis.set_major_formatter(FuncFormatter(lambda v, _: "0" if v == 0 else f"{v / 1000:g}k"))
     fig.tight_layout(rect=(0, 0.2, 1, 1))
     man = common.export(fig, FIG, [DATA_TR, DATA_VA], "Measured during J4 (TPU v6e-1, fp32, batch 32). Validation on a "
                         "fixed 512-frame validation subset with EMA weights at occupancy threshold 0.5 and the static "
-                        "band crop; observed-region metrics (not full-scene). Steps 15k-17.5k are a resumed segment "
-                        "(non-bitwise resume: data order and noise differ); shuffled-radar control (radar from another "
+                        "band crop; observed-region metrics (not full-scene). Three training segments: 0-15k, 15k-17.6k "
+                        "(non-bitwise resume: the 15k checkpoint had no RNG state, so data order and noise differ) and "
+                        "17.6k-30k (RNG restored). Pre-registered rule: val OR-Chamfer at 15k is 3.5 % above 30k (> 2 %), "
+                        "so later runs use 30k. Shuffled-radar control (radar from another "
                         "validation sequence) exists from 17.5k on. Shaded: 95 % CI of the frame mean from a "
                         "sequence-level bootstrap (single training seed; seed variability not included).")
     plt.close(fig)

@@ -299,3 +299,91 @@ Tiny-S DDIM-1 has the lower OR-CD on 40 % of frames (512) and 39 % (held-out).
 F22 shows calculated GMAC only, and F15's SD2 bar is marked invalid. **A valid TPU latency needs about 10 TPU-minutes and has not been approved** (see B4).
 
 The C1 device memory for SD2 (4.58 GB) reflects only the weights and is not an inference peak.
+
+## B2. C2 — J4 continuation 17.6k → 30k [M]: **done, no memory-guard event**
+**Pre-launch checks:**
+- The C2 CPU tests (`radar_ldm/scripts/c2_cpu_tests.sh`; log in `results/c2_cpu_tests/`) were re-run on 2026-11-10 and all passed:
+  - **T1:** validation per-frame CSV identical to the pre-fix code (64/64 rows, 0 differing cells), with no new processes during validation;
+  - **T2:** compile cache saved 48 graphs and restored them under the same key;
+  - **T3:** a width change produces a new key, and a tampered manifest is refused.
+- The launcher `run_j4_c2.sh` (archive `0c41e23`, which includes the `4796e51` fixes; `train_ldm.py` unchanged since) verified `CODE_SHA256SUMS` and the presence of the fix markers.
+- It also verified that the bucket `ckpt_latest.pt` is the step-17 600 file (sha256 `dbbdd6c1…`).
+
+**Session:** `cfea935bfbfd51eb`, flex, europe-west4-a. This was the first attempt.
+- Requested 16:22:20 UTC; running from 16:24:56; training started 16:34:29 and ended 17:33:39.
+- Stopped explicitly; `ended_at` 17:37:49. 1.20 h, **$1.62** (quote $3.38).
+
+**Run:**
+- `TRAIN_RC=0`; reached 30 000 steps in 0.98 h at a median 0.228 s/step.
+- Resumed at 17 600 with RNG state restored (bitwise resume from here; the 15k resume was not bitwise).
+- Arguments identical to the earlier segments except `--max_hours`.
+- Checkpoints `ckpt_step20000/25000/30000.pt` are kept in the bucket; sha256 values are in `results/c2/session/bucket_ckpts.txt`.
+
+### B2.1 Memory behaviour (guards unchanged: 20 GB floor, 30 GB decline)
+| Point | Available host RAM (GB) | Main RSS (GB) | Processes | Notes |
+|---|---|---|---|---|
+| Start, after first compiles (step ~17 700) | 121.1 → **147.2** after trim | 32.7 → **6.1** | 33 | `post_compile_trim_diag`: malloc_trim returned ~26 GB of compile heap |
+| Validation 20k (first; compiles 33 graphs) | 148.2 → low 93.8 → 140.6 | 6.2 → 56.8 → 10.0 | 33 throughout | transient −54.5 GB, retained 7.7 GB (incl. 1.5 GB validation cache) |
+| Validation 22.5k / 25k / 27.5k / 30k | ~139–140 → low ~137 → ~139 | ≤ 10.5 | 33 | transient 1.7–3.0 GB, retained ≤ 0.6 GB, drift between cycles −0.4 to +1.0 GB |
+| Training telemetry 17.7k–30k | min 137.7, max 151.7 | max 10.5 | 33 | no `HOST_MEMORY_*` event |
+
+- **Workers:** the 16 per-validation workers of the old code are gone. Validation used 0 extra processes and took 35 s, down from 278 s on the first, compiling, cycle.
+- **Compile heap:** compiling the validation graphs costs about 50 GB of parent heap once. `gc` + `malloc_trim` after each validation returns it to the OS. Without the trim, this is what pushed the previous session over the decline guard.
+- **Compile cache:** 39 misses and 0 hits (empty for this code key). 39 graphs are now stored in the bucket under key `68c2cb8b8586e87e`, so a future session with identical code and versions should hit. TPU hits are still unverified.
+- **Margin:** the decline guard measures at training telemetry, not inside validation. The 54 GB transient dip at the first validation would have exceeded the 30 GB margin had it been sampled. It was recovered before the next telemetry point, and the guard was not modified.
+
+### B2.2 Learning curve and the pre-registered 15k-vs-30k rule (F09)
+In-training validation: 512 frames, DDIM-1, τ 0.5, EMA.
+
+| Step | 15k | 17.5k | 20k | 22.5k | 25k | 27.5k | 30k |
+|---|---|---|---|---|---|---|---|
+| OR-CD (m) | 0.2320 | 0.2303 | 0.2293 | 0.2267 | 0.2236 | 0.2246 | 0.2241 |
+| OR-F@0.25 | 0.729 | 0.731 | 0.732 | 0.735 | 0.738 | 0.738 | 0.738 |
+
+**Rule (MASTER_PLAN, threshold unchanged):**
+- 15k is **3.5 %** above 30k (> 2 %), so **later runs use 30k**. The sequence-bootstrap CI of the relative difference is [1.4 %, 6.5 %] (context only).
+- Output: `results/runs/j4_tinys_x0cos_s0/convergence_rule_15k_vs_30k.json`.
+- The curve is flat from 25k to 30k (within ±0.001 m).
+
+**DDIM-5 vs DDIM-1 at 30k (paired):**
+- ΔOR-CD +0.012 [+0.004, +0.023];
+- ΔOR-F −0.027 [−0.050, −0.012];
+- Δrange MAE +0.105 m [+0.075, +0.143]; DDIM-5 is worse on 93 % of frames.
+
+DDIM-5 is still significantly worse than DDIM-1, though the gap narrowed. The sampler was not modified.
+
+### B2.3 Tiny-S at 30k vs SD2-Radar-Large (same 512 frames, fixed τ 0.5) [M]
+**Source:** the trainer's own 30k validation. It uses the same frames and the same `_host_metrics` code as the C1 evaluator, which reproduces it (17.5k in-training vs 17.6k standalone: per-frame OR-CD r = 0.9998; ratio to SD2 1.041 vs 1.040).
+- Paired against SD2's C1 per-frame results at τ 0.5. File: `results/c2/tiny30k_vs_sd2_val512_tau05_from_training_val.json`; F22 diamonds.
+- **Not done at 30k:** the full split and the τ\* variants. These need a TPU evaluation (B4).
+
+| Tiny-S 30k − SD2 | OR-CD ratio | ΔOR-F@0.25 | ΔOR-IoU | Δrange MAE (m) | ΔHD95 (m) | ΔUPF | Criterion A |
+|---|---|---|---|---|---|---|---|
+| DDIM-1 | **1.013 [0.968, 1.058]** | −0.019 [−0.033, −0.008] | +0.029 | +0.028 | −0.046 | +0.111 | **meets** |
+| DDIM-5 | 1.066 [1.023, 1.110] | −0.046 [−0.068, −0.027] | +0.016 | +0.134 | −0.074 | +0.112 | meets on point estimate; the F CI crosses the margin |
+
+## B3. Unpaid work this round
+- **F22** separates τ selection from scoring:
+  - fixed τ 0.5;
+  - leave-one-sequence-out τ;
+  - held-out full-split frames at τ\*;
+  - a file listing the selection frames;
+  - pre-registered criterion A applied in code.
+- **F15 corrected:** the never-executed SD2 J0 timing was removed, and the e2e numbers are labelled as encoder + steps.
+- **F09** was updated to 30k with the rule result in its caption.
+- **`bench_latency.py` fixed** (B1.4). An XLA-CPU smoke run shows every timed call executing: e2e DDIM-N runs N + 3 executions, and SD2 has a real first-call compile. File: `results/c1/bench_fix_test/` (not TPU numbers).
+- **Ledger fix:** the J2 row had an unquoted comma that shifted its cost column, so tools summed $1.43 instead of $1.935. Quoted; the total now sums correctly.
+- **TA message:** draft updated, not sent.
+
+## B4. Cost, budget, recommendations
+- **Today:**
+  - C1 $1.62 + C2 $1.62 = $3.24;
+  - capacity attempts before C1: $0 (5 flex failures, overnight).
+- **Totals:** project total $10.19 of $150; **$139.81 left**, or $109.81 above the $30 reserve.
+- **J4: complete.** Use 30k for later runs, per the rule.
+
+**Open items, each needs your approval:**
+1. **Valid TPU latency and device memory** (≈ 10–15 TPU-min on flex, ≈ $0.35–0.70 including setup). Run the fixed `bench_latency.py` for Tiny-S 30k and SD2-Radar-Large.
+   - Without it, the efficiency comparison stays at calculated GMAC: 9.1× fewer GMAC/frame and 281× fewer parameters for Tiny-S DDIM-1.
+2. **Full C1 protocol at 30k** (≈ 30 TPU-min, ≈ $0.7–1.4; can share the session with 1). Tiny-S 30k on the complete validation split, plus the τ\* variants and controls, to replace the 17.6k rows of F22.
+3. **The DDIM bounded diagnostic** proposed earlier (evaluation only).

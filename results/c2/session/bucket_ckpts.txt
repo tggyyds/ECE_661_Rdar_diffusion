@@ -1,0 +1,20 @@
+-rw-rw-rw- 1 root root 34110236 Nov 10 17:33 ckpt_final.pt
+-rw-rw-rw- 1 root root 34111503 Nov 10 17:33 ckpt_latest.pt
+-rw-rw-rw- 1 root root 34105823 Nov  8 21:13 ckpt_step10000.pt
+-rw-rw-rw- 1 root root 34105823 Nov  8 21:40 ckpt_step15000.pt
+-rw-rw-rw- 1 root root 34115304 Nov 10 16:46 ckpt_step20000.pt
+-rw-rw-rw- 1 root root 34115304 Nov 10 17:12 ckpt_step25000.pt
+-rw-rw-rw- 1 root root 34115304 Nov 10 17:32 ckpt_step30000.pt
+-rw-rw-rw- 1 root root 34104557 Nov  8 20:47 ckpt_step5000.pt
+-rw-rw-rw- 1 root root  1854642 Nov 10 16:50 val_step020000.csv
+-rw-rw-rw- 1 root root  1854775 Nov 10 17:02 val_step022500.csv
+-rw-rw-rw- 1 root root  1852831 Nov 10 17:12 val_step025000.csv
+-rw-rw-rw- 1 root root  1842505 Nov 10 17:22 val_step027500.csv
+-rw-rw-rw- 1 root root  1845013 Nov 10 17:33 val_step030000.csv
+585e85069362f39a1b8d80542c235004b857502e0906c9676c524e6579a3626a  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step10000.pt
+2a681ae297016b81c92b3408cfb8c785d8a78402d4a3e9eb23d1ad4978027f6e  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step15000.pt
+9f783cab4ab8f71e79155a243a4e1077613850178cbd44f217edf5eb1415be47  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step20000.pt
+0e56a71de319c03fccb6927385b5bb69c092403334b12583ea56fe1c956d7fb4  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step25000.pt
+779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step30000.pt
+1bd9c31f68e9fc321a014c2e51316606659bcddbfeaa4daf5081752abdf2fcc6  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step5000.pt
+bb4e2023c8fcdba87cfcb88719f958530ceb28ca34eaa55574194d37bf639b46  /mnt/group/runs/j4_tinys_x0cos_s0/ckpt_latest.pt

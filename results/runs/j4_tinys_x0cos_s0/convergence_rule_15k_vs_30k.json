@@ -1,0 +1,14 @@
+{
+  "rule": "val OR-Chamfer at 15k within 2 % of 30k -> later runs use 15k (MASTER_PLAN.md)",
+  "metric": "mean OR_CD, 512-frame validation subset, ddim1, correct radar, tau 0.5, EMA",
+  "frames": 512,
+  "OR_CD_15000": 0.23199097913995323,
+  "OR_CD_30000": 0.22414984923085296,
+  "rel_diff_early_minus_late_over_late": 0.03498164257529637,
+  "threshold": 0.02,
+  "rel_diff_95ci_sequence_bootstrap_context_only": [
+    0.014180880782345822,
+    0.06534214196499126
+  ],
+  "decision": "use 30k for later runs"
+}

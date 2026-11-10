@@ -5,12 +5,13 @@
   "status": "final",
   "sources": [
     "results/c1/*",
+    "results/runs/j4_tinys_x0cos_s0/val_step030000.csv",
     "results/gmac_calculated.json"
   ],
   "data_files": {
-    "figures/data/F22_tinys_vs_sd2_summary.csv": "9c92a93af3279b20e982cee870d1a01bbb6631f5a147b3b037c945a303119819",
+    "figures/data/F22_tinys_vs_sd2_summary.csv": "2c78b4341300fd25d3c2e6cc5158d13771d83dc991e166b74d5e66767c55f605",
     "figures/data/F22_tinys_vs_sd2_paired.csv": "63b2518d9c61acc7c905478c7b54b7c54f970c7714589ac97e70f9c3294f1123",
-    "figures/data/F22_tinys_vs_sd2_paired_diff.csv": "5c81211fa5acfae619d571d02beda30b958f86e055314fc6b04d73c4a14cd8ed",
+    "figures/data/F22_tinys_vs_sd2_paired_diff.csv": "fc0ea97b2f64212930406dba1c9fb3bdfb297a6a0b2a2ef79e4d29b93e2f10ea",
     "figures/data/F22_tinys_vs_sd2_efficiency.csv": "7bd54ba88b354b73fdaf4e9446939176cb372c423bf1f0d2cb3aacec103c3182",
     "figures/data/F22_tau_selection_frames.csv": "50cd37a55404e505e4c902161576a1081548dc1ed65fe3569e63ac477faa7684",
     "figures/data/F22_tau_star.json": "29e106852411e83cf283efb68c035de968b58a0b3f186d5876343fad46a67d6a"
@@ -22,6 +23,6 @@
   ],
   "script": "figures/scripts/F22_tinys_vs_sd2_validation.py",
   "plot_params": {},
-  "git_sha": "0c41e23",
-  "created_utc": "2026-11-10T16:21:55Z"
+  "git_sha": "b13e46a",
+  "created_utc": "2026-11-10T17:40:46Z"
 }

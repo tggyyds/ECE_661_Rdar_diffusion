@@ -139,6 +139,7 @@
     ],
     "sources": [
       "results/c1/*",
+      "results/runs/j4_tinys_x0cos_s0/val_step030000.csv",
       "results/gmac_calculated.json"
     ],
     "validation": "outputs present; data hashed in manifest"
