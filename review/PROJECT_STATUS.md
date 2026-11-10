@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-10 17:45 UTC (C1 and C2 done; J4 complete at 30k; see GATE_C_REPORT.md addendum B).
+Last update: 2026-11-10 18:45 UTC (C1 and C2 done; J4 complete at 30k; approved C3 short session found no capacity in europe-west4-a or southamerica-west1-a, $0; see GATE_C_REPORT.md addendum B).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -43,15 +43,14 @@ Last update: 2026-11-10 17:45 UTC (C1 and C2 done; J4 complete at 30k; see GATE_
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Valid TPU latency and device memory, Tiny-S 30k vs SD2 (≈ 10–15 TPU-min).
-2. C1 protocol at 30k on the complete split, plus controls (≈ 30 TPU-min).
+1. C3 (approved, `run_c3.sh` ready): valid TPU latency and device memory for Tiny-S 30k vs SD2, plus Tiny-S 30k on the 512 frames, the complete split and the controls. Two attempts failed for capacity at 18:22 and 18:33 UTC; retry needs a time from you.
 3. DDIM bounded diagnostic (evaluation only).
 4. CPU work: B0 CFAR, temporal-3 loader, report writing.
 
 ## Blockers / risks
 - **Flex capacity is uneven:**
   - overnight 9–10 Nov, 16 requests across all 5 zones gave 1 session;
-  - daytime 10 Nov, 2 of 2 succeeded in europe-west4-a;
+  - daytime 10 Nov, 2 of 2 succeeded in europe-west4-a at 10–11:30 AM ET, then 0 of 2 at about 1:30 PM ET (europe-west4-a, southamerica-west1-a);
   - on-demand has never produced a usable session.
 - **Compile-cache hits on TPU** are unverified; this matters for the first validation's transient dip in a new session.
 - **Cross-region egress** for europe sessions: billing unverified.
@@ -71,5 +70,5 @@ Last update: 2026-11-10 17:45 UTC (C1 and C2 done; J4 complete at 30k; see GATE_
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Approve (or not) a short TPU evaluation session for valid latency/memory, plus the 30k complete-split evaluation (GATE_C_REPORT B4).
+1. When to retry the approved C3 session (both planned zones were out of capacity at about 1:30 PM ET).
 2. TA message draft (review/TA_MESSAGE_DRAFT.md): send or discard.

@@ -387,3 +387,21 @@ DDIM-5 is still significantly worse than DDIM-1, though the gap narrowed. The sa
    - Without it, the efficiency comparison stays at calculated GMAC: 9.1× fewer GMAC/frame and 281× fewer parameters for Tiny-S DDIM-1.
 2. **Full C1 protocol at 30k** (≈ 30 TPU-min, ≈ $0.7–1.4; can share the session with 1). Tiny-S 30k on the complete validation split, plus the τ\* variants and controls, to replace the 17.6k rows of F22.
 3. **The DDIM bounded diagnostic** proposed earlier (evaluation only).
+
+## B5. C3 — approved short evaluation session: **not run (no capacity)**
+**Approved 2026-11-10:** one short TPU session for valid latency and device memory of Tiny-S 30k and SD2-Radar-Large, plus Tiny-S 30k on the 512 frames, the complete validation split and the controls.
+
+**Prepared:**
+- Launcher `radar_ldm/scripts/run_c3.sh`, commit `32dd553`, with C1's environment fix built in.
+- F22 switches to the 30k evaluation and the validated TPU latency automatically, and accepts latency only from a file whose device is "TPU v6e-1" (commit `f17e3b3`).
+
+**Attempts** (flex, 1.5 h, $2.03 quote; one at a time; each closed before the next):
+
+| UTC | Zone | Session | Outcome |
+|---|---|---|---|
+| 18:22:05 | europe-west4-a | 9baeae37978abc7e | `ZONE_RESOURCE_POOL_EXHAUSTED` after the ~10 min wait |
+| 18:32:53 | southamerica-west1-a | 8736cd8a379f5ba6 | `ZONE_RESOURCE_POOL_EXHAUSTED` after the ~10 min wait |
+
+- **Cost:** $0. No session is open. Total spend is unchanged at $10.19 ($139.81 left).
+- **Stopped** after the two planned attempts. No other zones and no on-demand were tried.
+- **Status:** C3 remains approved but unexecuted. Latency stays "no valid measurement", and the 30k comparison rests on the in-training validation (B2.3).

@@ -7,11 +7,11 @@ Hi,
 I'm doing the ECE 661 project on lightweight diffusion models for radar point-cloud enhancement. TPU v6e-1 availability through the `ece661` CLI has been very uneven over the past few days, and I'd like to know whether there is a more reliable way to get a session.
 
 **What happened (6–10 Nov, all v6e-1 requests from the broker records):**
-- **30 requests, 6 sessions.** All 6 working sessions were flex in europe-west4-a.
+- **32 requests, 6 sessions.** All 6 working sessions were flex in europe-west4-a.
 - **Overnight 9–10 Nov (US Eastern): 16 requests, 1 session.** All 5 allowed zones were tried at least once:
   - Flex requests in europe-west4-a, us-east5-a, us-east5-b and southamerica-west1-a mostly ended with `ZONE_RESOURCE_POOL_EXHAUSTED` after the ~10-minute capacity wait. One us-east5-a request failed with `INTERNAL_ERROR` instead.
   - us-central1-b refused immediately with HTTP 409.
-- **Daytime 10 Nov, 10–11:30 AM ET:** two flex requests in europe-west4-a both got a session on the first try.
+- **Daytime 10 Nov:** at 10–11:30 AM ET, two flex requests in europe-west4-a both got a session on the first try. At about 1:30 PM ET, europe-west4-a and southamerica-west1-a both failed with `ZONE_RESOURCE_POOL_EXHAUSTED`.
 - **On-demand has never given a usable session (5 attempts):**
   - Two were refused with 409.
   - Two were allocated but failed within ~3 minutes, before or just after SSH became available.
