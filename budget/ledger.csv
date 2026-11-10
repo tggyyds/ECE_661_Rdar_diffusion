@@ -17,3 +17,8 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-10,GateC,7dcc50c5dbb5ad68,us-east5-b,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED after ~10 min (retry 3/4),0.00,0.00,ece661 compute list
 2026-11-10,GateC,4f2e1472c304db18,us-central1-b,flex,4,5.40,refused immediately 409 ZONE_RESOURCE_POOL_EXHAUSTED (retry 4/4),0.00,0.00,ece661 compute list
 2026-11-10,GateC,92f456e2c10cf523,europe-west4-a,on-demand,4,10.80,failed ZONE_RESOURCE_POOL_EXHAUSTED ~1 min after request (never SSH-ready); stopped; ended 01:52:49,0.03,0.0873,ece661 compute list
+2026-11-10,GateC,3e8da32875aad5e3,southamerica-west1-a,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min),0.00,0.00,ece661 compute list
+2026-11-10,GateC,770391582ab8df41,us-east5-a,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED,0.00,0.00,ece661 compute list
+2026-11-10,GateC,a67e529daefc9870,us-east5-b,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED,0.00,0.00,ece661 compute list
+2026-11-10,GateC,dfd891bf7ee9c107,us-central1-b,flex,4,5.40,refused immediately 409 ZONE_RESOURCE_POOL_EXHAUSTED,0.00,0.00,ece661 compute list
+2026-11-10,GateC,4e41769fbb454bdf,europe-west4-a,flex,4,5.40,J4 resumed 15000->17600; HOST_MEMORY_DECLINE guard stop; J3 not run (rule); stopped explicitly 03:04:49,0.48,0.6525,ece661 compute list

@@ -81,14 +81,14 @@ def plot():
     common.require(DATA_TR, DATA_VA)
     tr = np.genfromtxt(DATA_TR, delimiter=",", names=True)
     va = np.genfromtxt(DATA_VA, delimiter=",", names=True, dtype=None, encoding=None)
-    fig, ax = plt.subplots(1, 4, figsize=(style.FULL_W, 2.1))
+    fig, ax = plt.subplots(1, 4, figsize=(style.FULL_W, 2.4))
     cols = dict(zip(TERMS, [style.OKABE_ITO[c] for c in ("black", "blue", "vermillion", "orange", "green", "purple", "sky")]))
     for k in TERMS:
         ax[0].plot(tr["step"], tr[k], color=cols[k], lw=0.9, label=k)
     ax[0].set(xlabel="step", ylabel="training loss", yscale="log")
-    ax[0].legend(frameon=False, fontsize=5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.28))
     cfg_style = {"ddim1": ("DDIM-1", style.OKABE_ITO["blue"], "o", "-"), "ddim5": ("DDIM-5", style.OKABE_ITO["green"], "^", "-"),
-                 "ddim1_zero_radar": ("DDIM-1, zero radar", style.OKABE_ITO["grey"], "x", ":")}
+                 "ddim1_zero_radar": ("DDIM-1, zero radar", style.OKABE_ITO["grey"], "x", ":"),
+                 "ddim1_shuffle_radar": ("DDIM-1, shuffled radar", style.OKABE_ITO["vermillion"], "s", ":")}
     for i, (k, lab) in enumerate((("OR_CD", "OR-Chamfer (m)"), ("OR_F", "OR-F@0.25"), ("UPF", "UPF (in band)")), start=1):
         for cfg, (name, c, mk, ls) in cfg_style.items():
             sel = va["config"] == cfg
@@ -103,11 +103,22 @@ def plot():
     ax[1].set_yticks([0.2, 0.3, 0.5, 1, 2, 3])
     ax[1].set_yticklabels(["0.2", "0.3", "0.5", "1", "2", "3"])
     ax[1].minorticks_off()
-    ax[1].legend(frameon=False, fontsize=5, loc="center right")
-    fig.tight_layout()
+    h, l = ax[1].get_legend_handles_labels()
+    h0, l0 = ax[0].get_legend_handles_labels()
+    fig.legend(h0, l0, frameon=False, fontsize=5.5, ncol=4, loc="lower left", bbox_to_anchor=(0.0, 0.0),
+               title="training loss terms", title_fontsize=5.5, handlelength=1.5, columnspacing=1.0)
+    fig.legend(h, l, frameon=False, fontsize=5.5, ncol=2, loc="lower left", bbox_to_anchor=(0.42, 0.0),
+               title="validation configuration", title_fontsize=5.5, handlelength=2.0, columnspacing=1.0)
+    from matplotlib.ticker import FuncFormatter, MultipleLocator
+    for x in ax:
+        x.xaxis.set_major_locator(MultipleLocator(5000))
+        x.xaxis.set_major_formatter(FuncFormatter(lambda v, _: "0" if v == 0 else f"{v / 1000:g}k"))
+    fig.tight_layout(rect=(0, 0.2, 1, 1))
     man = common.export(fig, FIG, [DATA_TR, DATA_VA], "Measured during J4 (TPU v6e-1, fp32, batch 32). Validation on a "
                         "fixed 512-frame validation subset with EMA weights at occupancy threshold 0.5 and the static "
-                        "band crop; observed-region metrics (not full-scene). Shaded: 95 % CI of the frame mean from a "
+                        "band crop; observed-region metrics (not full-scene). Steps 15k-17.5k are a resumed segment "
+                        "(non-bitwise resume: data order and noise differ); shuffled-radar control (radar from another "
+                        "validation sequence) exists from 17.5k on. Shaded: 95 % CI of the frame mean from a "
                         "sequence-level bootstrap (single training seed; seed variability not included).")
     plt.close(fig)
     return man

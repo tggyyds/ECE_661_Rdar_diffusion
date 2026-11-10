@@ -8,8 +8,8 @@
     "results/runs/j4_tinys_x0cos_s0/val_step*.csv"
   ],
   "data_files": {
-    "figures/data/F09_tinys_learning_curve_train.csv": "4ccd7d2cc52ebc6b149034762c55d0c17d898e4ff6e3d610371cc4ed862494d4",
-    "figures/data/F09_tinys_learning_curve_val.csv": "1275c8438ee85d9eea7805965cadccd12267461720df8eff8390e6e0e7e08cd1"
+    "figures/data/F09_tinys_learning_curve_train.csv": "1780bf721a0ec8e19366ea4836182247b9af4dcb21b1dc2f70091162c4d1cfaa",
+    "figures/data/F09_tinys_learning_curve_val.csv": "77cf1a48e2a7baaadb2ad000d5cb4b7cbb2fa2d72f91e0c58debebcd8636a375"
   },
   "outputs": [
     "figures/out/F09_tinys_learning_curve.pdf",
@@ -18,6 +18,6 @@
   ],
   "script": "figures/scripts/F09_tinys_learning_curve.py",
   "plot_params": {},
-  "git_sha": "faefa97",
-  "created_utc": "2026-11-09T21:16:34Z"
+  "git_sha": "90dacdd",
+  "created_utc": "2026-11-10T03:07:50Z"
 }
