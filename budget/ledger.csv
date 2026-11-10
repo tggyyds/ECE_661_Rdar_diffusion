@@ -31,3 +31,5 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-10,C2-J4,cfea935bfbfd51eb,europe-west4-a,flex,2.5,3.38,"completed J4 17600->30000 (TRAIN_RC 0, no memory-guard event; ckpts 20k/25k/30k kept); running 16:24:56, launched 16:27:25; stopped explicitly, ended 17:37:49",1.20,1.62,ece661 compute list
 2026-11-10,C3-eval,9baeae37978abc7e,europe-west4-a,flex,1.5,2.03,failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min capacity wait; requested 18:22:05),0.00,0.00,ece661 compute list
 2026-11-10,C3-eval,8736cd8a379f5ba6,southamerica-west1-a,flex,1.5,2.03,failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min capacity wait; requested 18:32:53),0.00,0.00,ece661 compute list
+2026-11-10,C3-eval,0958ca2507df2d93,europe-west4-a,flex,1.5,2.03,"failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min; requested 22:07:23); ended_at 22:18:49 was recorded 35 s AFTER the next request was submitted (hold overlap, no allocation)",0.00,0.00,ece661 compute list
+2026-11-10,C3-eval,9c976094855b1c69,southamerica-west1-a,flex,1.5,2.03,failed ZONE_RESOURCE_POOL_EXHAUSTED (~10 min; requested 22:18:14),0.00,0.00,ece661 compute list

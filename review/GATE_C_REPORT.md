@@ -405,3 +405,15 @@ DDIM-5 is still significantly worse than DDIM-1, though the gap narrowed. The sa
 - **Cost:** $0. No session is open. Total spend is unchanged at $10.19 ($139.81 left).
 - **Stopped** after the two planned attempts. No other zones and no on-demand were tried.
 - **Status:** C3 remains approved but unexecuted. Latency stays "no valid measurement", and the 30k comparison rests on the in-training validation (B2.3).
+
+**Retry after "go ahead"** (same plan; 5:07–5:29 PM ET):
+
+| UTC | Zone | Session | Outcome |
+|---|---|---|---|
+| 22:07:23 | europe-west4-a | 0958ca2507df2d93 | `ZONE_RESOURCE_POOL_EXHAUSTED` after the ~10 min wait |
+| 22:18:14 | southamerica-west1-a | 9c976094855b1c69 | `ZONE_RESOURCE_POOL_EXHAUSTED` after the ~10 min wait; `ended_at` 22:28:49 |
+
+- **Cost:** $0. No session is open; spend is still $10.19.
+- **Procedure lapse:** I submitted the southamerica request after the europe request showed `failed` and the stop reply said "already closed", but before the broker recorded its `ended_at` (22:18:49, 35 s later). Two holds coexisted for ~35 s, and the quote showed $135.76 instead of $137.77. The failed request never had a TPU allocated. From now on, I wait for `ended_at` before any new request.
+- **Capacity summary for C3:** 0 of 4 attempts got a TPU, at about 1:30 PM ET and about 5:10 PM ET. Today's working sessions were at 10–11:30 AM ET.
+
