@@ -16,3 +16,4 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-10,GateC,72942a069705c2ad,us-east5-a,flex,4,5.40,failed INTERNAL_ERROR (Google) after ~10 min (retry 2/4),0.00,0.00,ece661 compute list
 2026-11-10,GateC,7dcc50c5dbb5ad68,us-east5-b,flex,4,5.40,failed ZONE_RESOURCE_POOL_EXHAUSTED after ~10 min (retry 3/4),0.00,0.00,ece661 compute list
 2026-11-10,GateC,4f2e1472c304db18,us-central1-b,flex,4,5.40,refused immediately 409 ZONE_RESOURCE_POOL_EXHAUSTED (retry 4/4),0.00,0.00,ece661 compute list
+2026-11-10,GateC,92f456e2c10cf523,europe-west4-a,on-demand,4,10.80,failed ZONE_RESOURCE_POOL_EXHAUSTED ~1 min after request (never SSH-ready); stopped; ended 01:52:49,0.03,0.0873,ece661 compute list

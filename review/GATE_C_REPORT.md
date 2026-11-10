@@ -1,6 +1,6 @@
 # GATE_C_REPORT.md — Gate C (J4-resume 15k→30k + J3 SD2-Radar-Large validation)
 
-Date 2026-11-10. **Status: NOT EXECUTED — no TPU capacity in any approved zone.** No training or evaluation ran, so this report has no new results. Sections that need TPU output are marked *pending* and keep their planned content, so the report can be completed unchanged once a session runs.
+Date 2026-11-10. **Status: NOT EXECUTED — no TPU capacity in any approved zone (5 flex + 1 approved on-demand attempt).** No training or evaluation ran, so this report has no new results. Sections that need TPU output are marked *pending* and keep their planned content, so the report can be completed unchanged once a session runs.
 
 ## 1. TPU capacity attempts and spend [M]
 All requests were TPU v6e-1 **flex** ($1.35/h), 4 h, quote $5.40. No on-demand request was made, and no zone outside the approved list was tried.
@@ -12,8 +12,9 @@ All requests were TPU v6e-1 **flex** ($1.35/h), 4 h, quote $5.40. No on-demand r
 | 2/4 | 00:46:04 | us-east5-a | 72942a069705c2ad | INTERNAL_ERROR (Google, code 8330875173807841611) after ~10 min | 0 | $0.00 |
 | 3/4 | 00:56:42 | us-east5-b | 7dcc50c5dbb5ad68 | ZONE_RESOURCE_POOL_EXHAUSTED after ~10 min | 0 | $0.00 |
 | 4/4 | 01:08:03 | us-central1-b | 4f2e1472c304db18 | refused immediately (409 ZONE_RESOURCE_POOL_EXHAUSTED) | 0 | $0.00 |
+| On-demand (separate approval; quote $10.80 = $2.70/h × 4 h) | 01:50:52 | europe-west4-a | 92f456e2c10cf523 | state `created`, then ZONE_RESOURCE_POOL_EXHAUSTED at ~01:52 (no VM, no SSH); stopped, ended 01:52:49 | 0.03 | **$0.09** |
 
-- **Gate C spend: $0.00.** Total project spend remains **$6.21**. Broker balance after all attempts: **$143.79** of $150 (checked by quote at 01:08 UTC). The retry sequence was not restarted.
+- **Gate C spend: $0.09** (on-demand attempt only; all flex attempts $0). Total project spend **$6.30**. Broker balance: **$143.71** of $150 (quote at 01:53 UTC). Before the on-demand request I confirmed that no earlier record was non-terminal and that the balance was $143.79. No automatic retries, no other zones.
 - **Single-reservation rule — one brief overlap (disclosed).** For attempt 2, `compute stop` replied "already closed", but the broker recorded `ended_at` = 00:56:49, 7 s *after* request 3 was submitted (00:56:42). For those 7 s the broker counted two reservations: the quote showed $133.00 left, and later $138.19 with one reservation held. Both requests were already failed or pending and never running, nothing was charged, and the balance went back to $143.79. From attempt 3 on, I waited until the broker recorded `ended_at` before the next request.
 - Attempt 4's broker record still shows `ended_at = None` after an explicit `compute stop`. Google refused it at creation, its state is `failed`, and the full balance is available, so it holds no reservation.
 - Capacity history: before tonight, europe-west4-a flex had succeeded 3/3 times (J0, J2, J4). Tonight it failed twice, along with every other approved zone.
@@ -39,6 +40,6 @@ Pre-registered rule, unchanged: if DDIM-1 OR-Chamfer at 30k is within 2 % of 15k
 ## 7. SD2-Radar-Large validation — *pending* (J3 not run). No old-protocol numbers are used.
 
 ## 8. Budget and recommendation
-- Available **$143.79**; reserve $30 → **$113.79 plannable**. The P0 estimate (GATE_B_REPORT §12, ≈ $32–58) is unchanged.
+- Available **$143.71**; reserve $30 → **$113.71 plannable**. The P0 estimate (GATE_B_REPORT §12, ≈ $32–58) is unchanged.
 - **Schedule risk:** about 1 h of capacity waiting tonight with no session. Each failed flex attempt costs $0 but ~10 min.
-- **Request (needs your approval):** repeat the same bounded Gate C sequence later (same four zones, same limits; I suggest one pass at a different time of day, e.g. European night / US morning). Optionally approve one **on-demand** attempt in the same zones (us-east5 on-demand previously failed and was charged $0.11–0.14 each time). Nothing else changes. All Gate C code is ready and needs no further CPU work.
+- **Request (needs your approval):** retry Gate C at a different time of day. On 2026-11-10 between 00:15 and 01:53 UTC, every approved zone and pricing mode failed on Google-side capacity. Failed flex attempts cost $0; a failed on-demand attempt costs ≈ $0.04–0.14. All Gate C code is ready and needs no further CPU work.

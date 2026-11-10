@@ -12,7 +12,7 @@ Last update: 2026-11-10 (Gate C approved, prepared, NOT executed: no flex capaci
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing (no TPU session open). Gate C: 5 flex requests (europe-west4-a ×2, us-east5-a, us-east5-b, us-central1-b) all failed, $0.
+- Nothing (no TPU session open). Gate C: 5 flex requests (europe-west4-a ×2, us-east5-a, us-east5-b, us-central1-b) and 1 on-demand (europe-west4-a) all failed on capacity; $0.09 total.
 
 ## Latest results
 - **J4 Tiny-S** (GATE_B_REPORT.md): 15 000/30 000 steps (host-OOM kill, fixed in faefa97).
@@ -35,7 +35,8 @@ Last update: 2026-11-10 (Gate C approved, prepared, NOT executed: no flex capaci
 | Spent before J2 | 1.79 |
 | J2 (incl. failed us-east5-b attempt) | 2.04 |
 | J4 | 2.39 |
-| **Total spent** | **6.21** — available **143.79** |
+| Gate C attempts (all failed) | 0.09 |
+| **Total spent** | **6.30** — available **143.71** |
 | Available after J0 | 148.21 |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
