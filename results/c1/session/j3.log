@@ -1,0 +1,208 @@
+J3_ONLY_START 2026-11-10T15:18:39Z git=a417b2e deadline_in_s=5781
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.10-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /home/yiwei_tang/venv/bin/python3
+
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Selecting previously unselected package python3-pip-whl.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 66845 files and directories currently installed.)
+Preparing to unpack .../python3-pip-whl_22.0.2+dfsg-1ubuntu0.7_all.deb ...
+Unpacking python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../python3-setuptools-whl_59.6.0-1.2ubuntu0.22.04.3_all.deb ...
+Unpacking python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Selecting previously unselected package python3.10-venv.
+Preparing to unpack .../python3.10-venv_3.10.12-1~22.04.18_amd64.deb ...
+Unpacking python3.10-venv (3.10.12-1~22.04.18) ...
+Selecting previously unselected package python3-venv.
+Preparing to unpack .../python3-venv_3.10.6-1~22.04.1_amd64.deb ...
+Unpacking python3-venv (3.10.6-1~22.04.1) ...
+Setting up python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Setting up python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Setting up python3.10-venv (3.10.12-1~22.04.18) ...
+Setting up python3-venv (3.10.6-1~22.04.1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+OK 2.9.0+cpu 2.9.0 TPU
+DIFFUSERS 0.32.2
+{"splits": ["validation"], "sequences": 8, "files": 5213, "GB": 6.661879494, "seconds": 78.8, "MBps": 84.54896672812563, "count_mismatch": {}}
+af7fcd9fdc37c0078ae92e66f15c2262497f434c625593fdd64a7c68f6046e2e  /home/yiwei_tang/data/ae_v1_frozen.pt
+/home/yiwei_tang/ck/ckpt_step17600.pt: OK
+TINY_CKPT_STEP=17600
+SD2_SHA256_OK
+STAGED 2026-11-10T15:23:34Z left_s=5486
+/home/yiwei_tang/radar_ldm/scripts/sd2_parity_check.py:33: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+Traceback (most recent call last):
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/model_loading_utils.py", line 145, in load_state_dict
+    return safetensors.torch.load_file(checkpoint_file, device="cpu")
+AttributeError: module 'safetensors' has no attribute 'torch'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/model_loading_utils.py", line 158, in load_state_dict
+    if f.read().startswith("version"):
+  File "/usr/lib/python3.10/codecs.py", line 322, in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe3 in position 84056: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/yiwei_tang/radar_ldm/scripts/sd2_parity_check.py", line 67, in <module>
+    main()
+  File "/home/yiwei_tang/radar_ldm/scripts/sd2_parity_check.py", line 37, in main
+    m = SD2RadarLarge(a.sd2_dir, a.lotus_repo, a.prompt, device=dev)
+  File "/home/yiwei_tang/radar_ldm/radar_ldm/sd2_radar_large.py", line 34, in __init__
+    self.unet = UNet2DConditionModel.from_pretrained(model_dir / "unet").to(device, dtype).eval()
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/modeling_utils.py", line 986, in from_pretrained
+    state_dict = load_state_dict(model_file, variant=variant)
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/model_loading_utils.py", line 170, in load_state_dict
+    raise OSError(
+OSError: Unable to load weights from checkpoint file for '/home/yiwei_tang/sd2/final/unet/diffusion_pytorch_model.safetensors' at '/home/yiwei_tang/sd2/final/unet/diffusion_pytorch_model.safetensors'. 
+PARITY_RC=1
+EVAL_START sd2_val512 2026-11-10T15:23:51Z left_s=5469
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+Cannot initialize model with low cpu memory usage because `accelerate` was not found in the environment. Defaulting to `low_cpu_mem_usage=False`. It is strongly recommended to install `accelerate` for faster and less memory-intense model loading. You can do so with: 
+```
+pip install accelerate
+```
+.
+Traceback (most recent call last):
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/model_loading_utils.py", line 145, in load_state_dict
+    return safetensors.torch.load_file(checkpoint_file, device="cpu")
+AttributeError: module 'safetensors' has no attribute 'torch'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/model_loading_utils.py", line 158, in load_state_dict
+    if f.read().startswith("version"):
+  File "/usr/lib/python3.10/codecs.py", line 322, in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe3 in position 84056: invalid continuation byte
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/yiwei_tang/radar_ldm/scripts/evaluate.py", line 186, in <module>
+    main()
+  File "/home/yiwei_tang/radar_ldm/scripts/evaluate.py", line 102, in main
+    sd2 = SD2RadarLarge(a.sd2_dir, a.lotus_repo, a.prompt, device=dev)
+  File "/home/yiwei_tang/radar_ldm/radar_ldm/sd2_radar_large.py", line 34, in __init__
+    self.unet = UNet2DConditionModel.from_pretrained(model_dir / "unet").to(device, dtype).eval()
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/modeling_utils.py", line 986, in from_pretrained
+    state_dict = load_state_dict(model_file, variant=variant)
+  File "/home/yiwei_tang/venv/lib/python3.10/site-packages/diffusers/models/model_loading_utils.py", line 170, in load_state_dict
+    raise OSError(
+OSError: Unable to load weights from checkpoint file for '/home/yiwei_tang/sd2/final/unet/diffusion_pytorch_model.safetensors' at '/home/yiwei_tang/sd2/final/unet/diffusion_pytorch_model.safetensors'. 
+EVAL_RC sd2_val512=1 2026-11-10T15:24:03Z
+EVAL_START tiny17600_val512 2026-11-10T15:24:06Z left_s=5454
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|correct|0.3": {"OR_IoU_micro": 0.9345631713146394, "OR_CD": 0.23295501954433034, "OR_F025": 0.7276900283778147, "OR_HD95": 0.9271318074599209, "range_MAE_m": 0.47126002590812277, "UPF": 0.27631014850705676, "empty_rate": 0.0, "frames": 512, "seconds": 87.4514627456665}, "ddim1|correct|0.35": {"OR_IoU_micro": 0.9350288878592735, "OR_CD": 0.2322175221330368, "OR_F025": 0.7287713452437854, "OR_HD95": 0.9268246846676536, "range_MAE_m": 0.47126002590812277, "UPF": 0.27414765563966, "empty_rate": 0.0, "frames": 512, "seconds": 87.45343708992004}, "ddim1|correct|0.4": {"OR_IoU_micro": 0.9351653791746644, "OR_CD": 0.23135974108553997, "OR_F025": 0.7298034344519428, "OR_HD95": 0.919861606608299, "range_MAE_m": 0.47126002590812277, "UPF": 0.27217464132613345, "empty_rate": 0.0, "frames": 512, "seconds": 87.45529103279114}, "ddim1|correct|0.45": {"OR_IoU_micro": 0.9349052040766721, "OR_CD": 0.23068122836818766, "OR_F025": 0.7307163428892655, "OR_HD95": 0.919962118485941, "range_MAE_m": 0.47126002590812277, "UPF": 0.27038835536742817, "empty_rate": 0.0, "frames": 512, "seconds": 87.45711827278137}, "ddim1|correct|0.5": {"OR_IoU_micro": 0.9343756234056932, "OR_CD": 0.2301359478999687, "OR_F025": 0.7314655420702116, "OR_HD95": 0.9206764744468539, "range_MAE_m": 0.47126002590812277, "UPF": 0.2686554437418862, "empty_rate": 0.0, "frames": 512, "seconds": 87.45892810821533}, "ddim1|correct|0.55": {"OR_IoU_micro": 0.9335633709810416, "OR_CD": 0.22953376120044697, "OR_F025": 0.7321559718239247, "OR_HD95": 0.9209428907992281, "range_MAE_m": 0.47126002590812277, "UPF": 0.2669572148039522, "empty_rate": 0.0, "frames": 512, "seconds": 87.46073055267334}, "ddim1|correct|0.6": {"OR_IoU_micro": 0.9324464337361242, "OR_CD": 0.22907331338546044, "OR_F025": 0.7327783575194522, "OR_HD95": 0.9198193737779353, "range_MAE_m": 0.47126002590812277, "UPF": 0.2652024157871808, "empty_rate": 0.0, "frames": 512, "seconds": 87.46253228187561}, "ddim1|correct|0.65": {"OR_IoU_micro": 0.9309557400853834, "OR_CD": 0.22869841467591248, "OR_F025": 0.7333637874260361, "OR_HD95": 0.9204453460896681, "range_MAE_m": 0.47126002590812277, "UPF": 0.2633823235903305, "empty_rate": 0.0, "frames": 512, "seconds": 87.46434807777405}, "ddim1|correct|0.7": {"OR_IoU_micro": 0.9289651970061678, "OR_CD": 0.22843898238820173, "OR_F025": 0.7338976210553962, "OR_HD95": 0.9247033425593221, "range_MAE_m": 0.47126002590812277, "UPF": 0.2615012248085623, "empty_rate": 0.0, "frames": 512, "seconds": 87.46613574028015}}
+{"ddim5|correct|0.3": {"OR_IoU_micro": 0.9194324621062803, "OR_CD": 0.24533766053566147, "OR_F025": 0.6950006812287088, "OR_HD95": 0.891760085774909, "range_MAE_m": 0.596685103722848, "UPF": 0.27827787007183974, "empty_rate": 0.0, "frames": 512, "seconds": 173.17445278167725}, "ddim5|correct|0.35": {"OR_IoU_micro": 0.9190924082618274, "OR_CD": 0.2453389058378898, "OR_F025": 0.6951413985278405, "OR_HD95": 0.8943002911049871, "range_MAE_m": 0.596685103722848, "UPF": 0.27614008189206013, "empty_rate": 0.0, "frames": 512, "seconds": 173.1763710975647}, "ddim5|correct|0.4": {"OR_IoU_micro": 0.9187245414995358, "OR_CD": 0.24521151120517112, "OR_F025": 0.6952101747919963, "OR_HD95": 0.8918155616614685, "range_MAE_m": 0.596685103722848, "UPF": 0.2743466770997207, "empty_rate": 0.0, "frames": 512, "seconds": 173.1782102584839}, "ddim5|correct|0.45": {"OR_IoU_micro": 0.9183406775250372, "OR_CD": 0.2451644896914248, "OR_F025": 0.6953069168703332, "OR_HD95": 0.8914165662319722, "range_MAE_m": 0.596685103722848, "UPF": 0.27254054369992164, "empty_rate": 0.0, "frames": 512, "seconds": 173.18006372451782}, "ddim5|correct|0.5": {"OR_IoU_micro": 0.9178963766641905, "OR_CD": 0.2451011251696507, "OR_F025": 0.6954006018423227, "OR_HD95": 0.890890061841062, "range_MAE_m": 0.596685103722848, "UPF": 0.27088476897830827, "empty_rate": 0.0, "frames": 512, "seconds": 173.1818859577179}, "ddim5|correct|0.55": {"OR_IoU_micro": 0.9174676241040566, "OR_CD": 0.24505837811328948, "OR_F025": 0.6954372616593543, "OR_HD95": 0.890337069305887, "range_MAE_m": 0.596685103722848, "UPF": 0.26924316053336766, "empty_rate": 0.0, "frames": 512, "seconds": 173.18373107910156}, "ddim5|correct|0.6": {"OR_IoU_micro": 0.9169550074804313, "OR_CD": 0.24497132749343553, "OR_F025": 0.6954884380427491, "OR_HD95": 0.8899651070545349, "range_MAE_m": 0.596685103722848, "UPF": 0.2676322953081324, "empty_rate": 0.0, "frames": 512, "seconds": 173.18562412261963}, "ddim5|correct|0.65": {"OR_IoU_micro": 0.9163314109035913, "OR_CD": 0.24488759033357949, "OR_F025": 0.6955438201895601, "OR_HD95": 0.8888834801433014, "range_MAE_m": 0.596685103722848, "UPF": 0.26596314148802086, "empty_rate": 0.0, "frames": 512, "seconds": 173.18744325637817}, "ddim5|correct|0.7": {"OR_IoU_micro": 0.9156102082713309, "OR_CD": 0.24484634248054005, "OR_F025": 0.6955683288680459, "OR_HD95": 0.8884059718688214, "range_MAE_m": 0.596685103722848, "UPF": 0.26420683646163534, "empty_rate": 0.0, "frames": 512, "seconds": 173.18926167488098}}
+EVAL_RC tiny17600_val512=0 2026-11-10T15:28:39Z
+HANDOFF 2026-11-10T15:28:58Z original launcher stopped after tiny17600_val512; procs left: 0
+HANDOFF_VERIFY tiny17600_val512 files=6 bucket=6
+J3_CONTINUE_START 2026-11-10T15:29:02Z left_s=5158
+/home/yiwei_tang/radar_ldm/scripts/sd2_parity_check.py:33: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/sd2_parity_check.py:47: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+PARITY {"frames": ["12_21_2020_arpg_lab_run2/000000", "12_21_2020_ec_hallways_run0/000136", "12_21_2020_ec_hallways_run1/000278", "2_23_2021_edgar_classroom_run3/000021", "2_23_2021_edgar_classroom_run3/000661", "2_23_2021_edgar_classroom_run3/001301", "2_24_2021_aspen_run5/000040", "2_24_2021_aspen_run9/000226"], "max_abs_dprob": 0.11040046811103821, "mean_abs_dprob": 0.00044738748692907393, "max_abs_drange_norm": 0.013694822788238525, "mean_abs_drange_norm": 0.0007208001334220171, "mask_agreement_tau0.5_full_image": 0.9996242523193359, "device": "xla", "pass": true}
+PARITY_RC=0
+EVAL_START sd2_val512 2026-11-10T15:30:13Z left_s=5087
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"single|correct|0.3": {"OR_IoU_micro": 0.9140676712439338, "OR_CD": 0.22273466332959474, "OR_F025": 0.7544336193341669, "OR_HD95": 0.9424819337573536, "range_MAE_m": 0.44707250298233703, "UPF": 0.1720142210554369, "empty_rate": 0.0, "frames": 512, "seconds": 108.0570113658905}, "single|correct|0.35": {"OR_IoU_micro": 0.912835592745623, "OR_CD": 0.22229894799796848, "OR_F025": 0.7552861736813936, "OR_HD95": 0.9428363197250379, "range_MAE_m": 0.44707250298233703, "UPF": 0.16874903035477665, "empty_rate": 0.0, "frames": 512, "seconds": 108.05890607833862}, "single|correct|0.4": {"OR_IoU_micro": 0.9112485626418643, "OR_CD": 0.22175015866370856, "OR_F025": 0.7559140346609183, "OR_HD95": 0.9396581809971358, "range_MAE_m": 0.44707250298233703, "UPF": 0.16573324077078463, "empty_rate": 0.0, "frames": 512, "seconds": 108.06075668334961}, "single|correct|0.45": {"OR_IoU_micro": 0.9091736041112135, "OR_CD": 0.22144891662407817, "OR_F025": 0.7564866450247945, "OR_HD95": 0.9389473570969693, "range_MAE_m": 0.44707250298233703, "UPF": 0.16282833723261242, "empty_rate": 0.0, "frames": 512, "seconds": 108.06262063980103}, "single|correct|0.5": {"OR_IoU_micro": 0.9065438040520427, "OR_CD": 0.22133655589319945, "OR_F025": 0.7568940442202217, "OR_HD95": 0.9420481662167115, "range_MAE_m": 0.44707250298233703, "UPF": 0.15995622759594336, "empty_rate": 0.0, "frames": 512, "seconds": 108.0645101070404}, "single|correct|0.55": {"OR_IoU_micro": 0.90329396934729, "OR_CD": 0.22124039491014783, "OR_F025": 0.7573504239335653, "OR_HD95": 0.9463317657090579, "range_MAE_m": 0.44707250298233703, "UPF": 0.15711443230014546, "empty_rate": 0.0, "frames": 512, "seconds": 108.0663595199585}, "single|correct|0.6": {"OR_IoU_micro": 0.8993856001937024, "OR_CD": 0.2212644501091829, "OR_F025": 0.7577685998570312, "OR_HD95": 0.9529578815521175, "range_MAE_m": 0.44707250298233703, "UPF": 0.1542200525278557, "empty_rate": 0.0, "frames": 512, "seconds": 108.06818985939026}, "single|correct|0.65": {"OR_IoU_micro": 0.8945183931172404, "OR_CD": 0.22115675534654583, "OR_F025": 0.7581396690057263, "OR_HD95": 0.9589215972949131, "range_MAE_m": 0.44707250298233703, "UPF": 0.15117776833352983, "empty_rate": 0.0, "frames": 512, "seconds": 108.0700113773346}, "single|correct|0.7": {"OR_IoU_micro": 0.8881080570906424, "OR_CD": 0.2212461818509527, "OR_F025": 0.7583848974056446, "OR_HD95": 0.9652085793287717, "range_MAE_m": 0.44707250298233703, "UPF": 0.14782325885322994, "empty_rate": 0.0, "frames": 512, "seconds": 108.07186007499695}}
+EVAL_RC sd2_val512=0 2026-11-10T15:32:14Z
+/home/yiwei_tang/radar_ldm/scripts/bench_latency.py:56: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+/home/yiwei_tang/radar_ldm/scripts/bench_latency.py:60: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+/home/yiwei_tang/radar_ldm/scripts/bench_latency.py:99: DeprecationWarning: Use torch_xla.sync instead
+  step()
+/home/yiwei_tang/radar_ldm/scripts/bench_latency.py:101: DeprecationWarning: Use torch_xla.sync instead
+  dev, n, noise=torch.randn(1, 4, 16, 64), step_hook=lambda *_: step())
+/home/yiwei_tang/radar_ldm/scripts/bench_latency.py:108: DeprecationWarning: Use torch_xla.sync instead
+  step()
+/home/yiwei_tang/radar_ldm/scripts/bench_latency.py:60: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+LATENCY {"device": "TPU v6e-1", "precision": "fp32 (XLA default matmul precision)", "radar_frame": "/home/yiwei_tang/data/coloradar_cascade_full_power_doppler_sync60ms/12_21_2020_arpg_lab_run2/range_image_pairs/000000.npz", "tiny": {"params_M": {"encoder": 0.503488, "denoiser": 1.605508, "ae_decoder": 1.182594}, "train_step": 17600, "radar_encoder": {"median_ms": 1.0614799998620583, "p95_ms": 1.0749299999588402, "first_call_ms_incl_compile": 69445.31779999989, "reps": 50}, "denoiser_call": {"median_ms": 6.68018999999731, "p95_ms": 6.734080000114773, "first_call_ms_incl_compile": 13.774519999969925, "reps": 50}, "ae_decoder": {"median_ms": 1.0452599999553058, "p95_ms": 1.068909999958123, "first_call_ms_incl_compile": 2.222710000069128, "reps": 50}, "e2e_ddim1": {"median_ms": 10.132489999932659, "p95_ms": 10.186050000129399, "first_call_ms_incl_compile": 70473.87970199998, "reps": 50}, "e2e_ddim2": {"median_ms": 18.048578999923848, "p95_ms": 18.143600000030347, "first_call_ms_incl_compile": 4032.6612119999936, "reps": 50}, "e2e_ddim5": {"median_ms": 42.24330900001405, "p95_ms": 42.33023899996624, "first_call_ms_incl_compile": 10482.420811999873, "reps": 50}, "e2e_ddim10": {"median_ms": 84.79802900001232, "p95_ms": 84.93575800002873, "first_call_ms_incl_compile": 20585.532595999895, "reps": 50}, "e2e_ddim50": {"median_ms": 416.2606429999869, "p95_ms": 417.93626399999084, "first_call_ms_incl_compile": 105916.12934899991, "reps": 10}, "e2e_ddim1_batch32": {"median_ms": 29.302640999958385, "p95_ms": 29.486210999948526, "first_call_ms_incl_compile": 12907.641126000271, "reps": 20, "per_frame_ms": 0.9157075312486995}, "device_memory_after": {"bytes_used_GB": 0.726614528, "peak_bytes_used_GB": 0.765413376}}, "sd2_radar_large": {"params_M": {"sd2_unet": 867.556804, "radar_conditioner": 55.565634, "old_ae": 2.35751}, "e2e_single_step": {"median_ms": 37.21667099989645, "p95_ms": 37.41865999973015, "first_call_ms_incl_compile": 101.87880100011171, "reps": 50}, "conditioner": {"median_ms
+BENCH_RC=0
+EVAL_START sd2_valfull 2026-11-10T15:38:01Z left_s=4619
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"single|correct|0.3": {"OR_IoU_micro": 0.91469795733472, "OR_CD": 0.22768093533640796, "OR_F025": 0.7490128757273505, "OR_HD95": 0.9623948915251797, "range_MAE_m": 0.4545050998775424, "UPF": 0.17387470320379467, "empty_rate": 0.0, "frames": 5176, "seconds": 374.2634963989258}, "single|correct|0.35": {"OR_IoU_micro": 0.9135958833669497, "OR_CD": 0.22716775117469143, "OR_F025": 0.7497655864009114, "OR_HD95": 0.9606095677380231, "range_MAE_m": 0.4545050998775424, "UPF": 0.1706228248913079, "empty_rate": 0.0, "frames": 5176, "seconds": 374.2960112094879}, "single|correct|0.4": {"OR_IoU_micro": 0.9120455212635596, "OR_CD": 0.22671233688316197, "OR_F025": 0.750368280872687, "OR_HD95": 0.9597581130085561, "range_MAE_m": 0.4545050998775424, "UPF": 0.16758293917441622, "empty_rate": 0.0, "frames": 5176, "seconds": 374.32946610450745}, "single|correct|0.45": {"OR_IoU_micro": 0.9100422262802422, "OR_CD": 0.22639508366145056, "OR_F025": 0.7509250082718538, "OR_HD95": 0.9592847021290567, "range_MAE_m": 0.4545050998775424, "UPF": 0.1646381868902189, "empty_rate": 0.0, "frames": 5176, "seconds": 374.363214969635}, "single|correct|0.5": {"OR_IoU_micro": 0.907490935210704, "OR_CD": 0.22611925579187697, "OR_F025": 0.7513680851100418, "OR_HD95": 0.9586699273840181, "range_MAE_m": 0.4545050998775424, "UPF": 0.16172927459289918, "empty_rate": 0.0, "frames": 5176, "seconds": 374.3966736793518}, "single|correct|0.55": {"OR_IoU_micro": 0.9043255396124957, "OR_CD": 0.225986969133089, "OR_F025": 0.7518207179718392, "OR_HD95": 0.9608317237180506, "range_MAE_m": 0.4545050998775424, "UPF": 0.1588219322999128, "empty_rate": 0.0, "frames": 5176, "seconds": 374.42997908592224}, "single|correct|0.6": {"OR_IoU_micro": 0.9003766032629443, "OR_CD": 0.22579367398128053, "OR_F025": 0.7522043821605114, "OR_HD95": 0.962423486070626, "range_MAE_m": 0.4545050998775424, "UPF": 0.15581806098886136, "empty_rate": 0.0, "frames": 5176, "seconds": 374.46346497535706}, "single|correct|0.65": {"OR_IoU_micro": 0.8953133907498764, "OR_CD": 0.22566956827432186, "OR_F025": 0.7525219264065858, "OR_HD95": 0.9642642708275729, "range_MAE_m": 0.4545050998775424, "UPF": 0.15265238710832948, "empty_rate": 0.0, "frames": 5176, "seconds": 374.4970872402191}, "single|correct|0.7": {"OR_IoU_micro": 0.8886123360762646, "OR_CD": 0.2255426970236754, "OR_F025": 0.7527360484286927, "OR_HD95": 0.9681868219215244, "range_MAE_m": 0.4545050998775424, "UPF": 0.14918737048351435, "empty_rate": 0.0, "frames": 5176, "seconds": 374.53082060813904}}
+EVAL_RC sd2_valfull=0 2026-11-10T15:44:29Z
+EVAL_START tiny17600_valfull 2026-11-10T15:44:38Z left_s=4222
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|correct|0.3": {"OR_IoU_micro": 0.9347049125792077, "OR_CD": 0.2383926658936009, "OR_F025": 0.7217550793454909, "OR_HD95": 0.9315520830875111, "range_MAE_m": 0.4816611849125676, "UPF": 0.2786284812194326, "empty_rate": 0.0, "frames": 5176, "seconds": 551.0227489471436}, "ddim1|correct|0.35": {"OR_IoU_micro": 0.9351563109691589, "OR_CD": 0.23759190514723244, "OR_F025": 0.722770705093845, "OR_HD95": 0.9296464431540788, "range_MAE_m": 0.4816611849125676, "UPF": 0.2764561433653454, "empty_rate": 0.0, "frames": 5176, "seconds": 551.0595021247864}, "ddim1|correct|0.4": {"OR_IoU_micro": 0.9352731826986452, "OR_CD": 0.23712202484648032, "OR_F025": 0.7236640058897352, "OR_HD95": 0.9303443909607306, "range_MAE_m": 0.4816611849125676, "UPF": 0.27446702645947263, "empty_rate": 0.0, "frames": 5176, "seconds": 551.0961537361145}, "ddim1|correct|0.45": {"OR_IoU_micro": 0.9351195130708145, "OR_CD": 0.23684726277535184, "OR_F025": 0.7244692068245633, "OR_HD95": 0.9310763580596146, "range_MAE_m": 0.4816611849125676, "UPF": 0.27262542097991, "empty_rate": 0.0, "frames": 5176, "seconds": 551.131787776947}, "ddim1|correct|0.5": {"OR_IoU_micro": 0.9347085862697116, "OR_CD": 0.23661104219131318, "OR_F025": 0.7252145055595492, "OR_HD95": 0.9336554721757928, "range_MAE_m": 0.4816611849125676, "UPF": 0.2708463217723066, "empty_rate": 0.0, "frames": 5176, "seconds": 551.166934967041}, "ddim1|correct|0.55": {"OR_IoU_micro": 0.9339854174453549, "OR_CD": 0.23617909189673783, "OR_F025": 0.7258791859484152, "OR_HD95": 0.9347477152155115, "range_MAE_m": 0.4816611849125676, "UPF": 0.26909476223276185, "empty_rate": 0.0, "frames": 5176, "seconds": 551.2021057605743}, "ddim1|correct|0.6": {"OR_IoU_micro": 0.9329214052170749, "OR_CD": 0.2357784951868078, "OR_F025": 0.7265058233669598, "OR_HD95": 0.9358944337716444, "range_MAE_m": 0.4816611849125676, "UPF": 0.2673269193734731, "empty_rate": 0.0, "frames": 5176, "seconds": 551.2376656532288}, "ddim1|correct|0.65": {"OR_IoU_micro": 0.9314691102787621, "OR_CD": 0.23552668383678832, "OR_F025": 0.7270631584632478, "OR_HD95": 0.9378841333199095, "range_MAE_m": 0.4816611849125676, "UPF": 0.26549485649012444, "empty_rate": 0.0, "frames": 5176, "seconds": 551.2725818157196}, "ddim1|correct|0.7": {"OR_IoU_micro": 0.9295676422121585, "OR_CD": 0.23550748492024276, "OR_F025": 0.7275174589772605, "OR_HD95": 0.9416387445488424, "range_MAE_m": 0.4816611849125676, "UPF": 0.2635260471977992, "empty_rate": 0.0, "frames": 5176, "seconds": 551.306896686554}}
+{"ddim5|correct|0.3": {"OR_IoU_micro": 0.9199573075031774, "OR_CD": 0.2505263479927406, "OR_F025": 0.6915437781714839, "OR_HD95": 0.9196959638133883, "range_MAE_m": 0.6069112306955908, "UPF": 0.2808087447069992, "empty_rate": 0.0, "frames": 5176, "seconds": 668.7689690589905}, "ddim5|correct|0.35": {"OR_IoU_micro": 0.9196382220440638, "OR_CD": 0.2504218269768558, "OR_F025": 0.6916690888829868, "OR_HD95": 0.9191715421941884, "range_MAE_m": 0.6069112306955908, "UPF": 0.2785492383512554, "empty_rate": 0.0, "frames": 5176, "seconds": 668.8071660995483}, "ddim5|correct|0.4": {"OR_IoU_micro": 0.9192911676506759, "OR_CD": 0.25032725175319925, "OR_F025": 0.6917705060964184, "OR_HD95": 0.9190376736354613, "range_MAE_m": 0.6069112306955908, "UPF": 0.2765328348689773, "empty_rate": 0.0, "frames": 5176, "seconds": 668.8439965248108}, "ddim5|correct|0.45": {"OR_IoU_micro": 0.9189082875961484, "OR_CD": 0.2502567863153914, "OR_F025": 0.6918560600837165, "OR_HD95": 0.9187000049439795, "range_MAE_m": 0.6069112306955908, "UPF": 0.2746780363738111, "empty_rate": 0.0, "frames": 5176, "seconds": 668.8802580833435}, "ddim5|correct|0.5": {"OR_IoU_micro": 0.9184899239649618, "OR_CD": 0.25017966678355025, "OR_F025": 0.6919265284681035, "OR_HD95": 0.9182895733671457, "range_MAE_m": 0.6069112306955908, "UPF": 0.27293845415059004, "empty_rate": 0.0, "frames": 5176, "seconds": 668.9162242412567}, "ddim5|correct|0.55": {"OR_IoU_micro": 0.918030575874172, "OR_CD": 0.2501018927459938, "OR_F025": 0.6919864404242131, "OR_HD95": 0.9180423762956224, "range_MAE_m": 0.6069112306955908, "UPF": 0.2712669532256838, "empty_rate": 0.0, "frames": 5176, "seconds": 668.9523649215698}, "ddim5|correct|0.6": {"OR_IoU_micro": 0.9175167031268796, "OR_CD": 0.2500254384698056, "OR_F025": 0.6920364586538568, "OR_HD95": 0.9175906695870129, "range_MAE_m": 0.6069112306955908, "UPF": 0.26961408860688724, "empty_rate": 0.0, "frames": 5176, "seconds": 668.9885475635529}, "ddim5|correct|0.65": {"OR_IoU_micro": 0.9169268861014891, "OR_CD": 0.24997508626507348, "OR_F025": 0.6920739194424977, "OR_HD95": 0.9174229071389991, "range_MAE_m": 0.6069112306955908, "UPF": 0.2679445938782324, "empty_rate": 0.0, "frames": 5176, "seconds": 669.0245876312256}, "ddim5|correct|0.7": {"OR_IoU_micro": 0.9162278244214946, "OR_CD": 0.24994596850011905, "OR_F025": 0.6920901099203332, "OR_HD95": 0.9171905272229522, "range_MAE_m": 0.6069112306955908, "UPF": 0.266203115083926, "empty_rate": 0.0, "frames": 5176, "seconds": 669.0607469081879}}
+EVAL_RC tiny17600_valfull=0 2026-11-10T16:05:12Z
+EVAL_START sd2_val512_controls 2026-11-10T16:05:25Z left_s=2975
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"single|zero|0.3": {"OR_IoU_micro": 0.17695878127420872, "OR_CD": 1.0984384517634087, "OR_F025": 0.11860541492147075, "OR_HD95": 3.1030771631873844, "range_MAE_m": 1.9647492293734103, "UPF": 0.6730080917394758, "empty_rate": 0.0, "frames": 512, "seconds": 120.90316128730774}, "single|zero|0.35": {"OR_IoU_micro": 0.16409636386410725, "OR_CD": 1.1216177302489838, "OR_F025": 0.11332185516439826, "OR_HD95": 3.1592909182379576, "range_MAE_m": 1.9647492293734103, "UPF": 0.6799090121545331, "empty_rate": 0.0, "frames": 512, "seconds": 120.9049322605133}, "single|zero|0.4": {"OR_IoU_micro": 0.15344829806045784, "OR_CD": 1.1304926526877683, "OR_F025": 0.11030333899328128, "OR_HD95": 3.167495993989691, "range_MAE_m": 1.9647492293734103, "UPF": 0.6863450153951798, "empty_rate": 0.0, "frames": 512, "seconds": 120.90665483474731}, "single|zero|0.45": {"OR_IoU_micro": 0.14265730092669235, "OR_CD": 1.1392461938001976, "OR_F025": 0.10630637037426649, "OR_HD95": 3.174236652166085, "range_MAE_m": 1.9647492293734103, "UPF": 0.6922871716697936, "empty_rate": 0.0, "frames": 512, "seconds": 120.9083743095398}, "single|zero|0.5": {"OR_IoU_micro": 0.1325234664200748, "OR_CD": 1.153004333483144, "OR_F025": 0.10349644448338836, "OR_HD95": 3.1965726608871448, "range_MAE_m": 1.9647492293734103, "UPF": 0.6982462557032335, "empty_rate": 0.0, "frames": 512, "seconds": 120.91011261940002}, "single|zero|0.55": {"OR_IoU_micro": 0.12316616819925931, "OR_CD": 1.1623790259336029, "OR_F025": 0.10020589880947953, "OR_HD95": 3.2054181640285626, "range_MAE_m": 1.9647492293734103, "UPF": 0.7025638470963322, "empty_rate": 0.0, "frames": 512, "seconds": 120.91182708740234}, "single|zero|0.6": {"OR_IoU_micro": 0.1138663682976907, "OR_CD": 1.1703962331386717, "OR_F025": 0.09731625592441506, "OR_HD95": 3.21358926642533, "range_MAE_m": 1.9647492293734103, "UPF": 0.7085486476281047, "empty_rate": 0.0, "frames": 512, "seconds": 120.91359043121338}, "single|zero|0.65": {"OR_IoU_micro": 0.10441349246297771, "OR_CD": 1.1866057225724296, "OR_F025": 0.09212268800068926, "OR_HD95": 3.2294338772960423, "range_MAE_m": 1.9647492293734103, "UPF": 0.7130508404498437, "empty_rate": 0.0, "frames": 512, "seconds": 120.91532397270203}, "single|zero|0.7": {"OR_IoU_micro": 0.09452889811697229, "OR_CD": 1.2081273464574247, "OR_F025": 0.08747571565029211, "OR_HD95": 3.2861115289258302, "range_MAE_m": 1.9647492293734103, "UPF": 0.7162084170068475, "empty_rate": 0.0, "frames": 512, "seconds": 120.9170708656311}}
+{"single|shuffle|0.3": {"OR_IoU_micro": 0.618145904596057, "OR_CD": 1.2410080999105055, "OR_F025": 0.1359214891201082, "OR_HD95": 3.3688255387499675, "range_MAE_m": 2.1805309123010375, "UPF": 0.2511840780147159, "empty_rate": 0.0, "frames": 512, "seconds": 75.82609558105469}, "single|shuffle|0.35": {"OR_IoU_micro": 0.6129239940149838, "OR_CD": 1.2430311225276482, "OR_F025": 0.13545103781877593, "OR_HD95": 3.366647305194032, "range_MAE_m": 2.1805309123010375, "UPF": 0.25016151479271553, "empty_rate": 0.0, "frames": 512, "seconds": 75.82798337936401}, "single|shuffle|0.4": {"OR_IoU_micro": 0.6079621700110471, "OR_CD": 1.243864763296643, "OR_F025": 0.13505374414055676, "OR_HD95": 3.3644676095657333, "range_MAE_m": 2.1805309123010375, "UPF": 0.2492350908792569, "empty_rate": 0.0, "frames": 512, "seconds": 75.829754114151}, "single|shuffle|0.45": {"OR_IoU_micro": 0.6030072895913431, "OR_CD": 1.2452114757729482, "OR_F025": 0.1346527881835452, "OR_HD95": 3.3637205081817814, "range_MAE_m": 2.1805309123010375, "UPF": 0.24830796587255927, "empty_rate": 0.0, "frames": 512, "seconds": 75.83152532577515}, "single|shuffle|0.5": {"OR_IoU_micro": 0.5980115816460672, "OR_CD": 1.24744753130402, "OR_F025": 0.13427552546479726, "OR_HD95": 3.366387921268111, "range_MAE_m": 2.1805309123010375, "UPF": 0.24736604712582164, "empty_rate": 0.0, "frames": 512, "seconds": 75.83329224586487}, "single|shuffle|0.55": {"OR_IoU_micro": 0.5925914044626273, "OR_CD": 1.24797925894776, "OR_F025": 0.13384812242464306, "OR_HD95": 3.364522762143551, "range_MAE_m": 2.1805309123010375, "UPF": 0.24634953758200973, "empty_rate": 0.0, "frames": 512, "seconds": 75.83506274223328}, "single|shuffle|0.6": {"OR_IoU_micro": 0.5867266970835507, "OR_CD": 1.2501650742024575, "OR_F025": 0.13340403759631625, "OR_HD95": 3.364266379192643, "range_MAE_m": 2.1805309123010375, "UPF": 0.24531865999570868, "empty_rate": 0.0, "frames": 512, "seconds": 75.83682823181152}, "single|shuffle|0.65": {"OR_IoU_micro": 0.580225619699593, "OR_CD": 1.251616768402762, "OR_F025": 0.1329663857478895, "OR_HD95": 3.3647436270310367, "range_MAE_m": 2.1805309123010375, "UPF": 0.24422662494623315, "empty_rate": 0.0, "frames": 512, "seconds": 75.83862662315369}, "single|shuffle|0.7": {"OR_IoU_micro": 0.5726003412381918, "OR_CD": 1.2534022239369969, "OR_F025": 0.1323148843454498, "OR_HD95": 3.3621832202450967, "range_MAE_m": 2.1805309123010375, "UPF": 0.24311780881984063, "empty_rate": 0.0, "frames": 512, "seconds": 75.84041237831116}}
+EVAL_RC sd2_val512_controls=0 2026-11-10T16:08:54Z
+EVAL_START tiny17600_val512_controls 2026-11-10T16:09:02Z left_s=2758
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|zero|0.3": {"OR_IoU_micro": 0.04292366875885807, "OR_CD": 2.7498192681473146, "OR_F025": 0.016479537198240166, "OR_HD95": 5.121462162706818, "range_MAE_m": 1.8256087544141337, "UPF": 0.539695388797985, "empty_rate": 0.017578125, "frames": 512, "seconds": 102.18967390060425}, "ddim1|zero|0.35": {"OR_IoU_micro": 0.04154332192942215, "OR_CD": 2.7843219793899694, "OR_F025": 0.01611845675090775, "OR_HD95": 5.188658725563602, "range_MAE_m": 1.8256087544141337, "UPF": 0.5431532650692102, "empty_rate": 0.017578125, "frames": 512, "seconds": 102.19137120246887}, "ddim1|zero|0.4": {"OR_IoU_micro": 0.04032012129562368, "OR_CD": 2.8145523059292854, "OR_F025": 0.015854409555800534, "OR_HD95": 5.2521821994037365, "range_MAE_m": 1.8256087544141337, "UPF": 0.5464878359952741, "empty_rate": 0.017578125, "frames": 512, "seconds": 102.19299793243408}, "ddim1|zero|0.45": {"OR_IoU_micro": 0.03918461558614064, "OR_CD": 2.8443738840979917, "OR_F025": 0.01563059694009975, "OR_HD95": 5.310940156253777, "range_MAE_m": 1.8256087544141337, "UPF": 0.549697098170259, "empty_rate": 0.01953125, "frames": 512, "seconds": 102.19461917877197}, "ddim1|zero|0.5": {"OR_IoU_micro": 0.03810546721094948, "OR_CD": 2.8657203086161673, "OR_F025": 0.015404835919850741, "OR_HD95": 5.372766164350508, "range_MAE_m": 1.8256087544141337, "UPF": 0.5526557683283674, "empty_rate": 0.01953125, "frames": 512, "seconds": 102.19626188278198}, "ddim1|zero|0.55": {"OR_IoU_micro": 0.037092334552008, "OR_CD": 2.8846598099319385, "OR_F025": 0.015229744779660208, "OR_HD95": 5.428086527794523, "range_MAE_m": 1.8256087544141337, "UPF": 0.5552996979057185, "empty_rate": 0.01953125, "frames": 512, "seconds": 102.19790625572205}, "ddim1|zero|0.6": {"OR_IoU_micro": 0.036059095612536236, "OR_CD": 2.9036282769946626, "OR_F025": 0.01506286806595043, "OR_HD95": 5.491706826480686, "range_MAE_m": 1.8256087544141337, "UPF": 0.5580080592674312, "empty_rate": 0.01953125, "frames": 512, "seconds": 102.1995689868927}, "ddim1|zero|0.65": {"OR_IoU_micro": 0.034984413427336526, "OR_CD": 2.9199114602479597, "OR_F025": 0.014870901574459198, "OR_HD95": 5.541555650301975, "range_MAE_m": 1.8256087544141337, "UPF": 0.5609890117376227, "empty_rate": 0.01953125, "frames": 512, "seconds": 102.2012267112732}, "ddim1|zero|0.7": {"OR_IoU_micro": 0.033856401410818686, "OR_CD": 2.939070554669242, "OR_F025": 0.01472085360986057, "OR_HD95": 5.608447514842293, "range_MAE_m": 1.8256087544141337, "UPF": 0.5639600609237698, "empty_rate": 0.01953125, "frames": 512, "seconds": 102.20286798477173}}
+{"ddim1|shuffle|0.3": {"OR_IoU_micro": 0.6510924140981345, "OR_CD": 1.2013653576995755, "OR_F025": 0.1375080588735493, "OR_HD95": 3.21997194418657, "range_MAE_m": 2.0530300784739666, "UPF": 0.30667977281072023, "empty_rate": 0.0, "frames": 512, "seconds": 106.4759213924408}, "ddim1|shuffle|0.35": {"OR_IoU_micro": 0.6471477302874279, "OR_CD": 1.206608339243388, "OR_F025": 0.13711275121597094, "OR_HD95": 3.235900379656617, "range_MAE_m": 2.0530300784739666, "UPF": 0.30593300341941704, "empty_rate": 0.0, "frames": 512, "seconds": 106.4776873588562}, "ddim1|shuffle|0.4": {"OR_IoU_micro": 0.6434193404954031, "OR_CD": 1.207839543134201, "OR_F025": 0.13678128664979508, "OR_HD95": 3.2341483561503486, "range_MAE_m": 2.0530300784739666, "UPF": 0.30532713737294825, "empty_rate": 0.0, "frames": 512, "seconds": 106.47936296463013}, "ddim1|shuffle|0.45": {"OR_IoU_micro": 0.6397872095568855, "OR_CD": 1.2086969707516912, "OR_F025": 0.13646685411135434, "OR_HD95": 3.2340220285090955, "range_MAE_m": 2.0530300784739666, "UPF": 0.3048656553634268, "empty_rate": 0.0, "frames": 512, "seconds": 106.48103952407837}, "ddim1|shuffle|0.5": {"OR_IoU_micro": 0.6362930018351886, "OR_CD": 1.2093770739690466, "OR_F025": 0.1361677228136955, "OR_HD95": 3.2330645032118692, "range_MAE_m": 2.0530300784739666, "UPF": 0.3044511865117383, "empty_rate": 0.0, "frames": 512, "seconds": 106.48275375366211}, "ddim1|shuffle|0.55": {"OR_IoU_micro": 0.6326820912373059, "OR_CD": 1.2107733348512952, "OR_F025": 0.1358366446665388, "OR_HD95": 3.2351425691729263, "range_MAE_m": 2.0530300784739666, "UPF": 0.3040860918181024, "empty_rate": 0.0, "frames": 512, "seconds": 106.4844582080841}, "ddim1|shuffle|0.6": {"OR_IoU_micro": 0.62901936815623, "OR_CD": 1.2121303391817673, "OR_F025": 0.13552393958185985, "OR_HD95": 3.2341369967038567, "range_MAE_m": 2.0530300784739666, "UPF": 0.30382811866308895, "empty_rate": 0.0, "frames": 512, "seconds": 106.4861433506012}, "ddim1|shuffle|0.65": {"OR_IoU_micro": 0.6252508581749784, "OR_CD": 1.2142276439100281, "OR_F025": 0.13517836071202943, "OR_HD95": 3.234105451237984, "range_MAE_m": 2.0530300784739666, "UPF": 0.3035280049742029, "empty_rate": 0.0, "frames": 512, "seconds": 106.48785996437073}, "ddim1|shuffle|0.7": {"OR_IoU_micro": 0.6211500004656788, "OR_CD": 1.216438203912576, "OR_F025": 0.13484647468255276, "OR_HD95": 3.2397243628449015, "range_MAE_m": 2.0530300784739666, "UPF": 0.3032037208120171, "empty_rate": 0.0, "frames": 512, "seconds": 106.48954772949219}}
+EVAL_RC tiny17600_val512_controls=0 2026-11-10T16:12:42Z
+J3_ONLY_END 2026-11-10T16:12:50Z left_s=2530
+J3_DONE 2026-11-10T16:12:53Z elapsed_s=3254

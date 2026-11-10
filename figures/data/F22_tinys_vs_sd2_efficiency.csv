@@ -1,0 +1,4 @@
+model,params_M,GMAC_per_frame,tpu_e2e_batch1_median_ms,tpu_e2e_batch1_p95_ms,tpu_per_frame_ms_batch32,device_mem_peak_GB
+sd2,925.48,101.065495552,,,,
+tiny_ddim1,,11.049627648,,,,
+tiny_ddim5,,12.306853888,,,,

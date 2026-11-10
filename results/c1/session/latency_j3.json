@@ -1,0 +1,102 @@
+{
+  "device": "TPU v6e-1",
+  "precision": "fp32 (XLA default matmul precision)",
+  "radar_frame": "/home/yiwei_tang/data/coloradar_cascade_full_power_doppler_sync60ms/12_21_2020_arpg_lab_run2/range_image_pairs/000000.npz",
+  "tiny": {
+    "params_M": {
+      "encoder": 0.503488,
+      "denoiser": 1.605508,
+      "ae_decoder": 1.182594
+    },
+    "train_step": 17600,
+    "radar_encoder": {
+      "median_ms": 1.0614799998620583,
+      "p95_ms": 1.0749299999588402,
+      "first_call_ms_incl_compile": 69445.31779999989,
+      "reps": 50
+    },
+    "denoiser_call": {
+      "median_ms": 6.68018999999731,
+      "p95_ms": 6.734080000114773,
+      "first_call_ms_incl_compile": 13.774519999969925,
+      "reps": 50
+    },
+    "ae_decoder": {
+      "median_ms": 1.0452599999553058,
+      "p95_ms": 1.068909999958123,
+      "first_call_ms_incl_compile": 2.222710000069128,
+      "reps": 50
+    },
+    "e2e_ddim1": {
+      "median_ms": 10.132489999932659,
+      "p95_ms": 10.186050000129399,
+      "first_call_ms_incl_compile": 70473.87970199998,
+      "reps": 50
+    },
+    "e2e_ddim2": {
+      "median_ms": 18.048578999923848,
+      "p95_ms": 18.143600000030347,
+      "first_call_ms_incl_compile": 4032.6612119999936,
+      "reps": 50
+    },
+    "e2e_ddim5": {
+      "median_ms": 42.24330900001405,
+      "p95_ms": 42.33023899996624,
+      "first_call_ms_incl_compile": 10482.420811999873,
+      "reps": 50
+    },
+    "e2e_ddim10": {
+      "median_ms": 84.79802900001232,
+      "p95_ms": 84.93575800002873,
+      "first_call_ms_incl_compile": 20585.532595999895,
+      "reps": 50
+    },
+    "e2e_ddim50": {
+      "median_ms": 416.2606429999869,
+      "p95_ms": 417.93626399999084,
+      "first_call_ms_incl_compile": 105916.12934899991,
+      "reps": 10
+    },
+    "e2e_ddim1_batch32": {
+      "median_ms": 29.302640999958385,
+      "p95_ms": 29.486210999948526,
+      "first_call_ms_incl_compile": 12907.641126000271,
+      "reps": 20,
+      "per_frame_ms": 0.9157075312486995
+    },
+    "device_memory_after": {
+      "bytes_used_GB": 0.726614528,
+      "peak_bytes_used_GB": 0.765413376
+    }
+  },
+  "sd2_radar_large": {
+    "params_M": {
+      "sd2_unet": 867.556804,
+      "radar_conditioner": 55.565634,
+      "old_ae": 2.35751
+    },
+    "e2e_single_step": {
+      "median_ms": 37.21667099989645,
+      "p95_ms": 37.41865999973015,
+      "first_call_ms_incl_compile": 101.87880100011171,
+      "reps": 50
+    },
+    "conditioner": {
+      "median_ms": 2.8882300002806005,
+      "p95_ms": 2.934679999725631,
+      "first_call_ms_incl_compile": 3.1005000000732252,
+      "reps": 50
+    },
+    "e2e_batch32": {
+      "median_ms": 37.23284999978205,
+      "p95_ms": 37.42010999985723,
+      "first_call_ms_incl_compile": 100.17607100007808,
+      "reps": 10,
+      "per_frame_ms": 1.163526562493189
+    },
+    "device_memory_after": {
+      "bytes_used_GB": 4.581796352,
+      "peak_bytes_used_GB": 4.581796864
+    }
+  }
+}

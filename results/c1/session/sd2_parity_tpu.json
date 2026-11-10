@@ -1,0 +1,19 @@
+{
+  "frames": [
+    "12_21_2020_arpg_lab_run2/000000",
+    "12_21_2020_ec_hallways_run0/000136",
+    "12_21_2020_ec_hallways_run1/000278",
+    "2_23_2021_edgar_classroom_run3/000021",
+    "2_23_2021_edgar_classroom_run3/000661",
+    "2_23_2021_edgar_classroom_run3/001301",
+    "2_24_2021_aspen_run5/000040",
+    "2_24_2021_aspen_run9/000226"
+  ],
+  "max_abs_dprob": 0.11040046811103821,
+  "mean_abs_dprob": 0.00044738748692907393,
+  "max_abs_drange_norm": 0.013694822788238525,
+  "mean_abs_drange_norm": 0.0007208001334220171,
+  "mask_agreement_tau0.5_full_image": 0.9996242523193359,
+  "device": "xla",
+  "pass": true
+}

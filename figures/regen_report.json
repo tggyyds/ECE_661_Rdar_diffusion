@@ -117,5 +117,30 @@
       "J0 probe 2026-11-06 (review/j0_results/j0_latency.json, j0_sd2.json)"
     ],
     "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F22",
+    "title": "Tiny-S vs SD2-Radar-Large on the same validation frames",
+    "script": "figures/scripts/F22_tinys_vs_sd2_validation.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F22_tinys_vs_sd2_validation.pdf",
+      "figures/out/F22_tinys_vs_sd2_validation.svg",
+      "figures/out/F22_tinys_vs_sd2_validation.png"
+    ],
+    "data": [
+      "figures/data/F22_tinys_vs_sd2_summary.csv",
+      "figures/data/F22_tinys_vs_sd2_paired.csv",
+      "figures/data/F22_tinys_vs_sd2_paired_diff.csv",
+      "figures/data/F22_tinys_vs_sd2_efficiency.csv",
+      "figures/data/F22_tau_selection_frames.csv",
+      "figures/data/F22_tau_star.json"
+    ],
+    "sources": [
+      "results/c1/*",
+      "results/gmac_calculated.json"
+    ],
+    "validation": "outputs present; data hashed in manifest"
   }
 ]

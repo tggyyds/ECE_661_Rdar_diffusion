@@ -215,14 +215,22 @@ def build():
                         verdict = "meets >= SD2-0.05" if dm >= -CRIT_F_MARGIN else "fails < SD2-0.05"
                     wd.writerow([rule, len(ck), tk, m, _mean([s2[k] for k in ck], m), _mean([tr[k] for k in ck], m),
                                  dm, lo, hi, fl, *rat, verdict])
-    lat = json.load(open(C1 / "latency_j3.json")) if (C1 / "latency_j3.json").exists() else {}
+    # Latency is used ONLY from a benchmark whose timed calls verifiably executed on the TPU ("valid": true, from the
+    # fixed bench_latency.py). The C1 latency_j3.json predates that fix (SD2 and the Tiny-S decode were never executed)
+    # and is therefore not used; it stays in results/c1/session/ for the record.
+    lat = {}
+    for cand in (C1 / "latency_fixed.json", C1 / "session" / "latency_fixed.json"):
+        if cand.exists():
+            lat = json.load(open(cand))
+            break
     with open(DATA_EFF, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "params_M", "GMAC_per_frame", "tpu_e2e_batch1_median_ms", "tpu_e2e_batch1_p95_ms",
                     "tpu_per_frame_ms_batch32", "device_mem_peak_GB"])
         s = lat.get("sd2_radar_large", {})
         t = lat.get("tiny", {})
-        g = lambda d_, *ks: (d_.get(ks[0], {}) or {}).get(ks[1], "") if d_ else ""  # noqa: E731
+        g = lambda d_, *ks: ((d_.get(ks[0], {}) or {}).get(ks[1], "")  # noqa: E731
+                             if d_ and ((d_.get(ks[0], {}) or {}).get("valid") is True or ks[0] == "device_memory_after") else "")
         w.writerow(["sd2", sum(s.get("params_M", {}).values()) if s else 925.48, gm["sd2_radar_large"]["total_GMAC_1step"],
                     g(s, "e2e_single_step", "median_ms"), g(s, "e2e_single_step", "p95_ms"), g(s, "e2e_batch32", "per_frame_ms"),
                     g(s, "device_memory_after", "peak_bytes_used_GB")])
@@ -270,10 +278,17 @@ def plot():
         a.scatter(x, y, s=12 + 1.2 * gmac, color=col[m], alpha=0.85, edgecolor="black", lw=0.4, zorder=3)
         a.annotate(f"{lab[m]}\n{gmac:.0f} GMAC, {float(e['params_M']):.1f} M", (x, y), textcoords="offset points",
                    xytext=(6, 4), fontsize=5.5)
-    a.set_xscale("log")
-    a.set(xlabel="TPU v6e-1 end-to-end latency, batch 1 (ms)", ylabel="OR-Chamfer (m) ↓")
-    a.axvline(200, color="grey", ls=":", lw=0.8)
-    a.text(200, a.get_ylim()[1], " 5 Hz radar\n budget", fontsize=5.5, va="top", color="grey")
+    have_lat = any(E.get(m, {}).get("tpu_e2e_batch1_median_ms") for m in E)
+    if have_lat:
+        a.set_xscale("log")
+        a.set(xlabel="TPU v6e-1 end-to-end latency, batch 1 (ms)", ylabel="OR-Chamfer (m) ↓")
+        a.axvline(200, color="grey", ls=":", lw=0.8)
+        a.text(200, a.get_ylim()[1], " 5 Hz radar\n budget", fontsize=5.5, va="top", color="grey")
+    else:
+        a.axis("off")
+        a.text(0.5, 0.5, "Measured TPU latency: pending\n(C1 benchmark did not execute\nSD2 / Tiny-S decoder; see\nGATE_C_REPORT). Calculated\nGMAC/frame: " +
+               ", ".join(f"{lab[m]} {float(E[m]['GMAC_per_frame']):.1f}" for m in ("sd2", "tiny_ddim1", "tiny_ddim5")),
+               ha="center", va="center", fontsize=6, transform=a.transAxes, wrap=True)
     from matplotlib.lines import Line2D
     h = [Line2D([], [], marker="o", ls="", color=col[m], ms=3.5, label=lab[m]) for m in ("sd2", "tiny_ddim1", "tiny_ddim5")]
     h += [Line2D([], [], marker="o", ls="", color="black", ms=3.5,
@@ -298,7 +313,9 @@ def plot():
                         f"selection, scored at the threshold selected on the 512 (tau*: {ts}); these frames interleave in "
                         "time with the selection frames and are not independent of them. A fixed tau = 0.5 (no selection) is "
                         "in the data files. Error bars: 95 % CI of the frame mean from a sequence-level bootstrap (8 "
-                        "sequences). Right: measured batch-1 end-to-end TPU latency (median; radar encoding/conditioning + "
-                        "denoiser + LiDAR decoder); marker area proportional to calculated GMAC per frame.")
+                        "sequences). " + ("Right: measured batch-1 end-to-end TPU latency (median; radar encoding/conditioning + "
+                        "denoiser + LiDAR decoder + copy to host); marker area proportional to calculated GMAC per frame."
+                        if have_lat else "Right: no validated TPU latency yet - the C1 benchmark discarded outputs before "
+                        "the XLA sync, so SD2-Radar-Large and the Tiny-S decoder were never executed; calculated GMAC only."))
     plt.close(fig)
     return man
