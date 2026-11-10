@@ -1,0 +1,23 @@
+{
+  "sd2_radar_large": {
+    "conditioner_GMAC": 8.737849344,
+    "sd2_unet_GMAC": 86.27421696,
+    "old_ae_decoder_GMAC": 6.053429248,
+    "total_GMAC_1step": 101.065495552,
+    "conditioner_params_M": 55.565634
+  },
+  "tiny_s": {
+    "encoder_GMAC": 4.68189184,
+    "denoiser_GMAC_per_step": 0.31430656,
+    "ae_decoder_GMAC": 6.053429248,
+    "total_GMAC_ddim": {
+      "1": 11.049627648,
+      "2": 11.363934208,
+      "5": 12.306853888,
+      "10": 13.878386687999999,
+      "50": 26.450649088000002,
+      "1000": 325.04188108799997
+    }
+  },
+  "note": "calculated with torch FlopCounterMode on CPU, batch 1 (MAC = FLOP/2)"
+}

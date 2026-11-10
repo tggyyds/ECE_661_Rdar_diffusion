@@ -55,6 +55,7 @@ def get_args():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--host_procs", type=int, default=24)
     ap.add_argument("--seed", type=int, default=1234)
+    ap.add_argument("--donor_seed", type=int, default=0, help="shuffle-radar donors; 0 = same donors as train_ldm validation")
     a = ap.parse_args()
     if a.split == "test" and not (Path(__file__).resolve().parents[2] / "TEST_LOCK.json").exists():
         raise SystemExit("test split locked: write TEST_LOCK.json first (MASTER_PLAN §5)")
@@ -73,7 +74,7 @@ def main():
     ds = RadarLidarLatentData(a.data, a.masks, a.split, a.latent_cache, allow_test=a.split == "test", subset=a.subset)
     if a.subset:
         ds.frames = ds.frames[: a.subset - a.subset % a.batch]
-    rng = np.random.default_rng(a.seed)
+    rng = np.random.default_rng(a.donor_seed)
     donors = None
     if "shuffle" in a.radar:  # donor from a different sequence of the same split (fixed permutation)
         seqs = np.array([s for s, _ in ds.frames])
@@ -105,7 +106,7 @@ def main():
     summary = {}
     for cfg in a.configs.split(","):
         for rmode in a.radar.split(","):
-            t0, jobs, gal = time.time(), [], {}
+            t0, jobs, gal, rows = time.time(), [], {}, []
             g = torch.Generator().manual_seed(a.seed)
             loader = DataLoader(ds, batch_size=a.batch, shuffle=False, drop_last=False, num_workers=8)
             for radar, lat, gr, go, va, idx in loader:
@@ -150,7 +151,10 @@ def main():
                         jobs.append((s, f, (prob[k] >= tau).astype(np.float32), rg[k], grn[k], gon[k], a.masks, f"{cfg}|{rmode}|{tau}"))
                     if f"{s}/{f}" in gallery:
                         gal[f"{s}/{f}"] = {"prob": prob[k].astype(np.float16), "range_m": rg[k].astype(np.float16)}
-            rows = pool.map(_host_metrics, jobs, chunksize=8)
+                if len(jobs) >= 4096:  # bound host memory (each job holds ~0.8 MB of full-resolution arrays)
+                    rows += pool.map(_host_metrics, jobs, chunksize=8)
+                    jobs = []
+            rows += pool.map(_host_metrics, jobs, chunksize=8)
             for r in rows:
                 r["config"], r["radar"], r["tau"] = r["config"].split("|")[0], r["config"].split("|")[1], float(r["config"].split("|")[2])
             fn = out / f"per_frame_{cfg}_{rmode}.csv"

@@ -22,4 +22,8 @@ export TPU_WORKER_HOSTNAMES=localhost
 EOF
 source ~/tpu_env.sh
 ~/venv/bin/python -c "import torch, torch_xla, torch_xla.core.xla_model as xm; d=xm.xla_device(); print('OK', torch.__version__, torch_xla.__version__, xm.xla_device_hw(d))" 2>&1 | grep -E "^OK"
+# SD2-Radar-Large (J3) needs diffusers; same versions as the local CPU-parity environment. Non-fatal for training jobs.
+~/venv/bin/python -c "import diffusers" 2>/dev/null || ~/venv/bin/pip -q install "diffusers==0.32.2" "huggingface_hub==0.36.0" "safetensors==0.8.0" \
+  || ~/venv/bin/pip -q install "diffusers==0.32.2" || echo "DIFFUSERS_INSTALL_FAILED"
+~/venv/bin/python -c "import diffusers; print('DIFFUSERS', diffusers.__version__)" 2>&1 | tail -1
 ~/venv/bin/pip freeze > ~/pip_freeze.txt

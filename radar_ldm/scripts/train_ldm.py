@@ -148,6 +148,25 @@ def host_mem():
     return round(avail, 2), n
 
 
+def proc_rss_gb():
+    """RSS of this process and of all processes sharing its command line (loader workers, host pool)."""
+    me = open(f"/proc/{os.getpid()}/cmdline", "rb").read()
+    own = kids = 0.0
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                if open(f"/proc/{d}/cmdline", "rb").read() != me:
+                    continue
+                kb = next(int(l.split()[1]) for l in open(f"/proc/{d}/status") if l.startswith("VmRSS:"))
+            except (OSError, StopIteration):
+                continue
+            if int(d) == os.getpid():
+                own = kb / 1e6
+            else:
+                kids += kb / 1e6
+    return round(own, 2), round(kids, 2)
+
+
 _POOL = {}
 
 
@@ -227,9 +246,6 @@ def main():
                 "train_frames": len(train), "val_frames": len(val), "val_frames_list": val.frames, "events": []}
     if a.mode == "diffusion":
         run_meta["schedule"] = {"name": a.schedule, "T": 1000, "param": a.param}
-    (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
-    persist(out, a.sync_dir, ["run_meta.json"])
-
     step = 0
     ck = out / "ckpt_latest.pt"
     if not ck.exists() and a.sync_dir and (Path(a.sync_dir) / "ckpt_latest.pt").exists():
@@ -243,7 +259,15 @@ def main():
         for e, v in zip(ema, st["ema"]):
             e.copy_(v.to(dev))
         step = st["step"]
-        run_meta["events"].append({"event": "resumed", "step": step})
+        if "rng" in st:  # older checkpoints (J4 segment 1) did not store RNG state -> documented non-bitwise resume
+            torch.set_rng_state(st["rng"]["torch"])
+            np.random.set_state(st["rng"]["numpy"])
+        run_meta["events"].append({"event": "resumed", "step": step, "rng_restored": "rng" in st})
+    meta_name = "run_meta.json" if step == 0 else f"run_meta_resume{step}.json"  # never overwrite the original
+    early_name = "early_checks.json" if step == 0 else f"early_checks_resume{step}.json"
+    start_step = step
+    (out / meta_name).write_text(json.dumps(run_meta, indent=2))
+    persist(out, a.sync_dir, [meta_name])
     log_f = open(out / "train_log.jsonl", "a")
 
     def log(rec):
@@ -267,13 +291,19 @@ def main():
     def checkpoint(tag):
         name = f"ckpt_{tag}.pt"
         save({"model": model.state_dict(), "opt": opt.state_dict(), "ema": ema, "step": step,
-              "config": model.config_dict(), "args": vars(a), "ae_sha256": ae_sha}, str(out / (name + ".tmp")))
+              "config": model.config_dict(), "args": vars(a), "ae_sha256": ae_sha,
+              "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state()}}, str(out / (name + ".tmp")))
         os.replace(out / (name + ".tmp"), out / name)
         persist(out, a.sync_dir, [name, "train_log.jsonl"])
 
     pool = Pool(a.host_procs)
     train_loader = wrap(mk(train, True), dev)  # created ONCE and re-iterated every epoch (J4 OOM fix)
     val_loader = wrap(mk(val, False), dev)    # created ONCE and re-iterated by every validation config
+    _seqs = np.array([s_ for s_, _ in val.frames])
+    _rng = np.random.default_rng(0)
+    donors = [int(_rng.choice(np.where(_seqs != s_)[0])) for s_ in _seqs]  # radar from another validation sequence
+    run_meta["val_shuffle_donors"] = donors
+    val_shuffle_loader = wrap(mk(torch.utils.data.Subset(val, donors), False), dev)
 
     @torch.no_grad()
     def validate():
@@ -282,13 +312,18 @@ def main():
         for p, e in zip(model.parameters(), ema):
             p.copy_(e)
         model.eval()
-        cfgs = [("ddim1", 1, False), ("ddim5", 5, False), ("ddim1_zero_radar", 1, True)] if a.mode == "diffusion" \
-            else [("regression", 1, False), ("regression_zero_radar", 1, True)]
+        cfgs = [("ddim1", 1, "correct"), ("ddim5", 5, "correct"), ("ddim1_zero_radar", 1, "zero"),
+                ("ddim1_shuffle_radar", 1, "shuffle")] if a.mode == "diffusion" \
+            else [("regression", 1, "correct"), ("regression_zero_radar", 1, "zero"), ("regression_shuffle_radar", 1, "shuffle")]
         jobs, vloss, n_b = [], {t: 0.0 for t in VAL_T}, 0
-        for name, n, zero in cfgs:
-            g = torch.Generator().manual_seed(1234)
-            for radar, lat, gr, go, va, idx in val_loader:
-                radar = torch.zeros_like(radar) if zero else radar
+        for name, n, rmode in cfgs:
+            g = torch.Generator().manual_seed(1234)  # identical initial noise for every config (matched comparison)
+            src = zip(val_loader, val_shuffle_loader) if rmode == "shuffle" else ((b_, None) for b_ in val_loader)
+            for (radar, lat, gr, go, va, idx), donor in src:
+                if rmode == "zero":
+                    radar = torch.zeros_like(radar)
+                elif rmode == "shuffle":
+                    radar = donor[0]
                 z0 = target(lat)
                 with autocast():
                     feats = model.encode_radar(radar.float())
@@ -344,8 +379,8 @@ def main():
 
     def early_check(name, ok, detail):
         early["checks"][name] = {"ok": bool(ok), "detail": detail}
-        (out / "early_checks.json").write_text(json.dumps(early, indent=2, default=str))
-        persist(out, a.sync_dir, ["early_checks.json"])
+        (out / early_name).write_text(json.dumps(early, indent=2, default=str))
+        persist(out, a.sync_dir, [early_name])
 
     early_check("ae_frozen_requires_grad_false", all(not p.requires_grad for p in ae.parameters()), "AE parameters")
     early_check("same_ae_and_preprocessing_train_val", train.cache_root == val.cache_root,
@@ -354,6 +389,7 @@ def main():
 
     t0, tl, ns = time.time(), time.time(), 0
     comp_marks = {}
+    last_val = (-1, None)
     done = step >= a.max_steps
     while not done:
         for radar, lat, gr, go, va, idx in train_loader:
@@ -412,6 +448,22 @@ def main():
                        "noise_std": float(noise.std().cpu()), "lr": lr_at(step, a), "s_per_step": (now - tl) / ns,
                        "elapsed_h": (now - t0) / 3600, "compiles_total": compiles()}
                 rec["host_mem_avail_GB"], rec["host_procs"] = host_mem()
+                rec["rss_main_GB"], rec["rss_workers_GB"] = proc_rss_gb()
+                if a.device == "xla":
+                    try:
+                        import torch_xla.core.xla_model as xm
+                        mi = xm.get_memory_info(dev)
+                        rec["tpu_mem_used_GB"] = round(mi.get("bytes_used", 0) / 1e9, 3)
+                        rec["tpu_mem_peak_GB"] = round(mi.get("peak_bytes_used", 0) / 1e9, 3)
+                    except Exception:
+                        pass
+                if step >= start_step + 1000 and "mem_baseline_GB" not in early:
+                    early["mem_baseline_GB"] = rec["host_mem_avail_GB"]
+                if "mem_baseline_GB" in early and rec["host_mem_avail_GB"] < early["mem_baseline_GB"] - 30:
+                    checkpoint("latest")
+                    log({"step": step, "event": "HOST_MEMORY_DECLINE", "baseline_GB": early["mem_baseline_GB"],
+                         "avail_GB": rec["host_mem_avail_GB"], "procs": rec["host_procs"]})
+                    raise RuntimeError(f"sustained host-memory decline at step {step}")
                 tl, ns = now, 0
                 log(rec)
                 if rec["host_mem_avail_GB"] < 20:  # never get SIGKILLed again: checkpoint and stop cleanly (resumable)
@@ -440,6 +492,7 @@ def main():
                 checkpoint(f"step{step}")
             if step % a.val_every == 0:
                 r = {"step": step, "val": validate()}
+                last_val = (step, r["val"])
                 log(r)
                 if step == a.val_every:
                     early_check("ae_unchanged_after_training", r["val"]["ae_checksum_unchanged"], "parameter checksum")
@@ -448,13 +501,14 @@ def main():
                 break
     checkpoint("latest")
     checkpoint("final")
-    r = {"step": step, "final_val": validate(), "train_hours": (time.time() - t0) / 3600}
+    fv = last_val[1] if last_val[0] == step else validate()  # do not re-validate a step that was just validated
+    r = {"step": step, "final_val": fv, "final_val_reused_from_periodic": last_val[0] == step, "train_hours": (time.time() - t0) / 3600}
     log(r)
     (out / "final_metrics.json").write_text(json.dumps(r, indent=2))
     run_meta["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     run_meta["ckpt_final_sha256"] = sha256(out / "ckpt_final.pt")
-    (out / "run_meta.json").write_text(json.dumps(run_meta, indent=2))
-    persist(out, a.sync_dir, ["final_metrics.json", "run_meta.json", "ckpt_final.pt", "train_log.jsonl", "early_checks.json"])
+    (out / meta_name).write_text(json.dumps(run_meta, indent=2))
+    persist(out, a.sync_dir, ["final_metrics.json", meta_name, "ckpt_final.pt", "train_log.jsonl", early_name])
     pool.close()
     print(json.dumps({"FINAL": r}), flush=True)
 
