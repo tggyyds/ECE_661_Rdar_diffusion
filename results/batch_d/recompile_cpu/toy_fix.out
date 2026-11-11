@@ -1,0 +1,10 @@
+/tmp/claude-1605184/-home-yt250-ece661/cbbe0631-9fd8-4bfe-8489-25317eec2c40/scratchpad/recompile/toy_opt_scan.py:14: DeprecationWarning: Use torch_xla.device instead
+  dev = xm.xla_device()
+/tmp/claude-1605184/-home-yt250-ece661/cbbe0631-9fd8-4bfe-8489-25317eec2c40/scratchpad/recompile/toy_opt_scan.py:41: DeprecationWarning: Use torch_xla.sync instead
+  model(x).pow(2).mean().backward(); opt.step(); opt.zero_grad(set_to_none=True); xm.mark_step()
+/tmp/claude-1605184/-home-yt250-ece661/cbbe0631-9fd8-4bfe-8489-25317eec2c40/scratchpad/recompile/toy_opt_scan.py:44: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+/tmp/claude-1605184/-home-yt250-ece661/cbbe0631-9fd8-4bfe-8489-25317eec2c40/scratchpad/recompile/toy_opt_scan.py:63: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+fix 0 30000 compile events (step, n): [(1, 1), (5, 1), (1001, 1)]
+fix rc=0

@@ -68,3 +68,37 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
    - On resume the baseline is re-taken at 7300, after the first validation's retention, which leaves more room. A compile spike of about 28 GB at 12800 could still trip the guard.
    - Same session limits as before (≤ 7 h, ≤ $9.45).
 3. **Change the guard** (for example, ignore samples taken while a compile is in progress, or require two consecutive low samples). This changes a safety guard and is listed only for completeness: it is not recommended unless you decide so.
+
+## 5. CPU investigation of the mid-run compile [M] (approved 2026-11-11, free)
+**Cause, found and reproduced on the XLA-CPU backend** (torch 2.9.0 / torch_xla 2.9.0, the same versions as the TPU VM):
+- train_ldm's AdamW (non-capturable) sends Adam's per-step quantities to XLA as Python scalars: the learning rate, `1 − lr·wd`, and the step size and bias correction `sqrt(1 − 0.999^t)`.
+- torch_xla gives **equal-valued scalars one shared device buffer** and bakes **0 and 1 in as constants**. Either event changes the graph's input list, which forces a compilation.
+- Under this schedule that happens at exactly three steps:
+
+| Adam step | What happens | Seen in |
+|---|---|---|
+| **6212** | `sqrt(1 − 0.999^t)` rounds to exactly 0.999 in float32, the same value as β₂ (also passed as a scalar) → one input fewer for one step | J4 6300, J6 6300 |
+| **12779** | the same quantity coincides with `1 − lr·wd` | J4 12800 |
+| **16628** | it becomes exactly 1.0 → constant from then on | J4 16700 |
+
+**Evidence:**
+- **Real trainer** (XLA-CPU, resumed at 6150/6200 from a smoke checkpoint, different and smaller data): the compile counter goes 11 → 12 between steps 6200 and 6300. So the trigger does not depend on the data.
+- **IR dump plus torch_xla debug output:** for exactly one step the training graph has 1085 instead of 1086 inputs (IR otherwise identical), and the next step returns to the 1086-input graph.
+- **Toy model, full 30k schedule, same optimizer/clipping/EMA logic:** compile events at **6212, 12779 and 16628** (plus start-up and the EMA start at 1001).
+- `XLA_NO_SPECIAL_SCALARS=1` does not remove the event (the probe still compiled), and torch_xla 2.9 has no setting that disables the sharing.
+
+**Fix** (`train_ldm.py --opt_device_scalars`; off by default, so every earlier configuration is unchanged):
+- AdamW with `capturable=True` (torch's own code path: bias corrections computed on device from a device step tensor).
+- The learning rate becomes a device tensor, updated each step by a host-to-device tensor copy.
+- No per-step Python scalar is left, and the update rule is the same.
+- On resume, a non-capturable optimizer state (J6 at 6300) is converted: groups set to capturable with the tensor learning rate, step counters moved to the device.
+
+**Verification on CPU:**
+- **Toy scan, 30k steps:** compile events only at start-up and the EMA start (1001); none at 6212, 12779 or 16628. Without the flag, all three appear.
+- **Numerics:** real train_ldm, 20 steps from scratch, flag on vs off. Parameters agree to 1.2e-7 (max absolute), losses identical at step 1 and within 7e-6 at step 10. This is float rounding only.
+- **Real trainer resumed with the flag across 6212:** no compile at 6212. Resumed at 6200 from a non-capturable checkpoint, with torch_xla debug output on: the first step runs a one-off transitional graph (the converted optimizer state); after that **one training graph executes for all 52 steps 6201–6253 without any further compile**. A second resume from the capturable checkpoint this produced (step 6284 → 6304) also runs cleanly. With the flag off, train_ldm is byte-for-byte equivalent to the previous version (identical validation CSV, parameters and EMA after a 4-step CPU run).
+
+**Consequence for the continuation:**
+- The J6 resume (6300 → 30k) and J8 (fresh) both use the flag, which avoids all three compiles.
+- J6 steps 1–6300 used the original optimizer path and steps 6301–30000 the capturable one. The algorithm is the same, so the difference is float rounding only, but the run is **not bitwise-identical** to an uninterrupted original-path run.
+- Tiny-S (J4) used the original path throughout. Documented as an implementation deviation, not a change to the model, data or objective.

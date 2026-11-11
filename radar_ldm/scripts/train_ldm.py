@@ -78,8 +78,16 @@ def get_args():
     ap.add_argument("--host_procs", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--compile_cache", default=None)
+    ap.add_argument("--opt_device_scalars", action="store_true",
+                    help="AdamW(capturable=True) with the learning rate as a device tensor (host->device copy each step). "
+                         "Same AdamW update; removes the per-step Python scalars whose float32 values occasionally "
+                         "coincide (torch_xla shares one device buffer for equal scalars) or become exactly 1.0 (baked "
+                         "as a constant) - each such step changes the graph and forces a mid-run XLA compile "
+                         "(steps 6212, 12779, 16628 under this schedule; Batch D guard stop). Added 2026-11-11.")
     ap.add_argument("--limit_train", type=int, default=None)
     a = ap.parse_args()
+    if a.opt_device_scalars and a.device != "xla":
+        raise SystemExit("--opt_device_scalars needs --device xla (capturable AdamW is not supported on the CPU device)")
     if a.device == "xla" and a.batch < 32:
         raise SystemExit("batch < 32 not validated on TPU")
     if a.val_subset % a.batch:
@@ -169,7 +177,8 @@ def proc_rss_gb():
 
 CACHE_CODE = ["radar_ldm/models.py", "radar_ldm/diffusion.py", "radar_ldm/losses.py", "radar_ldm/geometry.py",
               "radar_ldm/xla_compat.py", "radar_ldm/lidar_ae.py", "scripts/train_ldm.py"]
-CACHE_ARGS = ["width", "mode", "schedule", "param", "batch", "precision", "elev_collapse", "val_subset", "device"]
+CACHE_ARGS = ["width", "mode", "schedule", "param", "batch", "precision", "elev_collapse", "val_subset", "device",
+              "opt_device_scalars"]
 
 
 def compile_cache_manifest(a):
@@ -313,7 +322,12 @@ def main():
     n_patch = patch_strided_convs(model, skip=[model.encoder.enc[0][0]]) if a.device == "xla" else 0
     model = model.to(dev)
     ema = [p.detach().clone() for p in model.parameters()]
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
+    lr_t = None
+    if a.opt_device_scalars:
+        lr_t = torch.tensor(lr_at(0, a), dtype=torch.float32, device=dev)
+        opt = torch.optim.AdamW(model.parameters(), lr=lr_t, weight_decay=a.wd, capturable=True)
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
 
     train = RadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, elev_collapse=a.elev_collapse)
     if a.limit_train:
@@ -348,6 +362,11 @@ def main():
         st = torch.load(ck, map_location="cpu", weights_only=False)
         model.load_state_dict(st["model"])
         opt.load_state_dict(st["opt"])
+        if a.opt_device_scalars:  # the saved groups may come from a non-capturable optimizer (e.g. Batch D J6 at 6300)
+            for gp in opt.param_groups:
+                gp["lr"], gp["capturable"] = lr_t, True
+            for s_ in opt.state.values():
+                s_["step"] = s_["step"].detach().to(device=dev, dtype=torch.float32)
         for e, v in zip(ema, st["ema"]):
             e.copy_(v.to(dev))
         step = st["step"]
@@ -522,8 +541,11 @@ def main():
     done = step >= a.max_steps
     while not done:
         for radar, lat, gr, go, va, idx in train_loader:
-            for gp in opt.param_groups:
-                gp["lr"] = lr_at(step, a)
+            if lr_t is not None:  # host->device tensor copy: never a cached/shared or constant scalar
+                lr_t.copy_(torch.tensor(lr_at(step, a), dtype=torch.float32))
+            else:
+                for gp in opt.param_groups:
+                    gp["lr"] = lr_at(step, a)
             z0 = target(lat)
             b = z0.shape[0]
             with autocast():

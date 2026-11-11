@@ -9,7 +9,10 @@
 # Usage: ARCHIVE=<tgz> SHA=<git sha> bash batch_d_local.sh  (exit 0 = session ran, 1 = no capacity, 2 = abort)
 set -u
 ARCHIVE=${ARCHIVE:?}; SHA=${SHA:?}
-R=~/ece661/results/batch_d
+VM_SCRIPT=${VM_SCRIPT:-run_batch_d.sh}     # Batch D2 (resume): VM_SCRIPT=run_batch_d2.sh RESULTS=.../batch_d2 FETCH_J4=0
+R=${RESULTS:-$HOME/ece661/results/batch_d}
+PURPOSE=${PURPOSE:-batch-d-train}
+FETCH_J4=${FETCH_J4:-1}
 CK_LOCAL=~/ece661/results/c3_cpu/inputs
 J4_SHA=779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91
 ZONES="europe-west4-a southamerica-west1-a"
@@ -34,7 +37,7 @@ for zone in $ZONES; do
   [ -n "$nt" ] && { log "ABORT: nonterminal reservation(s) open: $nt"; exit 2; }
   if [ -n "$LAST_ID" ]; then f=$(field "$LAST_ID"); case "$f" in *" None") log "ABORT: $LAST_ID ended_at not recorded"; exit 2;; esac; fi
   log "ZONE $zone: request"
-  outp=$(ece661 compute start --shape v6e-1 --hours 7 --purpose batch-d-train --zone "$zone" -y 2>&1)
+  outp=$(ece661 compute start --shape v6e-1 --hours 7 --purpose "$PURPOSE" --zone "$zone" -y 2>&1)
   echo "$outp" | grep -E "Reserves|Id:|State|rror" | sed 's/^/    /'
   ID=$(echo "$outp" | awk '/^Id:/{print $2}')
   [ -z "$ID" ] && { log "ABORT: no Id returned"; exit 2; }
@@ -64,11 +67,12 @@ import json,sys,datetime as dt;L=json.load(sys.stdin);d=[x for x in L if x['id']
 print(int(dt.datetime.fromisoformat(d['deadline'].replace('Z','+00:00')).timestamp()) if d.get('deadline') else 0)")
   [ "$DL" -gt 0 ] 2>/dev/null || DL=$(( $(date +%s) + 7*3600 ))
   HARD=$(( DL - 6*60 )); log "broker deadline $(date -u -d @$DL +%FT%TZ); local hard stop $(date -u -d @$HARD +%FT%TZ)"
-  scp -q -o BatchMode=yes "$ARCHIVE" $H:~/ && ssh -o BatchMode=yes $H "tar xzf ~/$(basename $ARCHIVE) -C ~ && touch /tmp/ece661-busy && (GIT_SHA=$SHA nohup bash ~/radar_ldm/scripts/run_batch_d.sh > ~/bd_launcher.out 2>&1 &); sleep 5; head -3 ~/bd.log"
+  scp -q -o BatchMode=yes "$ARCHIVE" $H:~/ && ssh -o BatchMode=yes $H "tar xzf ~/$(basename $ARCHIVE) -C ~ && touch /tmp/ece661-busy && (GIT_SHA=$SHA nohup bash ~/radar_ldm/scripts/$VM_SCRIPT > ~/bd_launcher.out 2>&1 &); sleep 5; head -3 ~/bd.log"
   log "LAUNCHED"
-  mkdir -p $CK_LOCAL
-  timeout 300 scp -q -o BatchMode=yes $H:/mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step30000.pt $CK_LOCAL/ && \
-    (cd $CK_LOCAL && echo "$J4_SHA  ckpt_step30000.pt" | sha256sum -c - && log "J4_CKPT_FETCHED for CPU diagnostic") || log "J4_CKPT_FETCH_FAILED"
+  if [ "$FETCH_J4" = 1 ]; then
+    mkdir -p $CK_LOCAL && timeout 300 scp -q -o BatchMode=yes $H:/mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step30000.pt $CK_LOCAL/ && \
+      (cd $CK_LOCAL && echo "$J4_SHA  ckpt_step30000.pt" | sha256sum -c - && log "J4_CKPT_FETCHED for CPU diagnostic") || log "J4_CKPT_FETCH_FAILED"
+  fi
   last=""; tick=0
   while true; do
     m=$(ssh -o BatchMode=yes -o ConnectTimeout=20 $H 'grep -E "ABORT|STAGED|_START|_RC|TRAIN_RC|SKIPPED|STOPPED|KEPT .*final|LAST_STEP|^LAT |^MEM |BD_END|BD_DONE|Traceback|HOST_MEMORY|NON_FINITE" ~/bd.log | tail -3' 2>/dev/null)
