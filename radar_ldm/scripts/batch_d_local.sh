@@ -15,7 +15,7 @@ PURPOSE=${PURPOSE:-batch-d-train}
 FETCH_J4=${FETCH_J4:-1}
 CK_LOCAL=~/ece661/results/c3_cpu/inputs
 J4_SHA=779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91
-ZONES="europe-west4-a southamerica-west1-a"
+ZONES=${ZONES:-"europe-west4-a southamerica-west1-a"}   # D2 retry (approved 2026-11-11): + us-east5-a us-east5-b us-central1-b
 LAST_ID=""
 log() { echo "$(date -u +%FT%TZ) $*"; }
 field() {  # id -> "state ended_at"
@@ -102,5 +102,5 @@ import json,sys;L=json.load(sys.stdin);d=[x for x in L if x['id']=='$ID'][0];pri
   log "BATCH_D_SESSION_COMPLETE zone=$zone"
   exit 0
 done
-log "NO CAPACITY in europe-west4-a or southamerica-west1-a; stopping (no further requests)"
+log "NO CAPACITY in: $ZONES; stopping (no further requests)"
 exit 1
