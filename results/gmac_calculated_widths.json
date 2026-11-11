@@ -1,0 +1,38 @@
+{
+  "note": "calculated with torch FlopCounterMode on CPU, batch 1 (MAC = FLOP/2); radar input [1,2,128,32,128]",
+  "width32": {
+    "encoder_GMAC": 4.68189184,
+    "denoiser_GMAC_per_step": 0.31430656,
+    "ae_decoder_GMAC": 6.053429248,
+    "params_M": {
+      "encoder": 0.503488,
+      "denoiser": 1.605508
+    },
+    "total_GMAC_ddim": {
+      "1": 11.049627648,
+      "2": 11.363934208,
+      "5": 12.306853888,
+      "10": 13.878386687999999,
+      "50": 26.450649088000002
+    },
+    "regression_total_GMAC": 11.049627648
+  },
+  "width128": {
+    "encoder_GMAC": 4.68189184,
+    "denoiser_GMAC_per_step": 4.937678848,
+    "ae_decoder_GMAC": 6.053429248,
+    "params_M": {
+      "encoder": 0.503488,
+      "denoiser": 25.320964
+    },
+    "total_GMAC_ddim": {
+      "1": 15.672999936,
+      "2": 20.610678784,
+      "5": 35.423715328,
+      "10": 60.112109568,
+      "50": 257.619263488
+    },
+    "regression_total_GMAC": 15.672999936
+  },
+  "check_vs_gmac_calculated.json": "PASS"
+}

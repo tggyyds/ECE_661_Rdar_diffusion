@@ -68,5 +68,4 @@ Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first reque
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. TA message draft (review/TA_MESSAGE_DRAFT.md, counts updated after C3): send or discard.
-2. Whether to approve any further paid work (none is pending).
+1. None open. TA contact declined (draft deleted 2026-11-11). Any paid work beyond the approved Regression-S + Tiny-L batch needs approval.

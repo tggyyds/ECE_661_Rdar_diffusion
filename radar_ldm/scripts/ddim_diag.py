@@ -10,6 +10,9 @@ The sampler (radar_ldm.diffusion.ddim_sample) is NOT modified; this script only 
 Model loading, EMA weights, initial noise (torch.Generator seed 1234, one draw per batch, identical across configs)
 and latent de-normalisation are exactly as in evaluate.py. eta = 1 draws its extra noise from the device RNG (seeded).
   python ddim_diag.py --data D --masks M --latent_cache C --ckpt ckpt.pt --ae ae.pt --out ~/eval/ddim_diag
+--row_split (added 2026-11-11, CPU follow-up): ALSO records the x0 MSE over the latent rows the training loss supervises
+(rows whose 8 image rows touch the static radar elevation band, exactly train_ldm's lat_w) and over the remaining rows,
+per frame and step. The all-row columns and every other output are unchanged; without the flag the output is identical.
 """
 from __future__ import annotations
 
@@ -52,6 +55,7 @@ def main():
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--host_procs", type=int, default=24)
     ap.add_argument("--device", default="xla", choices=["xla", "cpu"])
+    ap.add_argument("--row_split", action="store_true", help="also in-band (supervised) / out-of-band row MSE")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -75,7 +79,10 @@ def main():
         p.data.copy_(e.cpu())
     model = model.to(dev).eval()
     sched = D.make_schedule(targs.get("schedule", "cosine"), 1000)
-    meta = {"args": vars(a), "frames": len(ds), "model_step": st["step"], "train_args": targs, "configs": {},
+    band = np.load(Path(a.masks) / "static_fov.npz")["band_any"]
+    lat_rows = [bool(band[8 * r:8 * r + 8].any()) for r in range(16)]  # identical to train_ldm.py
+    w_in = torch.tensor(lat_rows, dtype=torch.float32).view(1, 1, 16, 1).to(dev)
+    meta = {"args": vars(a), "frames": len(ds), "latent_rows_in_band": [i for i, r in enumerate(lat_rows) if r], "model_step": st["step"], "train_args": targs, "configs": {},
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     pool = Pool(a.host_procs)
     summary = {}
@@ -83,7 +90,7 @@ def main():
         n, eta = CONFIGS[cfg]
         ts = [int(t) for t in D.ddim_timesteps(sched["T"], n)]
         meta["configs"][cfg] = {"steps": n, "eta": eta, "timesteps": ts}
-        t0, jobs, mse_rows = time.time(), [], []
+        t0, jobs, mse_rows, split_rows = time.time(), [], [], []
         g = torch.Generator().manual_seed(a.seed)  # same initial noise per frame as evaluate.py
         seed_dev(a.seed)
         loader = DataLoader(ds, batch_size=a.batch, shuffle=False, drop_last=False, num_workers=8)
@@ -92,10 +99,14 @@ def main():
                 gt_n = ((lat.to(dev) - mu) / sd)
                 feats = model.encode_radar(radar.float().to(dev))
                 noise = torch.randn((radar.shape[0], 4, 16, 64), generator=g).to(dev)
-                per_step = []
+                per_step, per_in, per_out = [], [], []
 
                 def hook(i, z, x0):
-                    per_step.append(((x0 - gt_n) ** 2).mean(dim=(1, 2, 3)))
+                    sq = (x0 - gt_n) ** 2
+                    per_step.append(sq.mean(dim=(1, 2, 3)))
+                    if a.row_split:  # mean over supervised rows / over the other rows (same as lat_w-weighted mean)
+                        per_in.append((sq * w_in).sum(dim=(1, 2, 3)) / (w_in.sum() * sq.shape[1] * sq.shape[3]))
+                        per_out.append((sq * (1 - w_in)).sum(dim=(1, 2, 3)) / ((1 - w_in).sum() * sq.shape[1] * sq.shape[3]))
                     sync()
                 z = D.ddim_sample(lambda zt, t: model.denoise(zt, t, feats), sched, tuple(noise.shape), targs["param"],
                                   dev, n, eta=eta, noise=noise, step_hook=hook)
@@ -103,23 +114,31 @@ def main():
                 prob = torch.sigmoid(lo.float())
                 sync()
             mse = torch.stack(per_step, 1).cpu().numpy()  # [B, n]
+            if a.row_split:
+                m_in, m_out = torch.stack(per_in, 1).cpu().numpy(), torch.stack(per_out, 1).cpu().numpy()
             prob, rg = prob.cpu().numpy()[:, 0], rg.float().clamp(0, 1).cpu().numpy()[:, 0] * RANGE_MAX_M
             grn, gon = gr.numpy()[:, 0] * RANGE_MAX_M, go.numpy()[:, 0] > 0.5
             for k, i in enumerate(idx.numpy().tolist()):
                 s, f = ds.frames[i]
                 jobs.append((s, f, (prob[k] >= 0.5).astype(np.float32), rg[k], grn[k], gon[k], a.masks, f"{cfg}|correct|0.5"))
                 mse_rows.append((s, f, mse[k]))
+                if a.row_split:
+                    split_rows.append((m_in[k], m_out[k]))
         rows = pool.map(_host_metrics, jobs, chunksize=8)
         by = {(r["sequence"], r["frame"]): r for r in rows}
         fn = out / f"per_frame_{cfg}.csv"
         keys = sorted({k for r in rows for k in r if k != "config"})
         step_cols = [f"x0_mse_step{j + 1}_t{t}" for j, t in enumerate(ts)]
+        if a.row_split:
+            step_cols += [f"x0_mse_inband_step{j + 1}_t{t}" for j, t in enumerate(ts)] + \
+                         [f"x0_mse_outband_step{j + 1}_t{t}" for j, t in enumerate(ts)]
         with open(fn, "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["config", "eta", "steps"] + keys + step_cols)
-            for s, f, m in mse_rows:
+            for q, (s, f, m) in enumerate(mse_rows):
                 r = by[(s, f)]
-                w.writerow([cfg, eta, n] + [r.get(k, "") for k in keys] + [float(x) for x in m])
+                extra = [float(x) for x in np.concatenate(split_rows[q])] if a.row_split else []
+                w.writerow([cfg, eta, n] + [r.get(k, "") for k in keys] + [float(x) for x in m] + extra)
         allm = np.stack([m for _, _, m in mse_rows])
         gv = lambda k: float(np.nanmean([r[k] for r in rows if k in r]))  # noqa: E731
         summary[cfg] = {"steps": n, "eta": eta, "timesteps": ts, "frames": len(rows),
@@ -127,6 +146,10 @@ def main():
                         "x0_mse_final": float(allm[:, -1].mean()),
                         "OR_CD": gv("OR_CD"), "OR_F025": gv("OR_F"), "OR_IoU": gv("OR_IoU"), "range_MAE_m": gv("range_MAE_m"),
                         "OR_HD95": gv("OR_HD95"), "UPF": gv("UPF"), "seconds": time.time() - t0}
+        if a.row_split:
+            ins, outs = np.stack([x for x, _ in split_rows]), np.stack([y for _, y in split_rows])
+            summary[cfg].update(x0_mse_inband_by_step=[float(x) for x in ins.mean(0)], x0_mse_inband_final=float(ins[:, -1].mean()),
+                                x0_mse_outband_by_step=[float(x) for x in outs.mean(0)], x0_mse_outband_final=float(outs[:, -1].mean()))
         print(json.dumps({cfg: summary[cfg]}), flush=True)
         (out / "summary.json").write_text(json.dumps(summary, indent=2))
     meta["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

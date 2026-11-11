@@ -373,7 +373,7 @@ DDIM-5 is still significantly worse than DDIM-1, though the gap narrowed. The sa
 - **F09** was updated to 30k with the rule result in its caption.
 - **`bench_latency.py` fixed** (B1.4). An XLA-CPU smoke run shows every timed call executing: e2e DDIM-N runs N + 3 executions, and SD2 has a real first-call compile. File: `results/c1/bench_fix_test/` (not TPU numbers).
 - **Ledger fix:** the J2 row had an unquoted comma that shifted its cost column, so tools summed $1.43 instead of $1.935. Quoted; the total now sums correctly.
-- **TA message:** draft updated, not sent.
+- **TA message:** never sent; the draft was deleted on 2026-11-11 at your decision (no TA contact).
 
 ## B4. Cost, budget, recommendations
 - **Today:**

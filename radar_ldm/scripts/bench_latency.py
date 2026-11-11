@@ -73,6 +73,7 @@ def main():
     ap.add_argument("--radar_npz", required=True, help="one real validation frame npz")
     ap.add_argument("--out", required=True)
     ap.add_argument("--reps", type=int, default=50)
+    ap.add_argument("--ddim_steps", default="1,2,5,10,50", help="e2e DDIM step counts (regression checkpoints: 1)")
     ap.add_argument("--device", default="xla", choices=["xla", "cpu"], help="cpu = smoke test only")
     a = ap.parse_args()
     if a.device == "xla":
@@ -118,7 +119,8 @@ def main():
         sd = torch.tensor(payload["latent_stats"]["std"]).view(1, 4, 1, 1).to(dev)
         sched = D.make_schedule(st["args"]["schedule"], 1000)
         r = {"params_M": {"encoder": param_count(model.encoder) / 1e6, "denoiser": param_count(model.denoiser) / 1e6,
-                          "ae_decoder": (param_count(ae) - param_count(ae.encoder)) / 1e6}, "train_step": st["step"]}
+                          "ae_decoder": (param_count(ae) - param_count(ae.encoder)) / 1e6}, "train_step": st["step"],
+             "mode": st["args"]["mode"], "width": st["args"]["width"]}
         with torch.no_grad():
             feats = model.encode_radar(radar1)
             zt = torch.randn(1, 4, 16, 64, device=dev)
@@ -126,7 +128,7 @@ def main():
             r["radar_encoder"] = timed(lambda: model.encode_radar(radar1), sync, a.reps)
             r["denoiser_call"] = timed(lambda: model.denoise(zt, tt, feats), sync, a.reps)
             r["ae_decoder"] = timed(lambda: ae.decode(zt * sd + mu), sync, a.reps)
-            for n in (1, 2, 5, 10, 50):
+            for n in [int(x) for x in a.ddim_steps.split(",")]:
                 def e2e(n=n):
                     f = model.encode_radar(radar1)
                     step()
