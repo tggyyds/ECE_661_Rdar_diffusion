@@ -7,7 +7,8 @@
 #      e2e copies the result to host, per-call XLA execution count; "valid": false if nothing executed)
 #   2. Tiny-S 30k on the fixed 512-frame validation subset, DDIM-1 + DDIM-5, tau grid (same command as C1's tiny17600)
 #   3. Tiny-S 30k on the complete validation split (if time)
-#   4. Tiny-S 30k zero / shuffled radar controls on the 512 frames (if time)
+#   4. bounded DDIM diagnostic (ddim_diag.py; if time): per-step x0 error, DDIM-1/2/5/10 eta 0 + DDIM-5/10 eta 1
+#   5. Tiny-S 30k zero / shuffled radar controls on the 512 frames (if time)
 #   SD2-Radar-Large quality is NOT re-run: weights, frames, metric code unchanged and inference deterministic -> C1 results.
 # Hard compute deadline = start + C3_MIN minutes - 15 min.
 # Usage: GIT_SHA=<sha> C3_MIN=90 nohup bash run_c3.sh > ~/c3_launcher.out 2>&1 &
@@ -79,7 +80,16 @@ for m in ('tiny','sd2_radar_large'):
   run_eval tiny30000_val512 600 --model tiny $TINYARGS $COMMON --subset 512 --configs ddim1,ddim5 --radar correct --gallery "$GAL"
   # 3. complete validation split
   run_eval tiny30000_valfull 1500 --model tiny $TINYARGS $COMMON --configs ddim1,ddim5 --radar correct
-  # 4. controls (donor seed 0 = training-validation donors)
+  # 4. bounded DDIM diagnostic (if time): per-step x0 error + final OR metrics, DDIM-1/2/5/10 eta 0, DDIM-5/10 eta 1
+  if [ "$(left)" -gt 900 ]; then
+    echo "DIAG_START $(date -u +%FT%TZ) left_s=$(left)"
+    timeout $(( $(left) - 240 )) ~/venv/bin/python ~/radar_ldm/scripts/ddim_diag.py --data $D --masks $M \
+      --latent_cache $HOME/data/latent_cache_ae_v1 --ckpt $CK --ae $HOME/data/ae_v1_frozen.pt --out ~/eval/tiny30000_ddim_diag
+    echo "DIAG_RC=$? $(date -u +%FT%TZ)"; persist_dir ~/eval/tiny30000_ddim_diag tiny30000_ddim_diag; persist
+  else
+    echo "DIAG_SKIPPED reason=time left_s=$(left)"
+  fi
+  # 5. controls (donor seed 0 = training-validation donors)
   run_eval tiny30000_val512_controls 600 --model tiny $TINYARGS $COMMON --subset 512 --configs ddim1 --radar zero,shuffle
   echo "C3_END $(date -u +%FT%TZ) left_s=$(left)"
 } > "$LOG" 2>&1
