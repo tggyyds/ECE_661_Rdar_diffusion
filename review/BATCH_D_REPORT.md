@@ -125,5 +125,5 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
 
 **Options (each needs your approval):**
 1. **Same plan, a later time window.** Earlier flex sessions succeeded in europe-west4-a at night US time: C3 at 8:44 PM ET and Batch D at 12:11 AM ET.
-2. **Add zones** to the bounded retry, for example the other v6e flex zones used for J0 to J2. This is still one session at a time, with the same limits.
+2. **Add zones** to the bounded retry, for example the other three of the five v6e flex zones tried on 9–10 Nov. This is still one session at a time, with the same limits.
 3. **Pause paid work** and continue the free CPU work: B0 CFAR baseline, temporal-3 loader, report writing.
