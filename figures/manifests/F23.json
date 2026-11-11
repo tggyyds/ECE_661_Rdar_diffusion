@@ -1,0 +1,23 @@
+{
+  "id": "F23",
+  "title": "DDIM step-count diagnostic for Tiny-S (x0 parameterisation)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/c3/tiny30000_ddim_diag/per_frame_*.csv",
+    "results/c3/tiny30000_ddim_diag/diag_meta.json"
+  ],
+  "data_files": {
+    "figures/data/F23_ddim_diag_summary.csv": "b4896b6020736bc162c3be159ff3c6fac740558a574268e8f024f28647273e97",
+    "figures/data/F23_ddim_diag_x0_mse_by_step.csv": "77918fd9aac7b4d90ede7130f466f8f8d7209dba3631c4f686514966c579a906"
+  },
+  "outputs": [
+    "figures/out/F23_ddim_step_diagnostic.pdf",
+    "figures/out/F23_ddim_step_diagnostic.svg",
+    "figures/out/F23_ddim_step_diagnostic.png"
+  ],
+  "script": "figures/scripts/F23_ddim_step_diagnostic.py",
+  "plot_params": {},
+  "git_sha": "975e399",
+  "created_utc": "2026-11-11T03:27:22Z"
+}

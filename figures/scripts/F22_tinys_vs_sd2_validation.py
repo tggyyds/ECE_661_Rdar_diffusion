@@ -324,8 +324,10 @@ def plot():
             continue
         x, y, gmac = float(e["tpu_e2e_batch1_median_ms"]), float(r["OR_CD"]), float(e["GMAC_per_frame"])
         a.scatter(x, y, s=12 + 1.2 * gmac, color=col[m], alpha=0.85, edgecolor="black", lw=0.4, zorder=3)
+        off, ha, va = {"sd2": ((11, 0), "left", "center")}.get(m, ((6, 4), "left", "bottom"))  # keep labels apart
         a.annotate(f"{lab[m]}\n{gmac:.0f} GMAC, {float(e['params_M']):.1f} M", (x, y), textcoords="offset points",
-                   xytext=(6, 4), fontsize=5.5, annotation_clip=False)
+                   xytext=off, ha=ha, va=va, fontsize=5.5, annotation_clip=False, zorder=4,
+                   bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.85))
     have_lat = any(E.get(m, {}).get("tpu_e2e_batch1_median_ms") for m in E)
     if have_lat:
         from matplotlib.ticker import FuncFormatter, NullFormatter
@@ -334,7 +336,7 @@ def plot():
         a.set_xlim(min(xs + [200]) / 2.5, max(xs + [200]) * 6)
         a.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
         a.xaxis.set_minor_formatter(NullFormatter())
-        a.margins(y=0.3)
+        a.margins(y=0.4)
         a.set(xlabel="TPU v6e-1 end-to-end latency, batch 1 (ms)", ylabel="OR-Chamfer (m) ↓")
         a.axvline(200, color="grey", ls=":", lw=0.8)
         a.text(200, a.get_ylim()[0], " 5 Hz radar budget", fontsize=5.5, va="bottom", color="grey")
@@ -379,7 +381,9 @@ def plot():
                         "time with the selection frames and are not independent of them. A fixed tau = 0.5 (no selection) is "
                         "in the data files. Error bars: 95 % CI of the frame mean from a sequence-level bootstrap (8 "
                         "sequences). " + ("Right: measured batch-1 end-to-end TPU latency (median; radar encoding/conditioning + "
-                        "denoiser + LiDAR decoder + copy to host); marker area proportional to calculated GMAC per frame."
+                        "denoiser + LiDAR decoder + copy to host); marker area proportional to calculated GMAC per frame. Both fp32, same TPU, "
+                        "same process; device memory in the data file (SD2 measured after Tiny-S without freeing it, so its "
+                        "value is an upper bound)."
                         if have_lat else "Right: no validated TPU latency yet - the C1 benchmark discarded outputs before "
                         "the XLA sync, so SD2-Radar-Large and the Tiny-S decoder were never executed; calculated GMAC only."))
     plt.close(fig)

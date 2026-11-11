@@ -9,10 +9,10 @@
     "results/gmac_calculated.json"
   ],
   "data_files": {
-    "figures/data/F22_tinys_vs_sd2_summary.csv": "2c78b4341300fd25d3c2e6cc5158d13771d83dc991e166b74d5e66767c55f605",
-    "figures/data/F22_tinys_vs_sd2_paired.csv": "63b2518d9c61acc7c905478c7b54b7c54f970c7714589ac97e70f9c3294f1123",
-    "figures/data/F22_tinys_vs_sd2_paired_diff.csv": "fc0ea97b2f64212930406dba1c9fb3bdfb297a6a0b2a2ef79e4d29b93e2f10ea",
-    "figures/data/F22_tinys_vs_sd2_efficiency.csv": "7bd54ba88b354b73fdaf4e9446939176cb372c423bf1f0d2cb3aacec103c3182",
+    "figures/data/F22_tinys_vs_sd2_summary.csv": "19992f4894e82bfe56f455f9058aa09a2c170b6859f13b999baaae02e486b63c",
+    "figures/data/F22_tinys_vs_sd2_paired.csv": "bf9153e6e063aed70a5a4f6cebd080972d3c8a8757bd8a427ca13bfcf19c6cec",
+    "figures/data/F22_tinys_vs_sd2_paired_diff.csv": "def760133b0ba4c1239d53414389dc37357cd0e48ef2e70111d05fbe5cc26c96",
+    "figures/data/F22_tinys_vs_sd2_efficiency.csv": "d084ae1cc3fad6dfe7275335123d235526ede43d7ec263db7daba7f45b59aafd",
     "figures/data/F22_tau_selection_frames.csv": "50cd37a55404e505e4c902161576a1081548dc1ed65fe3569e63ac477faa7684",
     "figures/data/F22_tau_star.json": "29e106852411e83cf283efb68c035de968b58a0b3f186d5876343fad46a67d6a"
   },
@@ -23,6 +23,6 @@
   ],
   "script": "figures/scripts/F22_tinys_vs_sd2_validation.py",
   "plot_params": {},
-  "git_sha": "32dd553",
-  "created_utc": "2026-11-10T18:30:45Z"
+  "git_sha": "975e399",
+  "created_utc": "2026-11-11T03:26:15Z"
 }

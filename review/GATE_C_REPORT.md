@@ -388,7 +388,7 @@ DDIM-5 is still significantly worse than DDIM-1, though the gap narrowed. The sa
 2. **Full C1 protocol at 30k** (≈ 30 TPU-min, ≈ $0.7–1.4; can share the session with 1). Tiny-S 30k on the complete validation split, plus the τ\* variants and controls, to replace the 17.6k rows of F22.
 3. **The DDIM bounded diagnostic** proposed earlier (evaluation only).
 
-## B5. C3 — approved short evaluation session: **not run (no capacity)**
+## B5. C3 — approved short evaluation session: **done on the bounded retry (round 1, first zone)** — results in B6
 **Approved 2026-11-10:** one short TPU session for valid latency and device memory of Tiny-S 30k and SD2-Radar-Large, plus Tiny-S 30k on the 512 frames, the complete validation split and the controls.
 
 **Prepared:**
@@ -417,3 +417,92 @@ DDIM-5 is still significantly worse than DDIM-1, though the gap narrowed. The sa
 - **Procedure lapse:** I submitted the southamerica request after the europe request showed `failed` and the stop reply said "already closed", but before the broker recorded its `ended_at` (22:18:49, 35 s later). Two holds coexisted for ~35 s, and the quote showed $135.76 instead of $137.77. The failed request never had a TPU allocated. From now on, I wait for `ended_at` before any new request.
 - **Capacity summary for C3:** 0 of 4 attempts got a TPU, at about 1:30 PM ET and about 5:10 PM ET. Today's working sessions were at 10–11:30 AM ET.
 
+
+**Bounded retry** (approved 2026-11-10 evening: flex v6e-1 only, 1.5 h, quote ≤ $2.03; europe-west4-a then southamerica-west1-a; ≤ 3 rounds 30 min apart; one reservation at a time, gated on `ended_at`). Orchestrator `radar_ldm/scripts/c3_retry_local.sh` (commit `975e399`):
+
+| UTC (11 Nov) | Zone | Session | Outcome |
+|---|---|---|---|
+| 01:44:41 | europe-west4-a | 52b3c7a6cf301c9d | **running**; SSH ready 01:49:02 (~4.5 min); C3 launched 01:49:09 |
+
+- The first request succeeded, so no other zone or round was tried.
+- C3_DONE 02:52:35 (3810 s; all steps RC 0; 692 s margin to the internal deadline). Results were copied back, then the session was **stopped explicitly**; `ended_at` 02:54:49.
+- **Cost:** 1.10 running hours, **$1.485**. Total spend is now **$11.68**, with **$138.32 left** ($108.32 above the $30 reserve). No session is open.
+
+## B6. C3 results [M] (VALIDATION only; test locked)
+**Integrity.** Same frames, metric code and protocol as C1.
+- The Tiny-S checkpoint sha256 was verified (`779f7f3c…`, step 30000) and SD2 SHA256SUMS_ALL passed.
+- The standalone evaluator reproduces the trainer's 30k validation exactly on the 512 frames (DDIM-1 OR-CD 0.2241, OR-F 0.738).
+- The controls reproduce as well: zero radar OR-CD 3.15, shuffled radar 1.21, against 3.14 and 1.21 in training.
+- SD2 quality was **not** re-run. Its weights, frames and metric code are unchanged and its inference is deterministic, so its rows come from C1.
+- No errors in the log; host memory ≥ 41 GB free throughout; no swap.
+
+### B6.1 Tiny-S 30k vs SD2-Radar-Large on identical frames — F22 (now 30k throughout)
+The table gives paired differences, Tiny-S − SD2, with sequence-bootstrap 95 % CIs (8 sequences). "Held-out" means the 4664 validation frames not used for τ selection; τ\* = 0.70 for both models, chosen on the 512 frames (grid edge, as in C1).
+
+| Tiny-S | Frames, τ rule | OR-CD ratio | ΔOR-F@0.25 | Criterion A (Tiny-S vs SD2 part) |
+|---|---|---|---|---|
+| DDIM-1 | 512, LOSO τ | 1.008 [0.955, 1.059] | −0.019 [−0.033, −0.007] | met |
+| DDIM-1 | held-out, τ\* | **1.022 [0.985, 1.055]** | **−0.019 [−0.035, −0.005]** | **met; CIs inside both margins** |
+| DDIM-1 | held-out, τ 0.5 | 1.020 [0.980, 1.055] | −0.019 [−0.035, −0.005] | met |
+| DDIM-5 | held-out, τ\* | 1.070 [1.026, 1.105] | −0.045 [−0.065, −0.028] | met on the point estimate only; the ΔF CI extends past −0.05 |
+
+- **Efficiency side of criterion A:** 9.1× fewer GMAC/frame (11.0 vs 101.1) and 281× fewer parameters (3.29 M vs 925.5 M). Both conditions hold.
+- **Not tested:** the Tiny-L clause of criterion A, because no Tiny-M/L run exists.
+- **Other metrics on held-out frames at τ\*, DDIM-1:**
+  - Tiny-S is better on OR-IoU (+0.045 [0.029, 0.058]) and OR-HD95 (−0.056 m [−0.090, −0.031]).
+  - Tiny-S is worse on range MAE (ratio 1.07 [1.04, 1.10]) and **clearly worse on UPF** (0.266 vs 0.149; +0.117 [0.096, 0.139]). UPF counts predicted points in unobserved regions, so Tiny-S hallucinates more points outside the observed region.
+- **17.6k → 30k:** the held-out OR-CD ratio moved from 1.046 to 1.022. DDIM-5 moved from failing the F margin to meeting it on the point estimate, and it remains worse than DDIM-1.
+
+### B6.2 TPU latency and device memory [M] — **valid**
+Fixed `bench_latency.py`; TPU v6e-1, fp32, one process, median of 50 reps (DDIM-50: 10; batch 32: 20 or 10). Every timed call executed (`xla_executions_per_call` ≥ 1, `valid: true`). End-to-end time includes radar encoding or conditioning, the denoiser/UNet, the LiDAR decoder and the copy to host.
+
+| | Batch-1 median (p95), ms | Batch-32 per frame, ms | Peak device memory |
+|---|---|---|---|
+| SD2-Radar-Large (1 step) | 58.6 (58.8) | 7.65 | ≤ 5.86 GB\* |
+| Tiny-S DDIM-1 | **14.9 (15.1)** | **2.05** | 0.92 GB |
+| Tiny-S DDIM-2 / 5 / 10 / 50 | 22.8 / 47.5 / 90.8 / 430 | – | 0.92 GB |
+
+- **Components:**
+  - Tiny-S: radar encoder 2.16 ms, one denoiser call 7.60 ms, AE decoder 2.83 ms.
+  - SD2: radar conditioner 4.56 ms, so the UNet plus decode take ≈ 54 ms.
+- **Speed-up:** Tiny-S DDIM-1 is 3.9× faster at batch 1 and 3.7× at batch 32. That is well below the 9.1× GMAC ratio: at this size the TPU time of the 1.6 M-parameter denoiser is dominated by per-call overhead, not arithmetic.
+  - Each extra DDIM step costs about 8.5 ms (≈ 6 ms fixed + 8.5 ms per step). Tiny-S would match SD2's single-step latency at about 6 steps; at DDIM-5 it is still 1.2× faster.
+  - All configurations except DDIM-50 fit the 200 ms (5 Hz) radar budget.
+- \*SD2 memory was read after Tiny-S in the same process without freeing Tiny-S, so 5.86 GB is an upper bound for SD2 alone. Its lower bound is 4.94 GB, which is still ≥ 5.4× Tiny-S.
+- **F15** still shows J0's preliminary untrained-weight decomposition. These C3 numbers supersede it for any efficiency claim.
+
+### B6.3 DDIM step diagnostic [M] — F23
+**Setup:** 512 frames, 30k EMA, identical initial noise per frame, τ 0.5, sampler unmodified.
+
+Paired change against DDIM-1 (sequence-bootstrap 95 % CI):
+
+| Config | OR-CD (m) | ΔOR-CD | ΔOR-F | Final x0 MSE (all rows) |
+|---|---|---|---|---|
+| DDIM-1, η 0 | 0.2241 | – | – | 1.62 |
+| DDIM-2, η 0 | 0.2244 | +0.0002 [−0.005, +0.007] | −0.008 [−0.023, +0.003] | 1.47 |
+| DDIM-5, η 0 | 0.2360 | +0.012 [+0.004, +0.023] | −0.027 [−0.051, −0.011] | 1.19 |
+| DDIM-10, η 0 | 0.2441 | +0.020 [+0.010, +0.035] | −0.040 [−0.068, −0.021] | 0.99 |
+| DDIM-5, η 1 | 0.2387 | +0.015 [+0.007, +0.026] | −0.030 [−0.053, −0.014] | 1.18 |
+| DDIM-10, η 1 | 0.2496 | +0.026 [+0.014, +0.043] | −0.050 [−0.084, −0.027] | 0.97 |
+
+**What it shows:**
+- Geometry gets monotonically worse with more steps: DDIM-2 is indistinguishable from DDIM-1, while DDIM-5 and DDIM-10 are significantly worse.
+- Stochastic sampling (η 1) does not help and is slightly worse.
+- The whole-latent x0 MSE falls steadily over the steps, so the later steps do move the latent toward the ground-truth latent "on average", but this does not translate into better decoded geometry.
+
+**Caveat — the MSE is not the training loss:** `ddim_diag.py` averages over all 16 latent rows. Training supervises only the 6 rows inside the radar elevation band (rows 6–11, `lat_w`), so the MSE is dominated by unsupervised rows and cannot be split after the fact.
+
+**Interpretation (hypothesis, not tested):**
+- The x0 model is trained with a decoded-geometry loss on its one-shot prediction, so the first-step prediction from t = 999 is already what that loss optimises.
+- Later steps re-predict from partially re-noised latents and drift toward sharper latents that score worse after decoding.
+- A row-masked (in-band) x0 MSE would test this. It can be recomputed on CPU from the same script at no TPU cost, but needs a one-line change; not done.
+
+**Conclusion for the report:** use DDIM-1 for Tiny-S. More DDIM steps cost about 8–9 ms each on TPU and make the geometry worse.
+
+### B6.4 Files
+- `results/c3/tiny30000_val512/`, `tiny30000_valfull/`, `tiny30000_val512_controls/`: per-frame CSVs, summaries and galleries.
+- `results/c3/tiny30000_ddim_diag/`: per-frame CSVs with per-step x0 MSE, `summary.json` and `diag_meta.json`.
+- `results/c3/session/`: `c3.log`, `c3_mem.csv`, `latency_fixed.json` and the launcher output.
+- Bucket copies are in `runs/gate_c3/`.
+- Plotting data: `figures/data/F22_*` and `figures/data/F23_*`.
+- Source: `radar_ldm/scripts/{run_c3.sh, bench_latency.py, ddim_diag.py, c3_retry_local.sh}` at `975e399`, plus the F22/F23 scripts.
