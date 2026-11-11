@@ -102,3 +102,28 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
 - The J6 resume (6300 → 30k) and J8 (fresh) both use the flag, which avoids all three compiles.
 - J6 steps 1–6300 used the original optimizer path and steps 6301–30000 the capturable one. The algorithm is the same, so the difference is float rounding only, but the run is **not bitwise-identical** to an uninterrupted original-path run.
 - Tiny-S (J4) used the original path throughout. Documented as an implementation deviation, not a change to the model, data or objective.
+
+## 6. Batch D2 — capacity attempts (approved 2026-11-11; not run) [M]
+**Plan (unchanged and ready):**
+- Resume J6 Regression-S from `ckpt_latest.pt` (step 6300) to 30k with `--opt_device_scalars`, then a fresh J8 Tiny-L with the same flag.
+- Then the same evaluations and latency benchmarks as Batch D.
+- One flex session, ≤ 7 h, ≤ $9.45, guards unchanged.
+- Code: archive of commit 92682e7, `run_batch_d2.sh` via `batch_d_local.sh`.
+
+**Attempts:** every request waited about 10 minutes for capacity and then failed with `ZONE_RESOURCE_POOL_EXHAUSTED`. Each one had `ended_at` recorded before the next request was sent, and each cost $0.
+
+| Round | UTC | europe-west4-a | southamerica-west1-a |
+|---|---|---|---|
+| 1 | 18:14–18:36 | `a7b1f2ee8e0101ab` failed | `395e7a6ff6639ebd` failed |
+| 2 | 19:06–19:28 | `0b88c84a1986cb58` failed | `df3df13543398b26` failed |
+| 3 | 19:58–20:20 | `4a0c44e6367c8d72` failed | `a4b64146222525fc` failed |
+
+- **Stopped there.** The bounded policy allows 3 rounds of the two zones, 30 minutes apart, flex only, and it is used up.
+- **No reservation is open.** Total spend is unchanged at $12.89.
+- **Logs:** `results/batch_d2/session/`.
+- **Nothing has changed on the model side:** the J6 step-6300 checkpoint is untouched in the bucket, and J8 has not started.
+
+**Options (each needs your approval):**
+1. **Same plan, a later time window.** Earlier flex sessions succeeded in europe-west4-a at night US time: C3 at 8:44 PM ET and Batch D at 12:11 AM ET.
+2. **Add zones** to the bounded retry, for example the other v6e flex zones used for J0 to J2. This is still one session at a time, with the same limits.
+3. **Pause paid work** and continue the free CPU work: B0 CFAR baseline, temporal-3 loader, report writing.

@@ -1,0 +1,15 @@
+2026-11-11T19:06:24Z ZONE europe-west4-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       0b88c84a1986cb58
+    State:    pending
+2026-11-11T19:16:46Z FAILED 0b88c84a1986cb58 europe-west4-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-11T19:16:57Z CLOSED 0b88c84a1986cb58 -> failed 2026-11-11T19:16:50.078775+00:00
+2026-11-11T19:16:58Z ZONE southamerica-west1-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       df3df13543398b26
+    State:    pending
+2026-11-11T19:27:32Z FAILED df3df13543398b26 southamerica-west1-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-11T19:27:53Z CLOSED df3df13543398b26 -> failed 2026-11-11T19:27:50.080693+00:00
+2026-11-11T19:27:53Z NO CAPACITY in europe-west4-a or southamerica-west1-a; stopping (no further requests)

@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-memory guard at step 6300 during a mid-run XLA compile; Tiny-L not started; $1.215. CPU supervised-row DDIM diagnostic done. See BATCH_D_REPORT.md, GATE_C_REPORT B6.3a).
+Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 requests over 3 rounds, $0. Step-6300 recompile cause found and fixed on CPU (`--opt_device_scalars`). See BATCH_D_REPORT.md §5–6).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-mem
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No TPU session open: Batch D `f05a2b96977a7f0c` stopped explicitly, ended 2026-11-11 06:08:49 UTC.
+- Nothing. No TPU reservation open: the last Batch D2 request `a4b64146222525fc` failed for capacity and has `ended_at` 2026-11-11 20:19:50 UTC.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -37,6 +37,8 @@ Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-mem
 - **Batch D (Regression-S, partial, 6.3k of 30k steps):** stopped by the memory guard.
   - At matched early steps Regression-S is ahead of Tiny-S DDIM-1 (5k: OR-CD 0.243 vs 0.288) with worse UPF.
   - **No conclusion about diffusion vs regression at 30k; no diffusion benefit is claimed.** Tiny-L not run.
+- **Step-6300 recompile (CPU investigation, free):** caused by AdamW's per-step Python scalars (torch_xla scalar sharing / constant 1.0) at Adam steps 6212, 12779 and 16628. Fixed by `train_ldm.py --opt_device_scalars` (capturable AdamW, device-tensor lr; same update rule), CPU-verified.
+- **Batch D2 (resume Regression-S 6300 → 30k, then Tiny-L): not run.** All 6 flex requests (europe-west4-a and southamerica-west1-a, 3 rounds 18:14–20:20 UTC) failed with ZONE_RESOURCE_POOL_EXHAUSTED; $0.
 - **C2 memory fixes verified on TPU:**
   - no memory-guard event;
   - 33 processes constant;
@@ -44,7 +46,7 @@ Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-mem
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Decide how to proceed with Regression-S / Tiny-L (BATCH_D_REPORT §4): CPU investigation of the step-6300 recompile (free, recommended), then a resume from the step-6300 checkpoint; any paid session needs your approval.
+1. Batch D2 is ready to launch unchanged (archive at 92682e7, `run_batch_d2.sh`); it needs your approval for a new capacity attempt (BATCH_D_REPORT §6).
 2. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
 
 ## Blockers / risks
@@ -52,6 +54,8 @@ Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-mem
   - overnight 9–10 Nov, 16 requests across all 5 zones gave 1 session;
   - daytime 10 Nov, 2 of 2 succeeded in europe-west4-a at 10–11:30 AM ET, then 0 of 4 at about 1:30 PM and 5:10 PM ET (europe-west4-a, southamerica-west1-a);
   - evening 10 Nov, 8:44 PM ET: europe-west4-a succeeded on the first request (C3);
+  - 11 Nov, 12:11 AM ET: europe-west4-a succeeded on the first request (Batch D);
+  - 11 Nov, 1:14–3:20 PM ET: 0 of 6 (europe-west4-a, southamerica-west1-a; Batch D2);
   - on-demand has never produced a usable session.
 - **Compile-cache hits on TPU** are unverified; this matters for the first validation's transient dip in a new session.
 - **Cross-region egress** for europe sessions: billing unverified.
@@ -73,4 +77,4 @@ Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-mem
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Batch D follow-up (BATCH_D_REPORT §4). The approved batch ended with a guard stop; no further paid work without your approval. TA contact declined (draft deleted 2026-11-11).
+1. Batch D2 capacity: the bounded retry (3 rounds × 2 zones) is exhausted, so nothing more will be requested without your approval. Options are in BATCH_D_REPORT §6. TA contact declined (draft deleted 2026-11-11).
