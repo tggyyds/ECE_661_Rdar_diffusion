@@ -1,0 +1,199 @@
+{
+  "checks": {
+    "ae_frozen_requires_grad_false": {
+      "ok": true,
+      "detail": "AE parameters"
+    },
+    "same_ae_and_preprocessing_train_val": {
+      "ok": true,
+      "detail": {
+        "ae_sha256": "af7fcd9fdc37c0078ae92e66f15c2262497f434c625593fdd64a7c68f6046e2e",
+        "targets": "latent cache"
+      }
+    },
+    "latent_rows_mask": {
+      "ok": true,
+      "detail": {
+        "rows_in_band": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "obs_mask_changes_geometry_loss": {
+      "ok": true,
+      "detail": {
+        "bce_masked": 3.5736072063446045,
+        "bce_all_pixels": 3.6146657466888428,
+        "valid_frac": 0.18094444274902344
+      }
+    },
+    "losses_finite_first_500": {
+      "ok": true,
+      "detail": "guard active every logged step"
+    },
+    "grad_norm_finite_nonzero": {
+      "ok": true,
+      "detail": [
+        476.0923156738281,
+        367.0021667480469,
+        135.11378479003906,
+        54.08905792236328,
+        20.250104904174805,
+        19.56740951538086,
+        29.88999366760254,
+        23.093637466430664
+      ]
+    },
+    "timesteps_and_noise_vary": {
+      "ok": true,
+      "detail": [
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ],
+        [
+          999,
+          999,
+          0.0
+        ]
+      ]
+    },
+    "no_recompilation_steps_100_to_500": {
+      "ok": true,
+      "detail": {
+        "20": 11,
+        "50": 11,
+        "100": 11,
+        "200": 11,
+        "500": 11
+      }
+    },
+    "fp32_step_time_measured": {
+      "ok": true,
+      "detail": {
+        "s_per_step_last": 0.22653971195220948
+      }
+    },
+    "ae_unchanged_after_training": {
+      "ok": true,
+      "detail": "parameter checksum"
+    }
+  },
+  "grad_norms": [
+    476.0923156738281,
+    367.0021667480469,
+    135.11378479003906,
+    54.08905792236328,
+    20.250104904174805,
+    19.56740951538086,
+    29.88999366760254,
+    23.093637466430664
+  ],
+  "t_stats": [
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ],
+    [
+      999,
+      999,
+      0.0
+    ]
+  ],
+  "s_per_step": [
+    121.91400599479675,
+    11.00203103489346,
+    2.457599413394928,
+    0.2286685848236084,
+    0.2631842279434204,
+    0.22648092985153198,
+    0.22655725955963135,
+    0.22653971195220948
+  ],
+  "trim_diag": [
+    {
+      "phase": "before_trim",
+      "t": 1794375179.7,
+      "avail_GB": 93.62,
+      "procs": 33,
+      "rss_main_GB": 60.7,
+      "rss_workers_GB": 29.89
+    },
+    {
+      "phase": "after_trim",
+      "t": 1794375183.4,
+      "avail_GB": 145.8,
+      "procs": 33,
+      "rss_main_GB": 7.99,
+      "rss_workers_GB": 29.89
+    }
+  ],
+  "mem_baseline_GB": 145.64
+}

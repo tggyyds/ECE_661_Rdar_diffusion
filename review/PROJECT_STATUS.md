@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first request of the approved bounded retry, europe-west4-a flex, $1.485: valid TPU latency/memory, Tiny-S 30k on the complete validation split, DDIM diagnostic. See GATE_C_REPORT.md B5–B6).
+Last update: 2026-11-11 06:30 UTC (Batch D: Regression-S stopped by the host-memory guard at step 6300 during a mid-run XLA compile; Tiny-L not started; $1.215. CPU supervised-row DDIM diagnostic done. See BATCH_D_REPORT.md, GATE_C_REPORT B6.3a).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,8 +15,7 @@ Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first reque
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- **Batch D** (approved 2026-11-11: Regression-S then Tiny-L, seed 0, 30k each; one flex session ≤ 7 h / $9.45): session `f05a2b96977a7f0c`, europe-west4-a flex, quote $9.45, SSH ready 05:20 UTC, launcher `run_batch_d.sh` at `753b623`. Broker deadline 12:21:55 UTC.
-- CPU only: in-band (supervised-row) DDIM latent-error diagnostic on the C3 checkpoint → `results/c3_cpu/`.
+- Nothing. No TPU session open: Batch D `f05a2b96977a7f0c` stopped explicitly, ended 2026-11-11 06:08:49 UTC.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -34,6 +33,10 @@ Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first reque
   - Peak device memory 0.92 GB vs ≤ 5.86 GB (an upper bound for SD2, measured in the same process).
   - Each extra DDIM step adds ≈ 8.5 ms.
 - **DDIM diagnostic (F23):** more steps make geometry monotonically worse (DDIM-10: OR-CD +0.020 m, ΔF −0.040), and η 1 does not help. Use DDIM-1.
+  - CPU follow-up: on the 6 supervised latent rows, the x0 error rises with every step (0.546 → 0.743 at DDIM-5); the earlier falling all-row error came from unsupervised rows.
+- **Batch D (Regression-S, partial, 6.3k of 30k steps):** stopped by the memory guard.
+  - At matched early steps Regression-S is ahead of Tiny-S DDIM-1 (5k: OR-CD 0.243 vs 0.288) with worse UPF.
+  - **No conclusion about diffusion vs regression at 30k; no diffusion benefit is claimed.** Tiny-L not run.
 - **C2 memory fixes verified on TPU:**
   - no memory-guard event;
   - 33 processes constant;
@@ -41,8 +44,8 @@ Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first reque
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing; optionally an in-band (row-masked) x0 MSE recompute for the DDIM diagnostic.
-2. Any further paid work (e.g. Tiny-M/L for the remaining criterion-A clause, ablations) needs your approval.
+1. Decide how to proceed with Regression-S / Tiny-L (BATCH_D_REPORT §4): CPU investigation of the step-6300 recompile (free, recommended), then a resume from the step-6300 checkpoint; any paid session needs your approval.
+2. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
 
 ## Blockers / risks
 - **Flex capacity is uneven:**
@@ -63,10 +66,11 @@ Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first reque
 | C1 (SD2 vs Tiny-S evaluation) | 1.62 |
 | C2 (J4 17.6k → 30k) | 1.62 |
 | C3 (latency + 30k evaluation + DDIM diagnostic; failed attempts $0) | 1.49 |
-| **Total spent** | **11.68** — available **138.32** (108.32 above the $30 reserve) |
+| Batch D (Regression-S to 6.3k, guard stop) | 1.22 |
+| **Total spent** | **12.89** — available **137.11** (107.11 above the $30 reserve) |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. None open. TA contact declined (draft deleted 2026-11-11). Any paid work beyond the approved Regression-S + Tiny-L batch needs approval.
+1. Batch D follow-up (BATCH_D_REPORT §4). The approved batch ended with a guard stop; no further paid work without your approval. TA contact declined (draft deleted 2026-11-11).

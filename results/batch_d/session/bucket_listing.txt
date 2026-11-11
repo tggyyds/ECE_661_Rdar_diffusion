@@ -1,0 +1,10 @@
+total 69462
+-rw-rw-rw- 1 root root 34111503 Nov 11 06:04 ckpt_latest.pt
+-rw-rw-rw- 1 root root 34114037 Nov 11 05:57 ckpt_step5000.pt
+-rw-rw-rw- 1 root root     3368 Nov 11 06:04 early_checks.json
+-rw-rw-rw- 1 root root    36435 Nov 11 06:04 run_meta.json
+-rw-rw-rw- 1 root root    43498 Nov 11 06:04 train_log.jsonl
+-rw-rw-rw- 1 root root  1394803 Nov 11 06:04 val_step002500.csv
+-rw-rw-rw- 1 root root  1423743 Nov 11 06:04 val_step005000.csv
+drwxrwxrwx 1 root root        0 Nov 11 05:43 xla_cache
+total 0
