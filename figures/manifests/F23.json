@@ -5,11 +5,15 @@
   "status": "final",
   "sources": [
     "results/c3/tiny30000_ddim_diag/per_frame_*.csv",
-    "results/c3/tiny30000_ddim_diag/diag_meta.json"
+    "results/c3/tiny30000_ddim_diag/diag_meta.json",
+    "results/c3_cpu/tiny30000_ddim_diag_rowsplit/*"
   ],
   "data_files": {
     "figures/data/F23_ddim_diag_summary.csv": "b4896b6020736bc162c3be159ff3c6fac740558a574268e8f024f28647273e97",
-    "figures/data/F23_ddim_diag_x0_mse_by_step.csv": "77918fd9aac7b4d90ede7130f466f8f8d7209dba3631c4f686514966c579a906"
+    "figures/data/F23_ddim_diag_x0_mse_by_step.csv": "77918fd9aac7b4d90ede7130f466f8f8d7209dba3631c4f686514966c579a906",
+    "figures/data/F23_ddim_diag_inband_by_step.csv": "4b8ad094c701d2ce7f47168d74c2d6f6e8651c57dc7124ff2710e0d0f993951f",
+    "figures/data/F23_inband_paired_vs_ddim1.csv": "0e1579bb0be1efbfc7a579dd460e43facad7371d54ffc32f025f59dc3c34cd2e",
+    "figures/data/F23_cpu_tpu_consistency.csv": "f0c31472a91eaa1d85eff529dad36d0549245eae5d76849c6c8ffe34493ca881"
   },
   "outputs": [
     "figures/out/F23_ddim_step_diagnostic.pdf",
@@ -18,6 +22,6 @@
   ],
   "script": "figures/scripts/F23_ddim_step_diagnostic.py",
   "plot_params": {},
-  "git_sha": "975e399",
-  "created_utc": "2026-11-11T03:27:22Z"
+  "git_sha": "753b623",
+  "created_utc": "2026-11-11T05:26:35Z"
 }

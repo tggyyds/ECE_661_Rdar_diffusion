@@ -1,0 +1,7 @@
+config,eta,frames_matched,max_abs_diff_x0_mse_all_rows_final,mean_diff_OR_CD_cpu_minus_tpu,max_abs_diff_OR_CD,mean_diff_OR_F_cpu_minus_tpu,note
+ddim1,0.0,512,0.003893613815307617,0.00010379640308468962,0.011722923453804324,-0.00012375119065572684,deterministic sampler; differences are float arithmetic (CPU vs TPU)
+ddim2,0.0,512,0.004605770111083984,6.494742914200129e-05,0.00622688569185309,-0.000127131673473182,deterministic sampler; differences are float arithmetic (CPU vs TPU)
+ddim5,0.0,512,0.0071239471435546875,-1.0184828160964416e-05,0.007280508398256891,1.7132027927799936e-06,deterministic sampler; differences are float arithmetic (CPU vs TPU)
+ddim10,0.0,512,0.00736081600189209,5.530417233847213e-06,0.05498774093741554,0.00022421073760173926,deterministic sampler; differences are float arithmetic (CPU vs TPU)
+ddim5_eta1,1.0,512,0.1690521240234375,-0.00021015555800860434,0.1775161508596615,0.001311438519938573,eta 1: extra per-step noise comes from different device RNG streams (CPU vs XLA)
+ddim10_eta1,1.0,512,0.21249735355377197,0.0005648072458727131,0.20638434161446617,0.003529915956046,eta 1: extra per-step noise comes from different device RNG streams (CPU vs XLA)

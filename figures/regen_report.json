@@ -157,11 +157,15 @@
     ],
     "data": [
       "figures/data/F23_ddim_diag_summary.csv",
-      "figures/data/F23_ddim_diag_x0_mse_by_step.csv"
+      "figures/data/F23_ddim_diag_x0_mse_by_step.csv",
+      "figures/data/F23_ddim_diag_inband_by_step.csv",
+      "figures/data/F23_inband_paired_vs_ddim1.csv",
+      "figures/data/F23_cpu_tpu_consistency.csv"
     ],
     "sources": [
       "results/c3/tiny30000_ddim_diag/per_frame_*.csv",
-      "results/c3/tiny30000_ddim_diag/diag_meta.json"
+      "results/c3/tiny30000_ddim_diag/diag_meta.json",
+      "results/c3_cpu/tiny30000_ddim_diag_rowsplit/*"
     ],
     "validation": "outputs present; data hashed in manifest"
   }

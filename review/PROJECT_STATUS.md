@@ -15,7 +15,8 @@ Last update: 2026-11-11 03:10 UTC (C1, C2 and C3 done. C3 ran on the first reque
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No TPU session open: C3 `52b3c7a6cf301c9d` stopped explicitly, ended 2026-11-11 02:54:49 UTC.
+- **Batch D** (approved 2026-11-11: Regression-S then Tiny-L, seed 0, 30k each; one flex session ≤ 7 h / $9.45): session `f05a2b96977a7f0c`, europe-west4-a flex, quote $9.45, SSH ready 05:20 UTC, launcher `run_batch_d.sh` at `753b623`. Broker deadline 12:21:55 UTC.
+- CPU only: in-band (supervised-row) DDIM latent-error diagnostic on the C3 checkpoint → `results/c3_cpu/`.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**

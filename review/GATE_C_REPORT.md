@@ -488,16 +488,47 @@ Paired change against DDIM-1 (sequence-bootstrap 95 % CI):
 **What it shows:**
 - Geometry gets monotonically worse with more steps: DDIM-2 is indistinguishable from DDIM-1, while DDIM-5 and DDIM-10 are significantly worse.
 - Stochastic sampling (η 1) does not help and is slightly worse.
-- The whole-latent x0 MSE falls steadily over the steps, so the later steps do move the latent toward the ground-truth latent "on average", but this does not translate into better decoded geometry.
+- The whole-latent x0 MSE falls steadily over the steps. **Superseded by B6.3a:** this fall comes entirely from the unsupervised rows; on the supervised rows the error rises.
 
 **Caveat — the MSE is not the training loss:** `ddim_diag.py` averages over all 16 latent rows. Training supervises only the 6 rows inside the radar elevation band (rows 6–11, `lat_w`), so the MSE is dominated by unsupervised rows and cannot be split after the fact.
 
 **Interpretation (hypothesis, not tested):**
 - The x0 model is trained with a decoded-geometry loss on its one-shot prediction, so the first-step prediction from t = 999 is already what that loss optimises.
 - Later steps re-predict from partially re-noised latents and drift toward sharper latents that score worse after decoding.
-- A row-masked (in-band) x0 MSE would test this. It can be recomputed on CPU from the same script at no TPU cost, but needs a one-line change; not done.
+- A row-masked (in-band) x0 MSE would test this: done on CPU in B6.3a.
 
 **Conclusion for the report:** use DDIM-1 for Tiny-S. More DDIM steps cost about 8–9 ms each on TPU and make the geometry worse.
+
+### B6.3a CPU follow-up: error on the supervised latent rows [M] (approved 2026-11-11, CPU only)
+**Setup:**
+- `ddim_diag.py --row_split` (commit `753b623`). Without the flag its output is byte-identical to the C3 version.
+- Same 30k checkpoint (sha `779f7f3c…`, copied from the bucket during the Batch D session), AE, 512 frames, initial noise and six configurations; CPU.
+- The TPU results in `results/c3/` are untouched. The new output is `results/c3_cpu/tiny30000_ddim_diag_rowsplit/` (command, environment and input sha256 saved).
+- "In-band" = latent rows 6–11, exactly the rows train_ldm's `lat_w` supervises. "Out-of-band" = the other 10 rows.
+
+**Reproduction of the TPU run:**
+- η 0: mean OR-CD differs by ≤ 0.0001 m and mean OR-F by ≤ 0.0003; the largest per-frame all-row MSE difference is ≤ 0.0074 (float arithmetic).
+- η 1: differences are larger (mean OR-F up to 0.0035), because the extra per-step noise comes from different CPU and XLA random streams.
+- Table: `figures/data/F23_cpu_tpu_consistency.csv`.
+
+**Result** (x0 MSE of the final prediction, normalised latent; paired change vs DDIM-1, sequence-bootstrap 95 % CI):
+
+| Config | Supervised rows 6–11 | Δ vs DDIM-1 | Frames worse | Other 10 rows |
+|---|---|---|---|---|
+| DDIM-1 | **0.546** | – | – | 2.27 |
+| DDIM-2 | 0.629 | +0.083 [+0.059, +0.114] | 97 % | 1.97 |
+| DDIM-5 | 0.743 | +0.198 [+0.146, +0.262] | 99.6 % | 1.45 |
+| DDIM-10 | 0.802 | +0.256 [+0.193, +0.332] | 99.8 % | 1.10 |
+| DDIM-5, η 1 | 0.729 | +0.184 [+0.135, +0.243] | 99 % | 1.45 |
+| DDIM-10, η 1 | 0.792 | +0.247 [+0.186, +0.319] | 99.6 % | 1.08 |
+
+**What it shows:**
+- On the rows the model is trained on, every additional DDIM step moves the x0 prediction **away** from the ground-truth latent, in almost every frame. This matches the worse decoded geometry (B6.3).
+- The falling all-row MSE in B6.3 came entirely from the 10 unsupervised rows. Those rows are free in training and outside the elevation band the metrics score, so their improvement does not help.
+- The first-step prediction from t = 999 is the best estimate the sampler produces. This supports the hypothesis that the x0 model is effectively a one-shot predictor and that re-noising and re-predicting only adds error.
+- **Limit:** per frame, the increase in supervised-row error correlates only weakly with the increase in OR-Chamfer (Spearman 0.09 for DDIM-5, 0.12 for DDIM-10). The latent error explains the direction on average, not which frames get worse.
+
+F23 now has four panels: the all-row error (TPU), the supervised/other-row split (CPU), and the two paired metric changes.
 
 ### B6.4 Files
 - `results/c3/tiny30000_val512/`, `tiny30000_valfull/`, `tiny30000_val512_controls/`: per-frame CSVs, summaries and galleries.

@@ -1,0 +1,136 @@
+{
+  "args": {
+    "data": "/home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms",
+    "masks": "/home/yt250/datasets/zjufast/coloradar_cascade_obsmask_v1",
+    "latent_cache": "/home/yt250/datasets/zjufast/latent_cache_ae_v1",
+    "ckpt": "results/c3_cpu/inputs/ckpt_step30000.pt",
+    "ae": "results/runs/j2_ae_v1_s0/ae_v1_frozen.pt",
+    "out": "results/c3_cpu/tiny30000_ddim_diag_rowsplit",
+    "subset": 512,
+    "batch": 32,
+    "seed": 1234,
+    "configs": "ddim1,ddim2,ddim5,ddim10,ddim5_eta1,ddim10_eta1",
+    "host_procs": 24,
+    "device": "cpu",
+    "row_split": true
+  },
+  "frames": 512,
+  "latent_rows_in_band": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "model_step": 30000,
+  "train_args": {
+    "data": "/home/yiwei_tang/data/coloradar_cascade_full_power_doppler_sync60ms",
+    "masks": "/home/yiwei_tang/data/coloradar_cascade_obsmask_v1",
+    "ae": "/home/yiwei_tang/data/ae_v1_frozen.pt",
+    "out": "/home/yiwei_tang/runs/j4_tinys_x0cos_s0",
+    "latent_cache": "/home/yiwei_tang/data/latent_cache_ae_v1",
+    "sync_dir": "/mnt/group/runs/j4_tinys_x0cos_s0",
+    "run_id": "j4_tinys_x0cos_s0",
+    "job": "J4",
+    "git_sha": "0c41e23",
+    "device": "xla",
+    "mode": "diffusion",
+    "width": 32,
+    "schedule": "cosine",
+    "param": "x0",
+    "elev_collapse": false,
+    "batch": 32,
+    "lr": 0.0002,
+    "wd": 0.01,
+    "warmup": 1000,
+    "max_steps": 30000,
+    "max_hours": 2.132,
+    "lambda_latent": 1.0,
+    "ema": 0.999,
+    "ema_start": 1000,
+    "ckpt_every": 2500,
+    "keep_every": 5000,
+    "val_every": 2500,
+    "val_subset": 512,
+    "precision": "fp32",
+    "workers": 8,
+    "host_procs": 24,
+    "seed": 0,
+    "compile_cache": "/home/yiwei_tang/xla_cache",
+    "limit_train": null
+  },
+  "configs": {
+    "ddim1": {
+      "steps": 1,
+      "eta": 0.0,
+      "timesteps": [
+        999
+      ]
+    },
+    "ddim2": {
+      "steps": 2,
+      "eta": 0.0,
+      "timesteps": [
+        999,
+        499
+      ]
+    },
+    "ddim5": {
+      "steps": 5,
+      "eta": 0.0,
+      "timesteps": [
+        999,
+        799,
+        599,
+        399,
+        199
+      ]
+    },
+    "ddim10": {
+      "steps": 10,
+      "eta": 0.0,
+      "timesteps": [
+        999,
+        899,
+        799,
+        699,
+        599,
+        499,
+        399,
+        299,
+        199,
+        99
+      ]
+    },
+    "ddim5_eta1": {
+      "steps": 5,
+      "eta": 1.0,
+      "timesteps": [
+        999,
+        799,
+        599,
+        399,
+        199
+      ]
+    },
+    "ddim10_eta1": {
+      "steps": 10,
+      "eta": 1.0,
+      "timesteps": [
+        999,
+        899,
+        799,
+        699,
+        599,
+        499,
+        399,
+        299,
+        199,
+        99
+      ]
+    }
+  },
+  "started_utc": "2026-11-11T05:21:00Z",
+  "finished_utc": "2026-11-11T05:24:57Z"
+}
