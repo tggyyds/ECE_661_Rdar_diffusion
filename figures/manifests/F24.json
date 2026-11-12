@@ -1,0 +1,27 @@
+{
+  "id": "F24",
+  "title": "Regression-S and Tiny-L vs Tiny-S and SD2-Radar-Large on the same validation frames",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/batch_d2/*",
+    "results/c3/tiny30000_*",
+    "results/c1/sd2_*",
+    "results/gmac_calculated_widths.json"
+  ],
+  "data_files": {
+    "figures/data/F24_summary.csv": "409f66a41e155cb7c84a3d4d55e80758f28a813119ab646dc505bd41bcba6bbe",
+    "figures/data/F24_paired_diff.csv": "2e64cf01e816317020040acf90167f6a601af1d24bc799fd63125cd6ae482bbf",
+    "figures/data/F24_efficiency.csv": "f4ae39135712ff117f78a0bc9be175a651b03116b4830155be0f676bbe98b83d",
+    "figures/data/F24_tau_star.json": "c839ae8ffbf5ec8cf8b8a3b5678d823fb2a37b34a920c23193e9d10b68dc72b2"
+  },
+  "outputs": [
+    "figures/out/F24_regression_scaling_validation.pdf",
+    "figures/out/F24_regression_scaling_validation.svg",
+    "figures/out/F24_regression_scaling_validation.png"
+  ],
+  "script": "figures/scripts/F24_regression_scaling_validation.py",
+  "plot_params": {},
+  "git_sha": "f31c6f3",
+  "created_utc": "2026-11-12T22:06:26Z"
+}

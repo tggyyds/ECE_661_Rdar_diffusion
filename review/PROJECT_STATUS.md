@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europe-west4-a, us-east5-a, us-east5-b, southamerica-west1-a and us-central1-b, all capacity failures, $0. See BATCH_D_REPORT.md §6–6.1).
+Last update: 2026-11-12 22:30 UTC (Batch D2 complete: Regression-S resumed to 30k and Tiny-L 30k, matched validation in F24; session `541eb4b15f6881ff` stopped explicitly, 5.85 h, $7.90. See BATCH_D_REPORT.md §7).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europ
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No TPU reservation open: the last Batch D2 request `6d1acf85e48b297d` failed for capacity, `ended_at` 2026-11-12 04:40:50 UTC. (The us-central1-b 409 record `9fc64318768b9ef7` never received an `ended_at`; treated as closed by your decision.)
+- Nothing. No TPU reservation open: Batch D2 session `541eb4b15f6881ff` stopped explicitly, `ended_at` 2026-11-12 21:51:50 UTC.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -34,11 +34,11 @@ Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europ
   - Each extra DDIM step adds ≈ 8.5 ms.
 - **DDIM diagnostic (F23):** more steps make geometry monotonically worse (DDIM-10: OR-CD +0.020 m, ΔF −0.040), and η 1 does not help. Use DDIM-1.
   - CPU follow-up: on the 6 supervised latent rows, the x0 error rises with every step (0.546 → 0.743 at DDIM-5); the earlier falling all-row error came from unsupervised rows.
-- **Batch D (Regression-S, partial, 6.3k of 30k steps):** stopped by the memory guard.
-  - At matched early steps Regression-S is ahead of Tiny-S DDIM-1 (5k: OR-CD 0.243 vs 0.288) with worse UPF.
-  - **No conclusion about diffusion vs regression at 30k; no diffusion benefit is claimed.** Tiny-L not run.
-- **Step-6300 recompile (CPU investigation, free):** caused by AdamW's per-step Python scalars (torch_xla scalar sharing / constant 1.0) at Adam steps 6212, 12779 and 16628. Fixed by `train_ldm.py --opt_device_scalars` (capturable AdamW, device-tensor lr; same update rule), CPU-verified.
-- **Batch D2 (resume Regression-S 6300 → 30k, then Tiny-L): not run.** All 19 flex requests (11 Nov 18:14 UTC to 12 Nov 04:41 UTC; europe-west4-a, us-east5-a, us-east5-b, southamerica-west1-a, plus one immediate 409 in us-central1-b) failed with ZONE_RESOURCE_POOL_EXHAUSTED; $0.
+- **Batch D2 (F24, validation, 1 seed each; BATCH_D_REPORT §7):**
+  - **Regression-S closes the gap with Tiny-S on the Claim C metrics.** Held-out OR-CD 0.2334 vs 0.2309, diff +0.0025 [−0.0009, +0.0048]; HD95 diff +0.001 [−0.036, +0.027]. **Claim C (diffusion better) is not supported; no diffusion benefit on geometry is claimed.** Tiny-S DDIM-1 is slightly better on OR-F (+0.008), range MAE (−8 %) and UPF.
+  - **Tiny-L DDIM-1 improves on Tiny-S by 9.1 % OR-CD** (ratio 0.909 [0.898, 0.920]; pre-registered < 10 % → diminishing returns, marginal) and beats SD2-Radar-Large (OR-CD ratio 0.928 [0.900, 0.953], ΔF +0.012).
+  - Same TPU batch-1 latency as Tiny-S (14.7 vs 14.9 ms), but 27.0 M params (34× fewer than SD2, which misses Criterion A's ≥ 100×), 15.7 GMAC, 1.63 GB.
+  - Recompile fix (`--opt_device_scalars`) confirmed on TPU: no mid-run compile, no guard event in either run.
 - **C2 memory fixes verified on TPU:**
   - no memory-guard event;
   - 33 processes constant;
@@ -46,7 +46,7 @@ Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europ
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Batch D2 is ready to launch unchanged (archive at 92682e7, `run_batch_d2.sh`); a new capacity attempt needs your approval (BATCH_D_REPORT §6.1).
+1. Batch D2 done. Possible next paid steps (each needs your approval): seeds 1–2 for Regression-S / Tiny-S (/ Tiny-L) towards the registered 3-seed Claim C test; the test split stays locked until you decide.
 2. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
 
 ## Blockers / risks
@@ -56,6 +56,7 @@ Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europ
   - evening 10 Nov, 8:44 PM ET: europe-west4-a succeeded on the first request (C3);
   - 11 Nov, 12:11 AM ET: europe-west4-a succeeded on the first request (Batch D);
   - 11 Nov 1:14 PM ET to 11:41 PM ET: 0 of 19 (4 zones plus us-central1-b; Batch D2);
+  - 12 Nov 10:56 AM ET: europe-west4-a succeeded on the first request (Batch D2);
   - on-demand has never produced a usable session.
 - **Compile-cache hits on TPU** are unverified; this matters for the first validation's transient dip in a new session.
 - **Cross-region egress** for europe sessions: billing unverified.
@@ -71,10 +72,11 @@ Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europ
 | C2 (J4 17.6k → 30k) | 1.62 |
 | C3 (latency + 30k evaluation + DDIM diagnostic; failed attempts $0) | 1.49 |
 | Batch D (Regression-S to 6.3k, guard stop) | 1.22 |
-| **Total spent** | **12.89** — available **137.11** (107.11 above the $30 reserve) |
+| Batch D2 (Regression-S 6.3k → 30k, Tiny-L 30k, evaluations; 19 failed requests $0) | 7.90 |
+| **Total spent** | **20.79** — available **129.21** (99.21 above the $30 reserve) |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Batch D2 capacity: both bounded retries (2 zones, then 4–5 zones) are exhausted (19 requests, 0 sessions), so nothing more will be requested without your approval. TA contact declined (draft deleted 2026-11-11).
+1. Whether to run more seeds (Claim C is registered with 3 seeds on test) or stop paid training here. Nothing is running. TA contact declined (draft deleted 2026-11-11).

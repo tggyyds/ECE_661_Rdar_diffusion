@@ -168,5 +168,30 @@
       "results/c3_cpu/tiny30000_ddim_diag_rowsplit/*"
     ],
     "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F24",
+    "title": "Regression-S and Tiny-L vs Tiny-S and SD2-Radar-Large on the same validation frames",
+    "script": "figures/scripts/F24_regression_scaling_validation.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F24_regression_scaling_validation.pdf",
+      "figures/out/F24_regression_scaling_validation.svg",
+      "figures/out/F24_regression_scaling_validation.png"
+    ],
+    "data": [
+      "figures/data/F24_summary.csv",
+      "figures/data/F24_paired_diff.csv",
+      "figures/data/F24_efficiency.csv",
+      "figures/data/F24_tau_star.json"
+    ],
+    "sources": [
+      "results/batch_d2/*",
+      "results/c3/tiny30000_*",
+      "results/c1/sd2_*",
+      "results/gmac_calculated_widths.json"
+    ],
+    "validation": "outputs present; data hashed in manifest"
   }
 ]

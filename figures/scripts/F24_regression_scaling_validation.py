@@ -25,6 +25,7 @@ import os
 import sys
 from pathlib import Path
 
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -192,7 +193,7 @@ def plot():
            "tinyl_ddim1": C["green"], "tinyl_ddim5": C["purple"]}
     lab = {k: v[5] for k, v in MODELS.items()}
     present = [k for k in MODELS if any(r["model"] == k for r in S)]
-    fig, ax = plt.subplots(1, 4, figsize=(style.FULL_W, 2.5), gridspec_kw={"width_ratios": [1.2, 1.2, 1.3, 1.5]})
+    fig, ax = plt.subplots(1, 4, figsize=(style.FULL_W, 2.5), gridspec_kw={"width_ratios": [1.2, 1.2, 1.55, 1.5]})
     rule = {"val512": "tau_loso", "valfull_heldout": "tau_star_from_val512"}
     sel = lambda m, split: next((r for r in S if r["model"] == m and r["split"] == split and r["radar"] == "correct"  # noqa: E731
                                  and r["tau_rule"] == rule[split]), None)
@@ -224,7 +225,7 @@ def plot():
                        label={"OR_CD": "Δ OR-Chamfer", "OR_HD95": "Δ OR-HD95"}[m] if j == 0 else None)
     a.axhline(0, color="grey", lw=0.6)
     a.set_xticks(range(len(pairs)))
-    a.set_xticklabels(["Regression-S", "Tiny-L DDIM-1"], fontsize=5.5)
+    a.set_xticklabels(["Regression-S", "Tiny-L\nDDIM-1"], fontsize=5)
     a.set_ylabel("paired difference vs Tiny-S DDIM-1 (m)\n(> 0: Tiny-S better)", fontsize=6)
     a.legend(frameon=False, fontsize=5.5, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, handlelength=1)
     a.set_xlim(-0.6, len(pairs) - 0.4)
@@ -237,6 +238,10 @@ def plot():
         a.scatter(x, float(r["OR_CD"]), s=10 + 6 * np.log10(float(E[m]["params_M"]) * 1e3), color=col[m], edgecolor="black",
                   lw=0.4, zorder=3, label=lab[m])
     a.set_xscale("log")
+    if use_lat:
+        a.set_xticks([10, 20, 40, 80])
+        a.xaxis.set_major_formatter(mpl.ticker.ScalarFormatter())
+        a.xaxis.set_minor_formatter(mpl.ticker.NullFormatter())
     a.set(xlabel="TPU v6e-1 latency, batch 1 (ms)" if use_lat else "calculated GMAC / frame", ylabel="OR-Chamfer (m) ↓")
     a.legend(frameon=False, fontsize=5, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout()

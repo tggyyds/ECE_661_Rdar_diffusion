@@ -148,3 +148,119 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
 - **Batch D2 summary:** 19 requests, 0 sessions, $0 in total. No reservation is open, and spend stays at $12.89.
 - The retry is exhausted, so no further requests will go out without your approval.
 - **Logs:** `results/batch_d2/session/`.
+
+## 7. Batch D2 — results (session `541eb4b15f6881ff`, 12 Nov) [M]
+### 7.1 Session
+| UTC | Event |
+|---|---|
+| 15:56:45 | Request, europe-west4-a flex, 7 h, quote $9.45 (daytime retry round 1, first zone) |
+| 16:01:40 | SSH ready; code checksums OK; resume checkpoint sha `033fd87a…` |
+| 16:08:55 | Data staged; J6 resumes at 6300 |
+| 18:04:59 | J6 reaches 30 000 (exit 0); `regs_val512` |
+| 18:07:16 | J8 Tiny-L starts (`max_hours` 4.16) |
+| 20:50:17 | J8 reaches 30 000 (exit 0) |
+| 20:57–21:49 | Evaluations and benchmarks: `tinyl_val512`, latency/memory bench (Regression-S, Tiny-L), `valfull` and controls for both; all exit 0 |
+| 21:51:50 | Session stopped explicitly; `ended_at` recorded |
+
+- **Cost:** 5.85 running hours, **$7.90**. Total spend is now $20.79, with $129.21 left.
+- **Local orchestrator:** it was killed with the previous Claude Code process at 18:34 and re-attached the same minute (new `ATTACH_ID` mode, detached). The VM launcher ran without interruption, so nothing was lost or repeated.
+
+**Health:**
+- **J6 (6300 → 30k):**
+  - compile count constant at 32 from step 7600 (no compile at 12779 or 16628);
+  - lowest available host memory 137.4 GB;
+  - no guard event;
+  - each validation retains about 0 GB.
+- **J8:**
+  - all 10 early checks pass;
+  - compile count constant at 46 from step 2600;
+  - lowest available host memory 124.0 GB;
+  - no guard event.
+- **Fix confirmed on TPU:** `--opt_device_scalars` removes the mid-run compiles.
+- **Checkpoints** for both runs (5k–30k and final, sha256 in `session/bd.log`) are in the bucket.
+
+### 7.2 Matched validation (F24; test locked)
+- **Setup:** all models are scored on identical frames, with the same metric code and F22's threshold protocol: τ\* is selected on the 512 frames (0.70 for every model), then applied to the 4664 held-out validation frames.
+- **CIs:** 95 % paired sequence-level bootstrap (8 sequences).
+- **One seed per model.** Seed variability is not included.
+
+**Held-out 4664 frames at τ\* = 0.70:**
+
+| Model | OR-CD (m) ↓ | OR-F ↑ | OR-HD95 ↓ | UPF ↓ | range MAE (m) ↓ |
+|---|---|---|---|---|---|
+| SD2-Radar-Large | 0.2260 | 0.752 | 0.969 | 0.149 | 0.455 |
+| Regression-S | 0.2334 | 0.726 | 0.914 | 0.287 | 0.530 |
+| Tiny-S DDIM-1 | 0.2309 | 0.734 | 0.913 | 0.266 | 0.488 |
+| Tiny-S DDIM-5 | 0.2419 | 0.707 | 0.904 | 0.268 | 0.594 |
+| **Tiny-L DDIM-1** | **0.2098** | **0.764** | 0.844 | 0.269 | 0.456 |
+| Tiny-L DDIM-5 | 0.2084 | 0.761 | 0.805 | 0.270 | 0.522 |
+
+**Controls** (512 frames, OR-CD with zero radar / shuffled radar): Regression-S 1.56 / 1.20, Tiny-L 2.98 / 1.20. Both models use the radar.
+
+**Q1. Does regression close the gap with Tiny-S?** On the pre-registered Claim C metrics, **yes**.
+
+| Regression-S − Tiny-S DDIM-1 (held-out, τ\*) | Difference [95 % CI] |
+|---|---|
+| OR-CD | **+0.0025 m [−0.0009, +0.0048]** (ratio 1.011 [0.996, 1.025]) |
+| OR-HD95 | **+0.001 [−0.036, +0.027]** |
+| OR-F | −0.008 [−0.011, −0.005] (Tiny-S better) |
+| range MAE | +0.043 m [+0.027, +0.063] (Tiny-S better, 8.8 %) |
+| UPF | +0.021 [+0.016, +0.026] (Tiny-S better) |
+
+- **Claim C is not supported.** Its rule is that diffusion beats regression on Chamfer or HD95 with a CI excluding 0. Neither CI excludes 0, and the same holds under all four threshold rules (512 at τ 0.5, 512 LOSO, held-out at τ 0.5, held-out at τ\*). **No diffusion benefit on geometry is claimed.**
+- **Where diffusion is ahead:** Tiny-S DDIM-1 has small but significant advantages on the secondary metrics (OR-F, range MAE, UPF). These are not Claim C metrics.
+- **Regression vs DDIM-5:** Regression-S is significantly *better* than Tiny-S DDIM-5 on OR-CD (−0.0085 [−0.019, −0.001]) and OR-F.
+- **Regression-S vs SD2-Radar-Large:**
+  - OR-CD ratio 1.033 [0.991, 1.067];
+  - ΔOR-F −0.026 [−0.043, −0.012];
+  - so regression alone also falls within Criterion A's quality margins, at the same parameter count and GMAC as Tiny-S.
+- **Efficiency:** Regression-S and Tiny-S DDIM-1 cost essentially the same at inference: TPU batch-1 latency 14.1 vs 14.9 ms, batch-32 2.05 vs 2.05 ms per frame. Regression's device memory peak is 0.43 GB, vs 0.92 GB for Tiny-S measured in C3.
+- **Caveats:**
+  - one seed;
+  - validation only;
+  - J6 changed optimizer path at step 6300 (same update rule, float rounding only);
+  - the registered Claim C test (3 seeds, test split) has **not** been run.
+
+**Q2. Does Tiny-L improve the quality-efficiency trade-off?**
+
+**Quality, Tiny-L DDIM-1 vs Tiny-S DDIM-1:**
+- OR-CD 0.2098 vs 0.2309, ratio **0.909 [0.898, 0.920]**, a 9.1 % improvement;
+- ΔOR-F +0.031 [+0.022, +0.041];
+- OR-HD95 −7.6 %;
+- range MAE −6.6 %;
+- UPF unchanged (+0.003);
+- consistent under all four threshold rules (ratio 0.908–0.923).
+
+**Pre-registered Tiny-L clause** (< 10 % Chamfer improvement = diminishing returns, supporting Claim A; > 20 % falsifies it):
+- The point estimate (9.1 %) **supports diminishing returns**, but the CI (8.0–10.2 %) straddles the 10 % line, so this is marginal.
+- With DDIM-5 the gain is 13.9 %, between the two thresholds (neither), because Tiny-S degrades with more steps and Tiny-L does not.
+
+**Tiny-L vs SD2-Radar-Large:**
+- Tiny-L DDIM-1 is **better** on OR-CD (ratio 0.928 [0.900, 0.953]), OR-F (+0.012 [+0.004, +0.023]) and OR-HD95 (−12.9 %).
+- Range MAE is equal.
+- UPF is worse (0.269 vs 0.149), as it is for every small model.
+
+**Cost:**
+
+| | Params (M) | GMAC/frame | TPU batch-1 (ms) | TPU batch-32 (ms/frame) | Device mem peak (GB) |
+|---|---|---|---|---|---|
+| SD2-Radar-Large | 925.5 | 101.1 | 58.6 | 7.65 | ≤ 5.86 |
+| Tiny-S DDIM-1 | 3.29 | 11.0 | 14.9 | 2.05 | 0.92 |
+| Tiny-L DDIM-1 | 27.0 | 15.7 | 14.7 | 2.26 | 1.63 |
+| Regression-S | 3.29 | 11.0 | 14.1 | 2.05 | 0.43 |
+
+**Reading:**
+- **On a TPU at batch 1, Tiny-L's extra width costs nothing measurable** (the device is not saturated). At batch 32 it costs 10 % per frame, plus 1.4× GMAC, 8.2× parameters and 1.8× device memory.
+- So on measured TPU latency Tiny-L clearly improves the trade-off: about 9 % better Chamfer than Tiny-S at the same latency, and better than SD2 at a quarter of SD2's latency.
+- On the proposal's efficiency criteria it is weaker:
+  - 34× fewer parameters than SD2, which **misses Criterion A's ≥ 100×**;
+  - 6.4× fewer GMAC, which meets the ≥ 5× requirement.
+- **Tiny-S remains the model that satisfies Criterion A as written.**
+- One seed per model, validation only.
+
+**Not done / open:**
+- seeds 1–2 for Regression-S, Tiny-S and Tiny-L (the registered Claim C test uses 3 seeds);
+- the test-split evaluation (locked);
+- Tiny-L DDIM-5 vs DDIM-1 has no paired test (point estimates only: CD 0.2084 vs 0.2098, HD95 0.805 vs 0.844, MAE 0.522 vs 0.456).
+
+All further paid work needs your approval.

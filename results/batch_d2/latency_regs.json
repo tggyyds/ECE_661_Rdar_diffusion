@@ -1,0 +1,60 @@
+{
+  "device": "TPU v6e-1",
+  "precision": "fp32 (XLA default matmul precision)",
+  "radar_frame": "/home/yiwei_tang/data/coloradar_cascade_full_power_doppler_sync60ms/12_21_2020_arpg_lab_run2/range_image_pairs/000000.npz",
+  "tiny": {
+    "params_M": {
+      "encoder": 0.503488,
+      "denoiser": 1.605508,
+      "ae_decoder": 1.182594
+    },
+    "train_step": 30000,
+    "mode": "regression",
+    "width": 32,
+    "radar_encoder": {
+      "median_ms": 2.0909089980705176,
+      "p95_ms": 2.1148089981579687,
+      "first_call_ms_incl_compile": 69438.86062899765,
+      "reps": 50,
+      "xla_executions_per_call": 1.0,
+      "valid": true
+    },
+    "denoiser_call": {
+      "median_ms": 7.3680970017449,
+      "p95_ms": 7.4339269995107315,
+      "first_call_ms_incl_compile": 1941.59726900034,
+      "reps": 50,
+      "xla_executions_per_call": 1.0,
+      "valid": true
+    },
+    "ae_decoder": {
+      "median_ms": 2.7916889994230587,
+      "p95_ms": 2.810318997944705,
+      "first_call_ms_incl_compile": 12128.428028998314,
+      "reps": 50,
+      "xla_executions_per_call": 1.0,
+      "valid": true
+    },
+    "e2e_ddim1": {
+      "median_ms": 14.115403999312548,
+      "p95_ms": 14.265204001276288,
+      "first_call_ms_incl_compile": 26250.685464001435,
+      "reps": 50,
+      "xla_executions_per_call": 4.0,
+      "valid": true
+    },
+    "e2e_ddim1_batch32": {
+      "median_ms": 65.75328200051445,
+      "p95_ms": 66.29783199969097,
+      "first_call_ms_incl_compile": 63816.43039999835,
+      "reps": 20,
+      "xla_executions_per_call": 3.0,
+      "valid": true,
+      "per_frame_ms": 2.0547900625160764
+    },
+    "device_memory_after": {
+      "bytes_used_GB": 0.380893696,
+      "peak_bytes_used_GB": 0.428081664
+    }
+  }
+}
