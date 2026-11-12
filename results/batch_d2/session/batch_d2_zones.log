@@ -1,0 +1,27 @@
+2026-11-11T22:01:58Z ZRETRY_ROUND 1: zones europe-west4-a us-east5-a us-east5-b us-central1-b southamerica-west1-a
+2026-11-11T22:01:58Z ZONE europe-west4-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       732ce32331d6a79b
+    State:    pending
+2026-11-11T22:12:28Z FAILED 732ce32331d6a79b europe-west4-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-11T22:13:00Z CLOSED 732ce32331d6a79b -> failed 2026-11-11T22:12:50.109168+00:00
+2026-11-11T22:13:01Z ZONE us-east5-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       f124d02367258239
+    State:    pending
+2026-11-11T22:23:38Z FAILED f124d02367258239 us-east5-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-11T22:23:59Z CLOSED f124d02367258239 -> failed 2026-11-11T22:23:50.111003+00:00
+2026-11-11T22:24:00Z ZONE us-east5-b: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       9d47f4682ba29577
+    State:    pending
+2026-11-11T22:34:37Z FAILED 9d47f4682ba29577 us-east5-b: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-11T22:34:58Z CLOSED 9d47f4682ba29577 -> failed 2026-11-11T22:34:50.112987+00:00
+2026-11-11T22:34:58Z ZONE us-central1-b: request
+    Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation window. Retry later or choose another allowed zone with --zone.
+2026-11-11T22:35:04Z ABORT: no Id returned
+2026-11-11T22:35:04Z ROUND 1 rc=2
+WRAPPER_RC=2

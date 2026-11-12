@@ -37,9 +37,18 @@ for zone in $ZONES; do
   [ -n "$nt" ] && { log "ABORT: nonterminal reservation(s) open: $nt"; exit 2; }
   if [ -n "$LAST_ID" ]; then f=$(field "$LAST_ID"); case "$f" in *" None") log "ABORT: $LAST_ID ended_at not recorded"; exit 2;; esac; fi
   log "ZONE $zone: request"
+  before=$(ece661 --json compute list 2>/dev/null | python3 -c "import json,sys;print(' '.join(x['id'] for x in json.load(sys.stdin)))")
   outp=$(ece661 compute start --shape v6e-1 --hours 7 --purpose "$PURPOSE" --zone "$zone" -y 2>&1)
   echo "$outp" | grep -E "Reserves|Id:|State|rror" | sed 's/^/    /'
   ID=$(echo "$outp" | awk '/^Id:/{print $2}')
+  if [ -z "$ID" ] && echo "$outp" | grep -q "ZONE_RESOURCE_POOL_EXHAUSTED"; then
+    # immediate 409 capacity refusal: the broker may still have created a (failed) record; close it and wait for ended_at
+    new=$(ece661 --json compute list 2>/dev/null | python3 -c "
+import json,sys;b='$before'.split();print(' '.join(x['id'] for x in json.load(sys.stdin) if x['id'] not in b and x['zone']=='$zone'))")
+    log "REFUSED 409 $zone (new record(s): ${new:-none})"
+    for n in $new; do LAST_ID=$n; close_and_wait "$n"; done
+    continue
+  fi
   [ -z "$ID" ] && { log "ABORT: no Id returned"; exit 2; }
   LAST_ID=$ID
   q=$(echo "$outp" | grep -oE 'Reserves \$[0-9.]+' | tr -dc '0-9.')

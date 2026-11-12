@@ -41,3 +41,7 @@ date_utc,job,session_id,zone,mode,hours_reserved,quote_usd,outcome,running_hours
 2026-11-11,BatchD2,df3df13543398b26,southamerica-west1-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED (retry round 2; requested 19:16:58; ended 19:27:50),0.00,0.00,ece661 compute list
 2026-11-11,BatchD2,4a0c44e6367c8d72,europe-west4-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED (retry round 3; requested 19:57:53; ended 20:08:50),0.00,0.00,ece661 compute list
 2026-11-11,BatchD2,a4b64146222525fc,southamerica-west1-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED (retry round 3; requested 20:09:00; ended 20:19:50),0.00,0.00,ece661 compute list
+2026-11-11,BatchD2,732ce32331d6a79b,europe-west4-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED (5-zone round 1; requested 22:01:58; ended 22:12:50),0.00,0.00,ece661 compute list
+2026-11-11,BatchD2,f124d02367258239,us-east5-a,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED (5-zone round 1; requested 22:13:01; ended 22:23:50),0.00,0.00,ece661 compute list
+2026-11-11,BatchD2,9d47f4682ba29577,us-east5-b,flex,7,9.45,failed ZONE_RESOURCE_POOL_EXHAUSTED (5-zone round 1; requested 22:24:00; ended 22:34:50),0.00,0.00,ece661 compute list
+2026-11-11,BatchD2,9fc64318768b9ef7,us-central1-b,flex,7,9.45,"refused immediately 409 ZONE_RESOURCE_POOL_EXHAUSTED (22:34:58); record state failed, $0, stop says already closed, but ended_at never recorded (>25 min); user decided 2026-11-11 to treat as closed and drop us-central1-b",0.00,0.00,ece661 compute list
