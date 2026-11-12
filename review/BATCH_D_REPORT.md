@@ -127,3 +127,24 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
 1. **Same plan, a later time window.** Earlier flex sessions succeeded in europe-west4-a at night US time: C3 at 8:44 PM ET and Batch D at 12:11 AM ET.
 2. **Add zones** to the bounded retry, for example the other three of the five v6e flex zones tried on 9–10 Nov. This is still one session at a time, with the same limits.
 3. **Pause paid work** and continue the free CPU work: B0 CFAR baseline, temporal-3 loader, report writing.
+
+### 6.1 Extended-zone retry (approved 2026-11-11; not run)
+**First pass, 5 zones (22:01–22:35 UTC):**
+- europe-west4-a, us-east5-a and us-east5-b each failed for capacity after about 10 minutes, with `ended_at` recorded.
+- **us-central1-b refused immediately (409).** It left a record, `9fc64318768b9ef7`: failed, $0, and `compute stop` says "already closed". **It never received an `ended_at`** (checked for more than 25 minutes).
+- The orchestrator aborted there.
+- **Your decision:** treat that record as closed and drop us-central1-b.
+- `batch_d_local.sh` now handles an immediate 409 by closing the new record and moving to the next zone, instead of aborting.
+
+**Then 4 zones** (europe-west4-a, us-east5-a, us-east5-b, southamerica-west1-a), 30 minutes between rounds:
+
+| Round | UTC (12 Nov) | Result |
+|---|---|---|
+| 1, rest | 02:01–02:13 | southamerica-west1-a failed |
+| 2 | 02:43–03:27 | all 4 failed |
+| 3 | 03:57–04:41 | all 4 failed |
+
+- Every failure was `ZONE_RESOURCE_POOL_EXHAUSTED`, with `ended_at` recorded before the next request.
+- **Batch D2 summary:** 19 requests, 0 sessions, $0 in total. No reservation is open, and spend stays at $12.89.
+- The retry is exhausted, so no further requests will go out without your approval.
+- **Logs:** `results/batch_d2/session/`.

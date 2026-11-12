@@ -1,0 +1,29 @@
+2026-11-12T03:57:00Z ZONE europe-west4-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       7394abb100b1d37c
+    State:    pending
+2026-11-12T04:07:28Z FAILED 7394abb100b1d37c europe-west4-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-12T04:08:00Z CLOSED 7394abb100b1d37c -> failed 2026-11-12T04:07:50.169952+00:00
+2026-11-12T04:08:00Z ZONE us-east5-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       6dcd548fee44d918
+    State:    pending
+2026-11-12T04:18:38Z FAILED 6dcd548fee44d918 us-east5-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-12T04:18:59Z CLOSED 6dcd548fee44d918 -> failed 2026-11-12T04:18:50.171837+00:00
+2026-11-12T04:19:00Z ZONE us-east5-b: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       f1b8f23722ce6e8e
+    State:    pending
+2026-11-12T04:29:21Z FAILED f1b8f23722ce6e8e us-east5-b: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-12T04:29:53Z CLOSED f1b8f23722ce6e8e -> failed 2026-11-12T04:29:50.173653+00:00
+2026-11-12T04:29:53Z ZONE southamerica-west1-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       6d1acf85e48b297d
+    State:    pending
+2026-11-12T04:40:11Z FAILED 6d1acf85e48b297d southamerica-west1-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-12T04:40:53Z CLOSED 6d1acf85e48b297d -> failed 2026-11-12T04:40:50.175450+00:00
+2026-11-12T04:40:53Z NO CAPACITY in: europe-west4-a us-east5-a us-east5-b southamerica-west1-a; stopping (no further requests)

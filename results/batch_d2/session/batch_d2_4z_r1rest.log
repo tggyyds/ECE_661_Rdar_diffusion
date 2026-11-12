@@ -1,0 +1,8 @@
+2026-11-12T02:01:37Z ZONE southamerica-west1-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $127.60 left after this, of $150.
+    Id:       be4e7440f7e51107
+    State:    pending
+2026-11-12T02:11:55Z FAILED be4e7440f7e51107 southamerica-west1-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-12T02:12:56Z CLOSED be4e7440f7e51107 -> failed 2026-11-12T02:12:50.149904+00:00
+2026-11-12T02:12:56Z NO CAPACITY in: southamerica-west1-a; stopping (no further requests)

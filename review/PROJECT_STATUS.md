@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 requests over 3 rounds, $0. Step-6300 recompile cause found and fixed on CPU (`--opt_device_scalars`). See BATCH_D_REPORT.md §5–6).
+Last update: 2026-11-12 04:45 UTC (Batch D2 not run: 19 flex requests over europe-west4-a, us-east5-a, us-east5-b, southamerica-west1-a and us-central1-b, all capacity failures, $0. See BATCH_D_REPORT.md §6–6.1).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 reque
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No TPU reservation open: the last Batch D2 request `a4b64146222525fc` failed for capacity and has `ended_at` 2026-11-11 20:19:50 UTC.
+- Nothing. No TPU reservation open: the last Batch D2 request `6d1acf85e48b297d` failed for capacity, `ended_at` 2026-11-12 04:40:50 UTC. (The us-central1-b 409 record `9fc64318768b9ef7` never received an `ended_at`; treated as closed by your decision.)
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -38,7 +38,7 @@ Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 reque
   - At matched early steps Regression-S is ahead of Tiny-S DDIM-1 (5k: OR-CD 0.243 vs 0.288) with worse UPF.
   - **No conclusion about diffusion vs regression at 30k; no diffusion benefit is claimed.** Tiny-L not run.
 - **Step-6300 recompile (CPU investigation, free):** caused by AdamW's per-step Python scalars (torch_xla scalar sharing / constant 1.0) at Adam steps 6212, 12779 and 16628. Fixed by `train_ldm.py --opt_device_scalars` (capturable AdamW, device-tensor lr; same update rule), CPU-verified.
-- **Batch D2 (resume Regression-S 6300 → 30k, then Tiny-L): not run.** All 6 flex requests (europe-west4-a and southamerica-west1-a, 3 rounds 18:14–20:20 UTC) failed with ZONE_RESOURCE_POOL_EXHAUSTED; $0.
+- **Batch D2 (resume Regression-S 6300 → 30k, then Tiny-L): not run.** All 19 flex requests (11 Nov 18:14 UTC to 12 Nov 04:41 UTC; europe-west4-a, us-east5-a, us-east5-b, southamerica-west1-a, plus one immediate 409 in us-central1-b) failed with ZONE_RESOURCE_POOL_EXHAUSTED; $0.
 - **C2 memory fixes verified on TPU:**
   - no memory-guard event;
   - 33 processes constant;
@@ -46,7 +46,7 @@ Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 reque
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Batch D2 is ready to launch unchanged (archive at 92682e7, `run_batch_d2.sh`); it needs your approval for a new capacity attempt (BATCH_D_REPORT §6).
+1. Batch D2 is ready to launch unchanged (archive at 92682e7, `run_batch_d2.sh`); a new capacity attempt needs your approval (BATCH_D_REPORT §6.1).
 2. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
 
 ## Blockers / risks
@@ -55,7 +55,7 @@ Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 reque
   - daytime 10 Nov, 2 of 2 succeeded in europe-west4-a at 10–11:30 AM ET, then 0 of 4 at about 1:30 PM and 5:10 PM ET (europe-west4-a, southamerica-west1-a);
   - evening 10 Nov, 8:44 PM ET: europe-west4-a succeeded on the first request (C3);
   - 11 Nov, 12:11 AM ET: europe-west4-a succeeded on the first request (Batch D);
-  - 11 Nov, 1:14–3:20 PM ET: 0 of 6 (europe-west4-a, southamerica-west1-a; Batch D2);
+  - 11 Nov 1:14 PM ET to 11:41 PM ET: 0 of 19 (4 zones plus us-central1-b; Batch D2);
   - on-demand has never produced a usable session.
 - **Compile-cache hits on TPU** are unverified; this matters for the first validation's transient dip in a new session.
 - **Cross-region egress** for europe sessions: billing unverified.
@@ -77,4 +77,4 @@ Last update: 2026-11-11 20:25 UTC (Batch D2 not run: no flex capacity in 6 reque
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Batch D2 capacity: the bounded retry (3 rounds × 2 zones) is exhausted, so nothing more will be requested without your approval. Options are in BATCH_D_REPORT §6. TA contact declined (draft deleted 2026-11-11).
+1. Batch D2 capacity: both bounded retries (2 zones, then 4–5 zones) are exhausted (19 requests, 0 sessions), so nothing more will be requested without your approval. TA contact declined (draft deleted 2026-11-11).
