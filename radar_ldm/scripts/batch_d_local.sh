@@ -32,7 +32,11 @@ close_and_wait() {
   done
   log "ABORT: $1 has no ended_at after 10 min"; exit 2
 }
+if [ -n "${ATTACH_ID:-}" ]; then  # re-attach to an already running session (e.g. after the local orchestrator was killed)
+  ZONES=${ATTACH_ZONE:?}; ATTACH=1
+else ATTACH=0; fi
 for zone in $ZONES; do
+  if [ $ATTACH = 1 ]; then ID=$ATTACH_ID; H=ece661-${ID:0:8}; log "ATTACH $ID $zone"; else
   nt=$(nonterminal)
   [ -n "$nt" ] && { log "ABORT: nonterminal reservation(s) open: $nt"; exit 2; }
   if [ -n "$LAST_ID" ]; then f=$(field "$LAST_ID"); case "$f" in *" None") log "ABORT: $LAST_ID ended_at not recorded"; exit 2;; esac; fi
@@ -71,14 +75,15 @@ import json,sys;L=json.load(sys.stdin);d=[x for x in L if x['id']=='$ID'][0];pri
   fi
   # ---- capacity obtained ---------------------------------------------------------------------------------------------
   log "SSH_READY $ID $zone"
+  fi
   DL=$(ece661 --json compute list 2>/dev/null | python3 -c "
 import json,sys,datetime as dt;L=json.load(sys.stdin);d=[x for x in L if x['id']=='$ID'][0]
 print(int(dt.datetime.fromisoformat(d['deadline'].replace('Z','+00:00')).timestamp()) if d.get('deadline') else 0)")
   [ "$DL" -gt 0 ] 2>/dev/null || DL=$(( $(date +%s) + 7*3600 ))
   HARD=$(( DL - 6*60 )); log "broker deadline $(date -u -d @$DL +%FT%TZ); local hard stop $(date -u -d @$HARD +%FT%TZ)"
-  scp -q -o BatchMode=yes "$ARCHIVE" $H:~/ && ssh -o BatchMode=yes $H "tar xzf ~/$(basename $ARCHIVE) -C ~ && touch /tmp/ece661-busy && (GIT_SHA=$SHA nohup bash ~/radar_ldm/scripts/$VM_SCRIPT > ~/bd_launcher.out 2>&1 &); sleep 5; head -3 ~/bd.log"
-  log "LAUNCHED"
-  if [ "$FETCH_J4" = 1 ]; then
+  [ $ATTACH = 0 ] && scp -q -o BatchMode=yes "$ARCHIVE" $H:~/ && ssh -o BatchMode=yes $H "tar xzf ~/$(basename $ARCHIVE) -C ~ && touch /tmp/ece661-busy && (GIT_SHA=$SHA nohup bash ~/radar_ldm/scripts/$VM_SCRIPT > ~/bd_launcher.out 2>&1 &); sleep 5; head -3 ~/bd.log"
+  [ $ATTACH = 0 ] && log "LAUNCHED"
+  if [ $ATTACH = 0 ] && [ "$FETCH_J4" = 1 ]; then
     mkdir -p $CK_LOCAL && timeout 300 scp -q -o BatchMode=yes $H:/mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step30000.pt $CK_LOCAL/ && \
       (cd $CK_LOCAL && echo "$J4_SHA  ckpt_step30000.pt" | sha256sum -c - && log "J4_CKPT_FETCHED for CPU diagnostic") || log "J4_CKPT_FETCH_FAILED"
   fi

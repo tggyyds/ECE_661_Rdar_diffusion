@@ -3,9 +3,9 @@
 Questions (user, 2026-11-11): (1) does deterministic regression close the gap with Tiny-S diffusion? (2) does Tiny-L improve
 the quality-efficiency trade-off? Not a test result; the test split stays locked.
 Sources:
-  results/batch_d/regs_val512, regs_valfull, regs_val512_controls        Regression-S (J6, seed 0), config "regression"
-  results/batch_d/tinyl_val512, tinyl_valfull, tinyl_val512_controls     Tiny-L (J8, x0/cosine, seed 0), DDIM-1 / DDIM-5
-  results/batch_d/latency_regs.json, latency_tinyl.json                  TPU v6e-1, fixed bench (used only if valid)
+  results/batch_d2/regs_val512, regs_valfull, regs_val512_controls        Regression-S (J6, seed 0), config "regression"
+  results/batch_d2/tinyl_val512, tinyl_valfull, tinyl_val512_controls     Tiny-L (J8, x0/cosine, seed 0), DDIM-1 / DDIM-5
+  results/batch_d2/latency_regs.json, latency_tinyl.json                  TPU v6e-1, fixed bench (used only if valid)
   results/c3/tiny30000_*, results/c3/session/latency_fixed.json          Tiny-S 30k (C3)
   results/c1/sd2_*                                                        SD2-Radar-Large (C1)
   results/gmac_calculated_widths.json, results/gmac_calculated.json       calculated GMAC
@@ -36,12 +36,12 @@ _spec = importlib.util.spec_from_file_location("F22", Path(__file__).with_name("
 F22 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(F22)
 
-BD = Path(os.environ.get("BD_DIR", common.ROOT / "results/batch_d"))
+BD = Path(os.environ.get("BD_DIR", common.ROOT / "results/batch_d2"))  # Batch D2: J6 resumed 6300->30k, J8 Tiny-L
 C1, C3 = F22.C1, F22.C3
 FIG = {"id": "F24", "slug": "regression_scaling_validation",
        "title": "Regression-S and Tiny-L vs Tiny-S and SD2-Radar-Large on the same validation frames",
        "kind": "measured", "status": "final",
-       "sources": ["results/batch_d/*", "results/c3/tiny30000_*", "results/c1/sd2_*", "results/gmac_calculated_widths.json"]}
+       "sources": [str(BD.relative_to(common.ROOT)) + "/*" if BD.is_relative_to(common.ROOT) else str(BD), "results/c3/tiny30000_*", "results/c1/sd2_*", "results/gmac_calculated_widths.json"]}
 DATA_SUM = common.DATA / "F24_summary.csv"
 DATA_DIFF = common.DATA / "F24_paired_diff.csv"
 DATA_EFF = common.DATA / "F24_efficiency.csv"
