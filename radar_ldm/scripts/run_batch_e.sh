@@ -14,14 +14,22 @@
 # Test split locked (only train/validation are staged).
 # Checkpoints: ckpt_latest every 2500 steps; ckpt_step5000..30000 + ckpt_final kept; all synced to the bucket.
 # Internal deadline = start + 7 h - 15 min; every stage checks the remaining time first.
-# Usage: E_SEED=1 GIT_SHA=<sha> nohup bash run_batch_e.sh > ~/bd_launcher.out 2>&1 &
+# E1 recovery (approved 2026-11-13): E_RESUME_RS=1 resumes Regression-S from its guard checkpoint (step 1100; exact
+# model/optimizer/EMA/RNG state; sha256 recorded; content checked), verifies the final checkpoint is persisted before
+# Tiny-S, and starts Tiny-S only if >= TS_MIN_S of training time remain. Both runs use --guard_baseline_after_ema
+# (post-hoc memory-guard TIMING change: decline baseline set once after the EMA-start compile, at the first stable
+# logged step >= max(start+1000, ema_start+200); 30 GB threshold, 20 GB floor and NaN guard unchanged).
+# Usage: E_SEED=1 [E_RESUME_RS=1 E_RESUME_STEP=1100] GIT_SHA=<sha> nohup bash run_batch_e.sh > ~/bd_launcher.out 2>&1 &
 set -u
 G=${GROUP_MNT:-/mnt/group}           # test hook only (mock dry run); production = /mnt/group
 T_START=$(date +%s)
 DEADLINE=$(( T_START + 7*3600 - 15*60 ))
 E_SEED=${E_SEED:?E_SEED required}
 case "$E_SEED" in 1|2) ;; *) echo "E_SEED must be 1 or 2"; exit 2;; esac
+E_RESUME_RS=${E_RESUME_RS:-0}; E_RESUME_STEP=${E_RESUME_STEP:-1100}
+TS_MIN_S=${TS_MIN_S:-9000}   # Tiny-S needs ~2.2 h for 30k steps + validations (J4 s0: 0.231 s/step); require 2.5 h
 BD=$G/runs/batch_e_s$E_SEED
+[ "$E_RESUME_RS" = 1 ] && BD=$G/runs/batch_e_s${E_SEED}_resume
 LOG=~/bd.log
 RS=j6_regs_s$E_SEED
 TS=j4_tinys_x0cos_s$E_SEED
@@ -38,7 +46,7 @@ train() {  # run_id, job, mode, width, max_hours, seed
      --out ~/runs/$1 --sync_dir $G/runs/$1 --run_id "$1" --job "$2" --git_sha "${GIT_SHA:-unknown}" \
      --device xla --mode "$3" --width "$4" --schedule cosine --param x0 --batch 32 --precision fp32 \
      --max_steps 30000 --max_hours "$5" --ckpt_every 2500 --keep_every 5000 --val_every 2500 \
-     --val_subset 512 --workers 8 --host_procs 24 --compile_cache ~/xla_cache --opt_device_scalars --seed "$6"
+     --val_subset 512 --workers 8 --host_procs 24 --compile_cache ~/xla_cache --opt_device_scalars --guard_baseline_after_ema --seed "$6"
 }
 finish_run() {  # run_id: copy logs/metadata to the bucket, list kept checkpoints, show memory events
   for f in ~/runs/$1/*.json ~/runs/$1/*.jsonl ~/runs/$1/val_step*.csv; do [ -f "$f" ] && cp "$f" $G/runs/$1/; done
@@ -64,15 +72,33 @@ run_eval() {  # name, min_left_s, args...
   # ---- 0. code integrity + fresh-run guard -------------------------------------------------------------------------
   (cd ~/radar_ldm && sha256sum -c --quiet CODE_SHA256SUMS) || { echo "ABORT code checksum mismatch"; persist; exit 2; }
   echo "CODE_SHA256SUMS ok"
-  for marker in val_cache_built release_host_memory compile_cache_restore mem_phase HOST_MEMORY_DECLINE HOST_MEMORY_LOW NON_FINITE opt_device_scalars; do
+  for marker in val_cache_built release_host_memory compile_cache_restore mem_phase HOST_MEMORY_DECLINE HOST_MEMORY_LOW NON_FINITE opt_device_scalars guard_baseline_after_ema GUARD_BASELINE_NOT_STABLE; do
     grep -q "$marker" ~/radar_ldm/scripts/train_ldm.py || { echo "ABORT guard/fix '$marker' not in train_ldm.py"; persist; exit 2; }
   done
-  for r in $RS $TS; do
+  if [ "$E_RESUME_RS" = 1 ]; then
+    [ -f $G/runs/$RS/ckpt_latest.pt ] || { echo "ABORT $G/runs/$RS/ckpt_latest.pt missing"; persist; exit 2; }
+    [ -f $G/runs/$RS/ckpt_final.pt ] && { echo "ABORT $RS already has ckpt_final.pt"; persist; exit 2; }
+    echo "RS_RESUME_CKPT_SHA256=$(sha256sum $G/runs/$RS/ckpt_latest.pt | cut -d' ' -f1)"
+    FRESH="$TS"
+  else
+    FRESH="$RS $TS"
+  fi
+  for r in $FRESH; do
     if ls $G/runs/$r/ckpt_*.pt >/dev/null 2>&1; then echo "ABORT $G/runs/$r already has checkpoints (would resume, not a fresh run)"; persist; exit 2; fi
   done
-  echo "FRESH_RUN_DIRS ok ($RS $TS) seed=$E_SEED"
+  echo "FRESH_RUN_DIRS ok ($FRESH) seed=$E_SEED resume_rs=$E_RESUME_RS"
   ${BD_SETUP:-bash $HOME/radar_ldm/scripts/setup_tpu_vm.sh}   # BD_SETUP: test hook only
   source ~/tpu_env.sh
+  if [ "$E_RESUME_RS" = 1 ]; then
+    ~/venv/bin/python -c "
+import torch, sys
+st = torch.load('$G/runs/$RS/ckpt_latest.pt', map_location='cpu', weights_only=False)
+a = st['args']; opt = st.get('opt', {})
+cap = all(g.get('capturable', False) for g in opt.get('param_groups', [{}]))
+ok = st['step'] == $E_RESUME_STEP and 'rng' in st and a['mode'] == 'regression' and a['width'] == 32 and a['seed'] == $E_SEED and a.get('opt_device_scalars') and cap
+print('RS_RESUME_CHECK step', st['step'], 'rng', 'rng' in st, 'mode', a['mode'], 'width', a['width'], 'seed', a['seed'], 'opt_device_scalars', a.get('opt_device_scalars'), 'capturable', cap, 'ok', ok)
+sys.exit(0 if ok else 1)" || { echo "ABORT resume checkpoint is not the expected step-$E_RESUME_STEP Regression-S seed-$E_SEED checkpoint"; persist; exit 2; }
+  fi
   ulimit -s 524288
   mkdir -p "$BD" $G/runs/$RS $G/runs/$TS ~/eval
   nohup ~/venv/bin/python ~/radar_ldm/scripts/mem_monitor.py --out ~/bd_mem.csv --sync "$BD" --every 30 --sync_every 300 \
@@ -96,13 +122,23 @@ run_eval() {  # name, min_left_s, args...
   RS_CK=$G/runs/$RS/ckpt_final.pt; [ -f "$RS_CK" ] || RS_CK=$G/runs/$RS/ckpt_latest.pt
   run_eval regs_s${E_SEED}_val512 600 --model tiny --ckpt "$RS_CK" $COMMON --subset 512 --configs regression --radar correct --gallery "$GAL"
   RS_OK=0; TS_OK=0; [ $RC_RS -eq 0 ] && RS_OK=1
+  # persistence check before Tiny-S: the final Regression-S checkpoint must be in the bucket, loadable, at step 30000
+  PERSIST_OK=0
+  if [ $RS_OK = 1 ] && ~/venv/bin/python -c "
+import torch, sys
+st = torch.load('$G/runs/$RS/ckpt_final.pt', map_location='cpu', weights_only=False)
+print('RS_FINAL_CHECK step', st['step'], 'ema', len(st['ema']), 'rng', 'rng' in st); sys.exit(0 if st['step'] == 30000 else 1)"; then
+    PERSIST_OK=1; echo "RS_FINAL_PERSISTED sha256=$(sha256sum $G/runs/$RS/ckpt_final.pt | cut -d' ' -f1)"
+  fi
   if [ $RC_RS -ne 0 ]; then
     echo "BD_STOPPED J6 rc=$RC_RS (guard or error): val512 of its last checkpoint only; Tiny-S NOT started; no retry"; persist
+  elif [ $PERSIST_OK != 1 ]; then
+    echo "BD_STOPPED J6 final checkpoint not verified in the bucket: Tiny-S NOT started"; persist
   else
     # ---- 2. Tiny-S --------------------------------------------------------------------------------------------------
     AVAIL=$(( $(left) - 1200 ))   # keep 20 min for Tiny-S val512; complete validation + controls run only if time is left
-    if [ $AVAIL -lt 3600 ]; then
-      echo "J4_SKIPPED reason=time left_s=$(left)"
+    if [ $AVAIL -lt $TS_MIN_S ]; then
+      echo "J4_SKIPPED reason=insufficient time for a safe 30k run (avail_s=$AVAIL < $TS_MIN_S) left_s=$(left)"
     else
       MAXH=$(python3 -c "print(round($AVAIL / 3600, 3))")
       echo "J4_START $(date -u +%FT%TZ) seed=$E_SEED max_hours=$MAXH"

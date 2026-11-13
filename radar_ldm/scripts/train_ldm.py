@@ -78,6 +78,12 @@ def get_args():
     ap.add_argument("--host_procs", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--compile_cache", default=None)
+    ap.add_argument("--guard_baseline_after_ema", action="store_true",
+                    help="memory-guard timing (post-hoc change approved 2026-11-13, Batch E1 recovery): initialise the "
+                         "30 GB decline baseline once, at the first logged step >= max(start+1000, ema_start+200) at which "
+                         "no new XLA compile happened in the last log interval and available RAM moved <= 2 GB; stop "
+                         "(checkpoint) if not stable within 1000 steps of that target. Default off = original timing "
+                         "(baseline at start+1000). Threshold (30 GB), 20 GB floor and NaN guard unchanged.")
     ap.add_argument("--opt_device_scalars", action="store_true",
                     help="AdamW(capturable=True) with the learning rate as a device tensor (host->device copy each step). "
                          "Same AdamW update; removes the per-step Python scalars whose float32 values occasionally "
@@ -136,6 +142,31 @@ def lr_at(step, a):
         return a.lr * (step + 1) / a.warmup
     p = min(1.0, (step - a.warmup) / max(1, a.max_steps - a.warmup))
     return a.lr * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * p)))
+
+
+BASELINE_STABLE_GB = 2.0      # --guard_baseline_after_ema: max |delta avail| over the last log interval
+BASELINE_MAX_WAIT_STEPS = 1000
+BASELINE_WARMUP_STEPS = 1000  # start + 1000 (as the original rule)
+BASELINE_EMA_DELAY = 200      # ema_start + 200 (= step 1200 for a fresh run)
+
+
+def baseline_decision(step, start_step, ema_start, hist, after_ema):
+    """Memory-guard baseline timing. hist: [(step, avail_GB, compiles_total), ...] of logged steps (last = current).
+    Returns (action, info): action in {"wait", "set", "unstable"}. Original rule when after_ema is False."""
+    if not after_ema:
+        return ("set", {"rule": "start+1000", "target": start_step + 1000}) if step >= start_step + 1000 else ("wait", {})
+    target = max(start_step + BASELINE_WARMUP_STEPS, ema_start + BASELINE_EMA_DELAY)
+    if step < target:
+        return "wait", {}
+    info = {"rule": "after_ema", "target": target}
+    if len(hist) >= 2:
+        (s0, a0, c0), (s1, a1, c1) = hist[-2], hist[-1]
+        info.update(prev_step=s0, compiles_prev=c0, compiles_now=c1, avail_prev=a0, avail_now=a1)
+        if c1 == c0 and abs(a1 - a0) <= BASELINE_STABLE_GB:
+            return "set", info
+    if step >= target + BASELINE_MAX_WAIT_STEPS:
+        return "unstable", info
+    return "wait", info
 
 
 def host_mem():
@@ -616,8 +647,20 @@ def main():
                         rec["tpu_mem_peak_GB"] = round(mi.get("peak_bytes_used", 0) / 1e9, 3)
                     except Exception:
                         pass
-                if step >= start_step + 1000 and "mem_baseline_GB" not in early:
-                    early["mem_baseline_GB"] = rec["host_mem_avail_GB"]
+                early.setdefault("mem_hist", []).append((step, rec["host_mem_avail_GB"], rec["compiles_total"]))
+                if "mem_baseline_GB" not in early:
+                    act, binfo = baseline_decision(step, start_step, a.ema_start, early["mem_hist"], a.guard_baseline_after_ema)
+                    if a.guard_baseline_after_ema and step >= start_step + BASELINE_WARMUP_STEPS - 100:  # initialisation trace (approved request)
+                        log({"step": step, "event": "mem_init_trace", "decision": act, "avail_GB": rec["host_mem_avail_GB"],
+                             "rss_main_GB": rec["rss_main_GB"], "rss_workers_GB": rec["rss_workers_GB"],
+                             "procs": rec["host_procs"], "compiles_total": rec["compiles_total"], **binfo})
+                    if act == "set":
+                        early["mem_baseline_GB"] = rec["host_mem_avail_GB"]
+                        log({"step": step, "event": "mem_baseline_set", "baseline_GB": rec["host_mem_avail_GB"], **binfo})
+                    elif act == "unstable":
+                        checkpoint("latest")
+                        log({"step": step, "event": "GUARD_BASELINE_NOT_STABLE", "avail_GB": rec["host_mem_avail_GB"], **binfo})
+                        raise RuntimeError(f"memory did not stabilise after the EMA compile by step {step}")
                 if "mem_baseline_GB" in early and rec["host_mem_avail_GB"] < early["mem_baseline_GB"] - 30:
                     checkpoint("latest")
                     log({"step": step, "event": "HOST_MEMORY_DECLINE", "baseline_GB": early["mem_baseline_GB"],
