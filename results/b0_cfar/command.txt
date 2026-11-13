@@ -1,0 +1,1 @@
+OMP_NUM_THREADS=1 /home/yt250/miniforge3/envs/lotus2/bin/python radar_ldm/scripts/b0_cfar.py --data /home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms --masks /home/yt250/datasets/zjufast/coloradar_cascade_obsmask_v1 --latent_cache /home/yt250/datasets/zjufast/latent_cache_ae_v1 --out results/b0_cfar --procs 96
