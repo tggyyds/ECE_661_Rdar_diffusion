@@ -42,6 +42,8 @@ from radar_ldm.obs_mask_io import ObsMaskStore  # noqa: E402
 DELTAS = (0.5, 0.25, 1.0)  # primary 0.5 m; 0.25 / 1.0 sensitivity
 TAUS = [round(0.30 + 0.05 * i, 2) for i in range(9)]
 FRACS = np.arange(0.0, 1.0, 0.01)
+MIN_PIX = 20          # frozen degeneracy rule (addendum §2.4): fewer pixels -> invalid
+EPS_AUSE_RANDOM = 1e-6  # m; AUSE_random <= this (all errors equal) -> AUSE ratio invalid
 _W = {}
 
 
@@ -55,6 +57,7 @@ def get_args():
     ap.add_argument("--out", required=True)
     ap.add_argument("--split", default="validation", choices=["validation"])
     ap.add_argument("--k", type=int, default=8, help="draws per frame for diffusion checkpoints (ignored for regression)")
+    ap.add_argument("--steps", type=int, default=1, help="DDIM steps of every draw (1 = deployed sampler; 5 = secondary)")
     ap.add_argument("--limit", type=int, default=None, help="first N frames only (smoke tests)")
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--seed", type=int, default=1234, help="deployed-draw noise seed (evaluate.py default)")
@@ -81,7 +84,7 @@ def discontinuity(gt_occ, gt_r, free, band, delta):
 
 def ause(std, err):
     n = len(err)
-    if n < 20:
+    if n < MIN_PIX:
         return np.nan, np.nan
     def curve(order):
         e = err[order]
@@ -93,7 +96,7 @@ def ause(std, err):
 
 
 def spearman(x, y):
-    if len(x) < 20 or np.all(x == x[0]) or np.all(y == y[0]):
+    if len(x) < MIN_PIX or np.all(x == x[0]) or np.all(y == y[0]):
         return np.nan
     return float(np.corrcoef(rankdata(x), rankdata(y))[0, 1])
 
@@ -122,14 +125,21 @@ def host(job):
             out[f"BR_occerr_{tag}_t{t:g}"] = float(((pred & B & free).sum() + (~pred & bo).sum()) / B.sum()) if B.any() else np.nan
     if len(r_draws) > 1:
         m = go & band
-        std = r_draws[:, m].std(0)
         err = np.abs(r0[m] - gr[m])
-        out["unc_n_pix"], out["unc_std_mean"] = int(m.sum()), float(std.mean()) if m.any() else np.nan
-        out["unc_rho"] = spearman(std, err)
-        out["unc_rho_meanerr"] = spearman(std, np.abs(r_draws[:, m].mean(0) - gr[m]))
-        a, ar = ause(std, err)
-        out["unc_ause"], out["unc_ause_random"] = a, ar
-        out["unc_ause_ratio"] = a / ar if ar and ar == ar and ar > 0 else np.nan
+        out["unc_n_pix"] = int(m.sum())
+        # primary: std over all K draws (incl. the deployed draw); diagnostic "_7": std over the K-1 non-deployed draws
+        for tag, dr in (("", r_draws), ("_7", r_draws[1:])):
+            std = dr[:, m].std(0)
+            out[f"unc_std_mean{tag}"] = float(std.mean()) if m.any() else np.nan
+            rho = spearman(std, err)
+            out[f"unc_rho{tag}"] = rho
+            out[f"unc_rho_valid{tag}"] = int(rho == rho)
+            a, ar = ause(std, err)
+            ok = a == a and ar == ar and ar > EPS_AUSE_RANDOM
+            out[f"unc_ause{tag}"], out[f"unc_ause_random{tag}"] = a, ar
+            out[f"unc_ause_ratio{tag}"] = a / ar if ok else np.nan
+            out[f"unc_ause_valid{tag}"] = int(ok)
+        out["unc_rho_meanerr"] = spearman(r_draws[:, m].std(0), np.abs(r_draws[:, m].mean(0) - gr[m]))
     return out
 
 
@@ -158,7 +168,7 @@ def main():
     K = 1 if regression else a.k
     meta = {"args": vars(a), "ckpt_sha256": hashlib.sha256(open(a.ckpt, "rb").read()).hexdigest(),
             "ae_sha256": hashlib.sha256(open(a.ae, "rb").read()).hexdigest(), "model_step": st["step"], "train_args": targs,
-            "K": K, "deltas": DELTAS, "taus": TAUS, "frames": len(ds), "frame_list": ds.frames,
+            "K": K, "ddim_steps": None if regression else a.steps, "min_pix": MIN_PIX, "eps_ause_random": EPS_AUSE_RANDOM, "deltas": DELTAS, "taus": TAUS, "frames": len(ds), "frame_list": ds.frames,
             "sel512": sorted(map(list, sel_keys)), "noise": "draw 0: Generator(seed) in batch order (= evaluate.py); draw k>=1: Generator(1_000_003*k + frame_index)",
             "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "torch": torch.__version__}
     g = torch.Generator().manual_seed(a.seed)
@@ -183,7 +193,7 @@ def main():
                     z = model.denoise(noise, torch.zeros(radar.shape[0], dtype=torch.long), feats)
                 else:
                     z = D.ddim_sample(lambda zt, t: model.denoise(zt, t, feats), sched, tuple(noise.shape), targs["param"],
-                                      torch.device("cpu"), 1, noise=noise)
+                                      torch.device("cpu"), a.steps, noise=noise)
                 lo, rg = ae.decode(z * sd + mu)
                 draws_r.append(rg.float().clamp(0, 1).numpy()[:, 0] * RANGE_MAX_M)
                 if k == 0:
