@@ -8,7 +8,7 @@ VALIDATION only; the test split stays locked. A non-significant difference is NO
 
 Sources (per seed s; a seed is used only if BOTH models have its 512-frame evaluation):
   seed 0: results/batch_d2/regs_*        (J6 s0, resumed 6300 -> 30k)    results/c3/tiny30000_*            (J4 s0, 30k)
-  seed 1: results/batch_e1/regs_s1_*     results/batch_e1/tinys_s1_*
+  seed 1: results/batch_e1r/regs_s1_*    results/batch_e1r/tinys_s1_*  (E1 recovery session; results/batch_e1 = guard-stopped step-1100 run, excluded)
   seed 2: results/batch_e2/regs_s2_*     results/batch_e2/tinys_s2_*
 Threshold rules (F22 protocol, unchanged): tau grid 0.30-0.70; per model AND seed
   tau_0.5_fixed            : tau = 0.5 everywhere (512 frames; held-out frames)
@@ -49,7 +49,7 @@ SEEDS = {  # seed: {model: (root, dir512, dirfull, dirctrl, cfg)}
         "tiny_ddim1": (R / "c3", "tiny30000_val512", "tiny30000_valfull", "tiny30000_val512_controls", "ddim1"),
         "tiny_ddim5": (R / "c3", "tiny30000_val512", "tiny30000_valfull", None, "ddim5")},
 }
-for _s, _b in ((1, "batch_e1"), (2, "batch_e2")):
+for _s, _b in ((1, "batch_e1r"), (2, "batch_e2")):
     SEEDS[_s] = {"regs": (R / _b, f"regs_s{_s}_val512", f"regs_s{_s}_valfull", f"regs_s{_s}_val512_controls", "regression"),
                  "tiny_ddim1": (R / _b, f"tinys_s{_s}_val512", f"tinys_s{_s}_valfull", f"tinys_s{_s}_val512_controls", "ddim1"),
                  "tiny_ddim5": (R / _b, f"tinys_s{_s}_val512", f"tinys_s{_s}_valfull", None, "ddim5")}
@@ -66,7 +66,7 @@ NB = 2000
 FIG = {"id": "F25", "slug": "claim_c_seeds_validation",
        "title": "Claim C, multi-seed: Regression-S vs Tiny-S on the same validation frames",
        "kind": "measured", "status": "final",
-       "sources": ["results/batch_d2/regs_*", "results/c3/tiny30000_*", "results/batch_e1/*", "results/batch_e2/*"]}
+       "sources": ["results/batch_d2/regs_*", "results/c3/tiny30000_*", "results/batch_e1r/*", "results/batch_e2/*"]}
 DATA_SEED = common.DATA / "F25_per_seed.csv"
 DATA_POOL = common.DATA / "F25_across_seeds.csv"
 DATA_DIFF = common.DATA / "F25_paired_diff.csv"
