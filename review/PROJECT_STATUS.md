@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-12 22:30 UTC (Batch D2 complete: Regression-S resumed to 30k and Tiny-L 30k, matched validation in F24; session `541eb4b15f6881ff` stopped explicitly, 5.85 h, $7.90. See BATCH_D_REPORT.md §7).
+Last update: 2026-11-13 03:30 UTC (Batch E1 approved and scheduled: Regression-S then Tiny-S, seed 1, one flex session starting 15:00 UTC; Claim C protocol addendum PROPOSED, awaiting approval).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-12 22:30 UTC (Batch D2 complete: Regression-S resumed to 30
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No TPU reservation open: Batch D2 session `541eb4b15f6881ff` stopped explicitly, `ended_at` 2026-11-12 21:51:50 UTC.
+- Batch E1 orchestrator (detached, local) waits until 2026-11-13 15:00 UTC (10 AM ET), then requests ONE flex v6e-1 session: europe-west4-a, then southamerica-west1-a as the single fallback; no further retries. No TPU reservation open now.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -46,7 +46,8 @@ Last update: 2026-11-12 22:30 UTC (Batch D2 complete: Regression-S resumed to 30
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Batch D2 done. Possible next paid steps (each needs your approval): seeds 1–2 for Regression-S / Tiny-S (/ Tiny-L) towards the registered 3-seed Claim C test; the test split stays locked until you decide.
+1. Batch E1 (seed 1, approved): runs from 15:00 UTC 13 Nov. E2 (seed 2) prepared (`run_batch_e.sh E_SEED=2`), not authorized.
+2. CPU (free): F25 multi-seed analysis ready; Claim C boundary/uncertainty evaluation ready (`claim_c_cpu.py`), waiting for addendum approval.
 2. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
 
 ## Blockers / risks
@@ -79,4 +80,5 @@ Last update: 2026-11-12 22:30 UTC (Batch D2 complete: Regression-S resumed to 30
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Whether to run more seeds (Claim C is registered with 3 seeds on test) or stop paid training here. Nothing is running. TA contact declined (draft deleted 2026-11-11).
+1. Approve or amend `review/CLAIM_C_PROTOCOL_ADDENDUM.md` (boundary-region error and uncertainty-arm definitions; needed for the pre-registered Claim C verdict). Nothing on those arms is computed until you approve.
+2. After E1: whether to run E2 (seed 2). TA contact declined.
