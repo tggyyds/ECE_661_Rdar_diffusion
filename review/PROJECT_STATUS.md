@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-13 17:20 UTC (Batch E1: Regression-S seed 1 stopped by the host-memory guard at step 1100 during the one-time EMA-start compile; Tiny-S seed 1 not started; session stopped, $0.61. See BATCH_E1_REPORT.md).
+Last update: 2026-11-13 19:10 UTC (E1 recovery approved: guard-timing change implemented and CPU-tested; pass 1 (europe-west4-a, southamerica-west1-a) no capacity, $0; pass 2 scheduled 2026-11-14 15:00 UTC. Claim C seed 0 (CPU, frozen protocol): Supported, provisional 1/3 seeds).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-13 17:20 UTC (Batch E1: Regression-S seed 1 stopped by the 
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No TPU reservation open: E1 session `d662207338414013` stopped explicitly, `ended_at` 2026-11-13 15:31:50 UTC.
+- E1 recovery orchestrator (detached, local) sleeps until 2026-11-14 15:00 UTC, then pass 2: europe-west4-a, then southamerica-west1-a once each; then stops. No TPU reservation open now.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**

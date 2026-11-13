@@ -12,6 +12,7 @@
 | 2026-11-11 18:14 → 2026-11-12 04:29 (19 D2 requests) | 9.45 | 127.60 | 12.95 | 12.89 | 0.06 |
 | 2026-11-12 15:56 (D2 session) | 9.45 | 122.42 | 18.13 | 12.89 | **5.24** |
 | 2026-11-13 15:00 (E1) | 9.45 | 112.29 | 28.26 | 20.79 | **7.47** |
+| 2026-11-13 18:45 (E1 recovery) | 9.45 | 111.68 | 28.87 | 21.40 | 7.47 (no new gap: +0.61 = E1) |
 
 **Findings:**
 - **Up to 11 Nov 18:14 the ledger matches the broker** within rounding. The $0.06 is the broker billing Batch D at $1.27 vs our running-hours estimate of $1.215.
