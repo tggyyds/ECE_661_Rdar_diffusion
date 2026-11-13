@@ -75,7 +75,7 @@ Last update: 2026-11-13 17:20 UTC (Batch E1: Regression-S seed 1 stopped by the 
 | Batch D (Regression-S to 6.3k, guard stop) | 1.22 |
 | Batch D2 (Regression-S 6.3k → 30k, Tiny-L 30k, evaluations; 19 failed requests $0) | 7.90 |
 | Batch E1 (Regression-S s1 to 1.1k, guard stop) | 0.61 |
-| **Total spent** | **21.40** — available **128.60** (98.60 above the $30 reserve) |
+| **Total spent (our sessions)** | **21.40**. Group balance per broker is lower: ≈ $121.1 left before the next request (≈ $7.47 of group spend in windows without our sessions, probably other group members; see budget/RECONCILIATION.md) |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.

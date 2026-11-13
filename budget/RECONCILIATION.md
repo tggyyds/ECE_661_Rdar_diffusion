@@ -1,0 +1,28 @@
+# Ledger reconciliation (2026-11-13)
+
+**Sources compared:**
+- `budget/ledger.csv`: our sessions, from `ece661 compute list` (uid yiwei.tang only).
+- The group balance the broker prints on every reservation request: "Your group has $X left after this, of $150".
+- Implied group spend before a request = 150 − X − quote.
+
+| Request (UTC) | Quote | Broker "left after" | Implied group spend before | Our ledger before | Gap |
+|---|---|---|---|---|---|
+| 2026-11-11 01:44 (C3) | 2.03 | 137.77 | 10.20 | 10.19 | 0.01 |
+| 2026-11-11 05:11 (Batch D) | 9.45 | 128.87 | 11.68 | 11.68 | 0.00 |
+| 2026-11-11 18:14 → 2026-11-12 04:29 (19 D2 requests) | 9.45 | 127.60 | 12.95 | 12.89 | 0.06 |
+| 2026-11-12 15:56 (D2 session) | 9.45 | 122.42 | 18.13 | 12.89 | **5.24** |
+| 2026-11-13 15:00 (E1) | 9.45 | 112.29 | 28.26 | 20.79 | **7.47** |
+
+**Findings:**
+- **Up to 11 Nov 18:14 the ledger matches the broker** within rounding. The $0.06 is the broker billing Batch D at $1.27 vs our running-hours estimate of $1.215.
+- **Two unexplained increases in group spend** fall in windows where none of our sessions existed:
+  - +$5.24 between 2026-11-12 04:41 and 15:56 UTC;
+  - +$2.23 between 2026-11-12 21:52 and 2026-11-13 15:00 UTC (7.47 − 5.24).
+  - That is **$7.47 in total.** Every one of our reservations in those windows failed with `ended_at` recorded and $0 cost. `compute list` shows only our own sessions, and workspace access is not enabled for this account (HTTP 403), so this spend is not ours.
+- **Most likely cause:** compute used by other members of the group, because the $150 budget is shared per group. This cannot be verified from our account, and no credential or bucket exploration was attempted.
+
+**Consequences:**
+- The ledger stays our own record: **$21.40** across our sessions, with no adjustment rows added, because these charges are not ours.
+- **Budget decisions use the broker's group balance**, which is lower. Before the next request: about 150 − 28.26 − 0.61 ≈ **$121.1** (estimate). The broker prints the authoritative value with each quote.
+- That leaves about $91 above the $30 reserve. A 7 h / $9.45 session fits.
+- Future gaps are checked at every request: each quote's "left after" is logged, and this table is extended.
