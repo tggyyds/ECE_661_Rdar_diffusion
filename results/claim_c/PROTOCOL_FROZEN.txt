@@ -1,0 +1,5 @@
+frozen_commit 4ff4b46
+frozen_utc 2026-11-13T17:09:44Z
+ce6ee76d2784c48fe29bd5bc7beb669c061cd38da7dcda89ae5d4f48f899c03d  review/CLAIM_C_PROTOCOL_ADDENDUM.md
+f2f5fd4715e5db6d6226fef44c61fd442ee8ef187480eab46a51791c0cf445ed  radar_ldm/scripts/claim_c_cpu.py
+aggregate boundary/uncertainty results computed before freeze: none
