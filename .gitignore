@@ -5,3 +5,4 @@ key.txt
 *.tgz
 *.tar
 runs_local/
+results/claim_c_preds/
