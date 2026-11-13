@@ -48,7 +48,7 @@ Last update: 2026-11-13 03:30 UTC (Batch E1 approved and scheduled: Regression-S
 ## Next (no paid work without approval)
 1. Batch E1 (seed 1, approved): runs from 15:00 UTC 13 Nov. E2 (seed 2) prepared (`run_batch_e.sh E_SEED=2`), not authorized.
 2. CPU (free): F25 multi-seed analysis ready; Claim C boundary/uncertainty evaluation ready (`claim_c_cpu.py`), waiting for addendum approval.
-2. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
+3. CPU work (free): B0 CFAR baseline, temporal-3 loader, report writing.
 
 ## Blockers / risks
 - **Flex capacity is uneven:**
