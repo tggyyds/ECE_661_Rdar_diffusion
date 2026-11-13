@@ -197,7 +197,7 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
 
 **Controls** (512 frames, OR-CD with zero radar / shuffled radar): Regression-S 1.56 / 1.20, Tiny-L 2.98 / 1.20. Both models use the radar.
 
-**Q1. Does regression close the gap with Tiny-S?** On the pre-registered Claim C metrics, **yes**.
+**Q1. Does regression close the gap with Tiny-S?** On Chamfer and HD95 there is **no significant difference** (seed 0). This is not evidence of equivalence: no equivalence margin has been defined.
 
 | Regression-S − Tiny-S DDIM-1 (held-out, τ\*) | Difference [95 % CI] |
 |---|---|
@@ -207,7 +207,8 @@ These come from the same 512 frames, EMA weights, τ 0.5 and the trainer's own v
 | range MAE | +0.043 m [+0.027, +0.063] (Tiny-S better, 8.8 %) |
 | UPF | +0.021 [+0.016, +0.026] (Tiny-S better) |
 
-- **Claim C is not supported.** Its rule is that diffusion beats regression on Chamfer or HD95 with a CI excluding 0. Neither CI excludes 0, and the same holds under all four threshold rules (512 at τ 0.5, 512 LOSO, held-out at τ 0.5, held-out at τ\*). **No diffusion benefit on geometry is claimed.**
+- **No diffusion advantage on Chamfer or HD95 at seed 0.** Neither CI excludes 0, under all four threshold rules (512 at τ 0.5, 512 LOSO, held-out at τ 0.5, held-out at τ\*). **No diffusion benefit on geometry is claimed.**
+- *Correction (2026-11-13):* this section first said "Claim C is not supported". That overstated it. The pre-registered rule (REVISED_RESEARCH_PLAN §1) also counts **boundary-region error** and an **uncertainty arm** (K = 8 samples: AUSE clearly below random, or Spearman ρ(std, \|err\|) ≥ 0.3), and requires 3 seeds. Neither of those has been evaluated yet, so **Claim C is undecided**, not rejected.
 - **Where diffusion is ahead:** Tiny-S DDIM-1 has small but significant advantages on the secondary metrics (OR-F, range MAE, UPF). These are not Claim C metrics.
 - **Regression vs DDIM-5:** Regression-S is significantly *better* than Tiny-S DDIM-5 on OR-CD (−0.0085 [−0.019, −0.001]) and OR-F.
 - **Regression-S vs SD2-Radar-Large:**

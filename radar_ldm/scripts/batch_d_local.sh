@@ -13,6 +13,10 @@ VM_SCRIPT=${VM_SCRIPT:-run_batch_d.sh}     # Batch D2 (resume): VM_SCRIPT=run_ba
 R=${RESULTS:-$HOME/ece661/results/batch_d}
 PURPOSE=${PURPOSE:-batch-d-train}
 FETCH_J4=${FETCH_J4:-1}
+RUNS=${RUNS:-"j6_regs_s0 j8_tinyl_x0cos_s0"}   # run dirs to monitor/rsync (Batch E: j6_regs_s1 j4_tinys_x0cos_s1)
+VM_ENV=${VM_ENV:-}                            # extra env for the VM launcher (Batch E: E_SEED=1)
+FETCH_CKPTS=${FETCH_CKPTS:-}                  # bucket paths (relative to /mnt/group) copied back before stop, for CPU-only evaluation
+CKPT_DIR=${CKPT_DIR:-$HOME/ece661/results/ckpt_local}
 CK_LOCAL=~/ece661/results/c3_cpu/inputs
 J4_SHA=779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91
 ZONES=${ZONES:-"europe-west4-a southamerica-west1-a"}   # D2 retry (approved 2026-11-11): + us-east5-a us-east5-b us-central1-b
@@ -81,7 +85,7 @@ import json,sys,datetime as dt;L=json.load(sys.stdin);d=[x for x in L if x['id']
 print(int(dt.datetime.fromisoformat(d['deadline'].replace('Z','+00:00')).timestamp()) if d.get('deadline') else 0)")
   [ "$DL" -gt 0 ] 2>/dev/null || DL=$(( $(date +%s) + 7*3600 ))
   HARD=$(( DL - 6*60 )); log "broker deadline $(date -u -d @$DL +%FT%TZ); local hard stop $(date -u -d @$HARD +%FT%TZ)"
-  [ $ATTACH = 0 ] && scp -q -o BatchMode=yes "$ARCHIVE" $H:~/ && ssh -o BatchMode=yes $H "tar xzf ~/$(basename $ARCHIVE) -C ~ && touch /tmp/ece661-busy && (GIT_SHA=$SHA nohup bash ~/radar_ldm/scripts/$VM_SCRIPT > ~/bd_launcher.out 2>&1 &); sleep 5; head -3 ~/bd.log"
+  [ $ATTACH = 0 ] && scp -q -o BatchMode=yes "$ARCHIVE" $H:~/ && ssh -o BatchMode=yes $H "tar xzf ~/$(basename $ARCHIVE) -C ~ && touch /tmp/ece661-busy && (GIT_SHA=$SHA $VM_ENV nohup bash ~/radar_ldm/scripts/$VM_SCRIPT > ~/bd_launcher.out 2>&1 &); sleep 5; head -3 ~/bd.log"
   [ $ATTACH = 0 ] && log "LAUNCHED"
   if [ $ATTACH = 0 ] && [ "$FETCH_J4" = 1 ]; then
     mkdir -p $CK_LOCAL && timeout 300 scp -q -o BatchMode=yes $H:/mnt/group/runs/j4_tinys_x0cos_s0/ckpt_step30000.pt $CK_LOCAL/ && \
@@ -93,7 +97,7 @@ print(int(dt.datetime.fromisoformat(d['deadline'].replace('Z','+00:00')).timesta
     [ "$m" != "$last" ] && { log "| $(echo $m | cut -c1-600)"; last="$m"; }
     tick=$((tick+1))
     if [ $((tick % 10)) = 0 ]; then
-      p=$(ssh -o BatchMode=yes -o ConnectTimeout=20 $H 'for r in j6_regs_s0 j8_tinyl_x0cos_s0; do [ -f ~/runs/$r/train_log.jsonl ] && echo "$r $(grep -v event ~/runs/$r/train_log.jsonl | grep "\"loss\"" | tail -1 | python3 -c "import json,sys;d=json.loads(sys.stdin.read() or \"{}\");print(d.get(\"step\"),d.get(\"s_per_step\"),d.get(\"host_mem_avail_GB\"))")"; done' 2>/dev/null)
+      p=$(ssh -o BatchMode=yes -o ConnectTimeout=20 $H "RUNS='$RUNS'; "'for r in $RUNS; do [ -f ~/runs/$r/train_log.jsonl ] && echo "$r $(grep -v event ~/runs/$r/train_log.jsonl | grep "\"loss\"" | tail -1 | python3 -c "import json,sys;d=json.loads(sys.stdin.read() or \"{}\");print(d.get(\"step\"),d.get(\"s_per_step\"),d.get(\"host_mem_avail_GB\"))")"; done' 2>/dev/null)
       [ -n "$p" ] && log "progress: $(echo $p)"
     fi
     echo "$m" | grep -q "BD_DONE" && { sleep 20; break; }
@@ -103,11 +107,17 @@ print(int(dt.datetime.fromisoformat(d['deadline'].replace('Z','+00:00')).timesta
   done
   mkdir -p $R/session $R/runs
   timeout 600 rsync -a -e "ssh -o BatchMode=yes" $H:eval/ $R/
-  for r in j6_regs_s0 j8_tinyl_x0cos_s0; do
+  for r in $RUNS; do
     timeout 300 rsync -a --exclude '*.pt' -e "ssh -o BatchMode=yes" $H:runs/$r/ $R/runs/$r/ 2>/dev/null
   done
   timeout 120 rsync -a -e "ssh -o BatchMode=yes" $H:bd.log $H:bd_mem.csv $H:bd_launcher.out $R/session/
-  ssh -o BatchMode=yes $H 'for r in j6_regs_s0 j8_tinyl_x0cos_s0; do ls -la /mnt/group/runs/$r/ 2>/dev/null; done' > $R/session/bucket_listing.txt 2>&1
+  ssh -o BatchMode=yes $H "for r in $RUNS; do ls -la /mnt/group/runs/\$r/ 2>/dev/null; done" > $R/session/bucket_listing.txt 2>&1
+  for c in $FETCH_CKPTS; do  # checkpoints for CPU-only evaluation (sha-verified against the bucket copy)
+    d=$CKPT_DIR/$(dirname $c); mkdir -p $d
+    rs=$(timeout 120 ssh -o BatchMode=yes $H "sha256sum /mnt/group/$c" 2>/dev/null | cut -d' ' -f1)
+    timeout 600 scp -q -o BatchMode=yes $H:/mnt/group/$c $d/ && [ -n "$rs" ] && [ "$(sha256sum $d/$(basename $c) | cut -d' ' -f1)" = "$rs" ] \
+      && log "CKPT_FETCHED $c $rs" || log "CKPT_FETCH_FAILED $c"
+  done
   ls -R $R | head -60
   grep -E "TRAIN_RC|KEPT|LAST_STEP|_RC |EVAL_RC|BENCH_RC|SKIPPED|STOPPED|^LAT|^MEM|BD_END|BD_DONE" $R/session/bd.log
   close_and_wait "$ID"
