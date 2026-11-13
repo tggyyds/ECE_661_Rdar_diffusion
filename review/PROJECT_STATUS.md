@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-13 03:30 UTC (Batch E1 approved and scheduled: Regression-S then Tiny-S, seed 1, one flex session starting 15:00 UTC; Claim C protocol addendum PROPOSED, awaiting approval).
+Last update: 2026-11-13 17:20 UTC (Batch E1: Regression-S seed 1 stopped by the host-memory guard at step 1100 during the one-time EMA-start compile; Tiny-S seed 1 not started; session stopped, $0.61. See BATCH_E1_REPORT.md).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-13 03:30 UTC (Batch E1 approved and scheduled: Regression-S
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Batch E1 orchestrator (detached, local) waits until 2026-11-13 15:00 UTC (10 AM ET), then requests ONE flex v6e-1 session: europe-west4-a, then southamerica-west1-a as the single fallback; no further retries. No TPU reservation open now.
+- Nothing. No TPU reservation open: E1 session `d662207338414013` stopped explicitly, `ended_at` 2026-11-13 15:31:50 UTC.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -46,7 +46,7 @@ Last update: 2026-11-13 03:30 UTC (Batch E1 approved and scheduled: Regression-S
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. Batch E1 (seed 1, approved): runs from 15:00 UTC 13 Nov. E2 (seed 2) prepared (`run_batch_e.sh E_SEED=2`), not authorized.
+1. Batch E1 ended with a guard stop (Regression-S s1 at step 1100; checkpoint kept). Next paid step needs your approval (BATCH_E1_REPORT §3). E2 (seed 2) prepared, not authorized.
 2. CPU (free): F25 multi-seed analysis ready; Claim C boundary/uncertainty evaluation ready (`claim_c_cpu.py`), waiting for addendum approval.
 3. CPU work (free): temporal-3 loader, report writing. (B0 CFAR done 2026-11-13: held-out OR-CD 0.694, OR-F 0.306; review/B0_REPORT.md.)
 
@@ -74,11 +74,13 @@ Last update: 2026-11-13 03:30 UTC (Batch E1 approved and scheduled: Regression-S
 | C3 (latency + 30k evaluation + DDIM diagnostic; failed attempts $0) | 1.49 |
 | Batch D (Regression-S to 6.3k, guard stop) | 1.22 |
 | Batch D2 (Regression-S 6.3k → 30k, Tiny-L 30k, evaluations; 19 failed requests $0) | 7.90 |
-| **Total spent** | **20.79** — available **129.21** (99.21 above the $30 reserve) |
+| Batch E1 (Regression-S s1 to 1.1k, guard stop) | 0.61 |
+| **Total spent** | **21.40** — available **128.60** (98.60 above the $30 reserve) |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Approve or amend `review/CLAIM_C_PROTOCOL_ADDENDUM.md` (boundary-region error and uncertainty-arm definitions; needed for the pre-registered Claim C verdict). Nothing on those arms is computed until you approve.
-2. After E1: whether to run E2 (seed 2). TA contact declined.
+1. Batch E1 follow-up: resume Regression-S s1 from step 1100 then Tiny-S s1 (recommended), with or without a guard-timing amendment, or stop the seed series (BATCH_E1_REPORT §3).
+2. Approve or amend `review/CLAIM_C_PROTOCOL_ADDENDUM.md` (boundary-region error and uncertainty-arm definitions; needed for the pre-registered Claim C verdict). Nothing on those arms is computed until you approve.
+3. After E1 completes: whether to run E2 (seed 2). TA contact declined.

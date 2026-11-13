@@ -1,0 +1,58 @@
+2026-11-13T03:10:58Z waiting until 2026-11-13T15:00:00Z
+2026-11-13T15:00:00Z E1 start
+2026-11-13T15:00:01Z ZONE europe-west4-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $112.29 left after this, of $150.
+    Id:       d662207338414013
+    State:    pending
+2026-11-13T15:04:53Z SSH_READY d662207338414013 europe-west4-a
+2026-11-13T15:04:54Z broker deadline 2026-11-13T22:10:01Z; local hard stop 2026-11-13T22:04:01Z
+BD_START 2026-11-13T15:04:58Z git=5100bdb deadline_in_s=24300
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok (j6_regs_s1 j4_tinys_x0cos_s1) seed=1
+2026-11-13T15:05:03Z LAUNCHED
+2026-11-13T15:05:04Z | BD_START 2026-11-13T15:04:58Z git=5100bdb deadline_in_s=24300
+2026-11-13T15:12:16Z | BD_START 2026-11-13T15:04:58Z git=5100bdb deadline_in_s=24300 STAGED 2026-11-13T15:12:06Z left_s=23872 J6_START 2026-11-13T15:12:07Z seed=1 max_hours=3.631
+2026-11-13T15:14:21Z progress: j6_regs_s1 None None None
+2026-11-13T15:24:40Z progress: j6_regs_s1 1000 0.25367995262146 146.16
+2026-11-13T15:26:43Z | {"step": 1100, "event": "HOST_MEMORY_DECLINE", "baseline_GB": 146.16, "avail_GB": 115.44, "procs": 33} LAST_STEP j6_regs_s1 {"step": 1000, "loss": 1.2434916496276855, "latent": 0.6224678754806519, "bce": 0.21396982669830322, "tversky": 0.0906999334692955, "range_huber": 0.04408969730138779, "normal": 0.33847707509994507, " EVAL_START regs_s1_val512 2026-11-13T15:25:55Z left_s=23043
+2026-11-13T15:28:46Z | BD_STOPPED J6 rc=1 (guard or error): val512 of its last checkpoint only; Tiny-S NOT started; no retry BD_END 2026-11-13T15:28:00Z left_s=22918 BD_DONE 2026-11-13T15:28:03Z elapsed_s=1385
+scp: /mnt/group/runs/j6_regs_s1/ckpt_final.pt: No such file or directory
+2026-11-13T15:29:23Z CKPT_FETCH_FAILED runs/j6_regs_s1/ckpt_final.pt
+scp: /mnt/group/runs/j4_tinys_x0cos_s1/ckpt_final.pt: No such file or directory
+2026-11-13T15:29:27Z CKPT_FETCH_FAILED runs/j4_tinys_x0cos_s1/ckpt_final.pt
+2026-11-13T15:29:45Z CKPT_FETCHED runs/j6_regs_s0/ckpt_final.pt e284774e4b377539e337132ad011aa5bab3fa10d8d0f8a4b5347d64092081e27
+/home/yt250/ece661/results/batch_e1:
+regs_s1_val512
+runs
+session
+
+/home/yt250/ece661/results/batch_e1/regs_s1_val512:
+eval_meta.json
+gallery_regression_correct.npz
+per_frame_regression_correct.csv
+summary.json
+
+/home/yt250/ece661/results/batch_e1/runs:
+j6_regs_s1
+
+/home/yt250/ece661/results/batch_e1/runs/j6_regs_s1:
+early_checks.json
+run_meta.json
+train_log.jsonl
+
+/home/yt250/ece661/results/batch_e1/session:
+bd_launcher.out
+bd.log
+bd_mem.csv
+bucket_listing.txt
+J6_TRAIN_RC=1 2026-11-13T15:25:47Z left_s=23051
+LAST_STEP j6_regs_s1 {"step": 1000, "loss": 1.2434916496276855, "latent": 0.6224678754806519, "bce": 0.21396982669830322, "tversky": 0.0906999334692955, "range_huber": 0.04408969730138779, "normal": 0.33847707509994507, "
+EVAL_RC regs_s1_val512=0 2026-11-13T15:27:50Z
+BD_STOPPED J6 rc=1 (guard or error): val512 of its last checkpoint only; Tiny-S NOT started; no retry
+BD_END 2026-11-13T15:28:00Z left_s=22918
+BD_DONE 2026-11-13T15:28:03Z elapsed_s=1385
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-13T15:31:54Z CLOSED d662207338414013 -> ended 2026-11-13T15:31:50.516601+00:00
+SESSION d662207338414013 europe-west4-a ended 0.45 0.6075 2026-11-13T15:31:50.516601+00:00
+2026-11-13T15:31:54Z BATCH_D_SESSION_COMPLETE zone=europe-west4-a
+2026-11-13T15:31:54Z E1_ORCHESTRATOR_RC=0

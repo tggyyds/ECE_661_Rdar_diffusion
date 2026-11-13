@@ -1,0 +1,7 @@
+total 33360
+-rw-rw-rw- 1 root root 34111701 Nov 13 15:24 ckpt_latest.pt
+-rw-rw-rw- 1 root root     3244 Nov 13 15:25 early_checks.json
+-rw-rw-rw- 1 root root    36503 Nov 13 15:25 run_meta.json
+-rw-rw-rw- 1 root root     8144 Nov 13 15:25 train_log.jsonl
+drwxrwxrwx 1 root root        0 Nov 13 15:24 xla_cache
+total 0
