@@ -193,5 +193,54 @@
       "results/gmac_calculated_widths.json"
     ],
     "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F25",
+    "title": "Claim C, multi-seed: Regression-S vs Tiny-S on the same validation frames",
+    "script": "figures/scripts/F25_claim_c_seeds_validation.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F25_claim_c_seeds_validation.pdf",
+      "figures/out/F25_claim_c_seeds_validation.svg",
+      "figures/out/F25_claim_c_seeds_validation.png"
+    ],
+    "data": [
+      "figures/data/F25_per_seed.csv",
+      "figures/data/F25_across_seeds.csv",
+      "figures/data/F25_paired_diff.csv",
+      "figures/data/F25_tau.json"
+    ],
+    "sources": [
+      "results/batch_d2/regs_*",
+      "results/c3/tiny30000_*",
+      "results/batch_e1/*",
+      "results/batch_e2/*"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F26",
+    "title": "Claim C (full rule): geometry, boundary-region error and uncertainty \u2014 Tiny-S vs Regression-S",
+    "script": "figures/scripts/F26_claim_c_full_validation.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F26_claim_c_full_validation.pdf",
+      "figures/out/F26_claim_c_full_validation.svg",
+      "figures/out/F26_claim_c_full_validation.png"
+    ],
+    "data": [
+      "figures/data/F26_per_seed.csv",
+      "figures/data/F26_per_sequence.csv",
+      "figures/data/F26_tests.csv",
+      "figures/data/F26_verdict.json",
+      "figures/data/F26_unc_frames.npz"
+    ],
+    "sources": [
+      "results/claim_c/*",
+      "figures/data/F25_*"
+    ],
+    "validation": "outputs present; data hashed in manifest"
   }
 ]

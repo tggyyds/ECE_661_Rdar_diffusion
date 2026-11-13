@@ -1,0 +1,26 @@
+{
+  "id": "F26",
+  "title": "Claim C (full rule): geometry, boundary-region error and uncertainty \u2014 Tiny-S vs Regression-S",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/claim_c/*",
+    "figures/data/F25_*"
+  ],
+  "data_files": {
+    "figures/data/F26_per_seed.csv": "3c32ba8103b4f3e6e9f82f63898878c1eab7e3d16dafdbd7cfcb1ad22fdeaf53",
+    "figures/data/F26_per_sequence.csv": "8f7cf0e2b7d4f881ac8ab8e29b9f1b6a50d66666f6528141ec17e6f0ae8ad897",
+    "figures/data/F26_tests.csv": "9585e392d690b85601e38ff674063c47bde91818aeaf1e85982070ae19ceb5c0",
+    "figures/data/F26_verdict.json": "8dba56a9a5590dde37ee4c1755aff7c233c2447fa39eb0a4a0fbfa0c637e55b9",
+    "figures/data/F26_unc_frames.npz": "bda1cbcd79acb9a4acfc4033ffff534eb6a7e4dfbb2ca1c03646af464390e2a8"
+  },
+  "outputs": [
+    "figures/out/F26_claim_c_full_validation.pdf",
+    "figures/out/F26_claim_c_full_validation.svg",
+    "figures/out/F26_claim_c_full_validation.png"
+  ],
+  "script": "figures/scripts/F26_claim_c_full_validation.py",
+  "plot_params": {},
+  "git_sha": "8f76ccb",
+  "created_utc": "2026-11-13T18:05:54Z"
+}

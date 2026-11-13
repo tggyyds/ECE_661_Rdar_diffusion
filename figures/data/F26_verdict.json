@@ -1,0 +1,169 @@
+{
+  "seeds": [
+    0
+  ],
+  "provisional": true,
+  "frames_heldout": 4664,
+  "primary_rule": "tau_star_from_val512:heldout",
+  "verdict": "Supported (provisional: fewer than 3 seeds)",
+  "geometry": {
+    "OR_CD": {
+      "diff": -0.002465515924891193,
+      "lo": -0.00484398345833426,
+      "hi": 0.0009369282124825526,
+      "p_two_sided": 0.137,
+      "tinys_better": false,
+      "regression_better": false
+    },
+    "OR_HD95": {
+      "diff": -0.0013285894597230286,
+      "lo": -0.026698523514132343,
+      "hi": 0.035543325780357904,
+      "p_two_sided": 0.932,
+      "tinys_better": false,
+      "regression_better": false
+    },
+    "BR_MAE_d0.5": {
+      "diff": -0.04955382944175768,
+      "lo": -0.08929300227834969,
+      "hi": -0.017337318717495984,
+      "p_two_sided": 0.0005,
+      "tinys_better": true,
+      "regression_better": false
+    }
+  },
+  "uncertainty": {
+    "informative": true,
+    "demonstrably_uninformative": false,
+    "rho": {
+      "point": 0.4266569559605677,
+      "lo": 0.4043979304154751,
+      "hi": 0.45352251535360755,
+      "invalid_frames": 0,
+      "invalid_rate": 0.0,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.4266569559605677,
+        0.4043979304154751,
+        0.45352251535360755
+      ]
+    },
+    "ause_ratio": {
+      "point": 0.46337874420665404,
+      "lo": 0.43470549309602285,
+      "hi": 0.49563734412531146,
+      "invalid_frames": 0,
+      "invalid_rate": 0.0,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.46337874420665404,
+        0.43470549309602285,
+        0.49563734412531146
+      ]
+    },
+    "rho_7draw_diagnostic": {
+      "point": 0.4164609652293378,
+      "lo": 0.39436560152669803,
+      "hi": 0.44310811193681376,
+      "invalid_frames": 0,
+      "invalid_rate": 0.0,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.4164609652293378,
+        0.39436560152669803,
+        0.44310811193681376
+      ]
+    },
+    "ause_ratio_7draw_diagnostic": {
+      "point": 0.4740904350508304,
+      "lo": 0.44570450670101464,
+      "hi": 0.5057918740898734,
+      "invalid_frames": 0,
+      "invalid_rate": 0.0,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.4740904350508304,
+        0.44570450670101464,
+        0.5057918740898734
+      ]
+    },
+    "rho_invalid_imputed": {
+      "point": 0.4266569559605677,
+      "lo": 0.4043979304154751,
+      "hi": 0.45352251535360755,
+      "invalid_frames": 0,
+      "invalid_rate": 0.0,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.4266569559605677,
+        0.4043979304154751,
+        0.45352251535360755
+      ]
+    },
+    "ause_ratio_invalid_imputed": {
+      "point": 0.46337874420665404,
+      "lo": 0.43470549309602285,
+      "hi": 0.49563734412531146,
+      "invalid_frames": 0,
+      "invalid_rate": 0.0,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.46337874420665404,
+        0.43470549309602285,
+        0.49563734412531146
+      ]
+    },
+    "p_arm": 0.0005
+  },
+  "multiplicity": {
+    "tests": [
+      "OR_CD",
+      "OR_HD95",
+      "BR_MAE_d0.5",
+      "uncertainty"
+    ],
+    "p_unadjusted": [
+      0.137,
+      0.932,
+      0.0005,
+      0.0005
+    ],
+    "holm3_geometry_adjusted_p": [
+      0.274,
+      0.932,
+      0.0015
+    ],
+    "holm3_reject": [
+      false,
+      false,
+      true
+    ],
+    "holm4_adjusted_p": [
+      0.274,
+      0.932,
+      0.002,
+      0.002
+    ],
+    "holm4_reject": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "bonferroni4_adjusted_p": [
+      0.548,
+      1.0,
+      0.002,
+      0.002
+    ],
+    "supported_unadjusted": true,
+    "supported_holm3_geometry": true,
+    "supported_holm4": true,
+    "supported_bonferroni4": true
+  },
+  "notes": [
+    "A CI containing 0 is not evidence of equivalence, non-inferiority or inferiority (no margin defined).",
+    "'Not supported' means the evidence does not establish a diffusion benefit; it is not a demonstrated negative.",
+    "Frozen protocol: review/CLAIM_C_PROTOCOL_ADDENDUM.md (commit 4ff4b46); operational definitions post-date seed-0 OR-CD/HD95 results."
+  ]
+}

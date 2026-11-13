@@ -1,0 +1,27 @@
+{
+  "id": "F25",
+  "title": "Claim C, multi-seed: Regression-S vs Tiny-S on the same validation frames",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/batch_d2/regs_*",
+    "results/c3/tiny30000_*",
+    "results/batch_e1/*",
+    "results/batch_e2/*"
+  ],
+  "data_files": {
+    "figures/data/F25_per_seed.csv": "18c47eb3fc670a7bed6a7de67b29b8f1382099ee09ccb5cc8c74c04710ab92d8",
+    "figures/data/F25_across_seeds.csv": "ac7ab11468d951e6728f04f4ec2b7096217c1d98bed1f8d65d3677f8e95bfd2e",
+    "figures/data/F25_paired_diff.csv": "9bc6b882c4641d0cef61bb8e8cfd69fecf66a2dc511f24841d99b0a118f6ecbe",
+    "figures/data/F25_tau.json": "be6979af52c74ed21d866a2f24889efe38b04e751c3332f0dac48a1405dfc57c"
+  },
+  "outputs": [
+    "figures/out/F25_claim_c_seeds_validation.pdf",
+    "figures/out/F25_claim_c_seeds_validation.svg",
+    "figures/out/F25_claim_c_seeds_validation.png"
+  ],
+  "script": "figures/scripts/F25_claim_c_seeds_validation.py",
+  "plot_params": {},
+  "git_sha": "66e3d36",
+  "created_utc": "2026-11-13T17:32:09Z"
+}

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Claim C CPU runs, seed 0 (frozen protocol 4ff4b46). Reproduce: bash results/claim_c/run_s0.sh
+cd ~/ece661
+export OMP_NUM_THREADS=32
+/home/yt250/miniforge3/envs/lotus2/bin/python radar_ldm/scripts/claim_c_cpu.py --ae results/runs/j2_ae_v1_s0/ae_v1_frozen.pt --data /home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms --masks /home/yt250/datasets/zjufast/coloradar_cascade_obsmask_v1 --latent_cache /home/yt250/datasets/zjufast/latent_cache_ae_v1 --host_procs 48 --ckpt results/ckpt_local/runs/j6_regs_s0/ckpt_final.pt --out results/claim_c/regs_s0 --save_pred results/claim_c_preds/regs_s0 > results/claim_c/regs_s0.log 2>&1
+/home/yt250/miniforge3/envs/lotus2/bin/python radar_ldm/scripts/claim_c_cpu.py --ae results/runs/j2_ae_v1_s0/ae_v1_frozen.pt --data /home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms --masks /home/yt250/datasets/zjufast/coloradar_cascade_obsmask_v1 --latent_cache /home/yt250/datasets/zjufast/latent_cache_ae_v1 --host_procs 48 --ckpt results/c3_cpu/inputs/ckpt_step30000.pt --k 8 --steps 1 --out results/claim_c/tinys_ddim1_s0 --save_pred results/claim_c_preds/tinys_ddim1_s0 > results/claim_c/tinys_ddim1_s0.log 2>&1
+/home/yt250/miniforge3/envs/lotus2/bin/python radar_ldm/scripts/claim_c_cpu.py --ae results/runs/j2_ae_v1_s0/ae_v1_frozen.pt --data /home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms --masks /home/yt250/datasets/zjufast/coloradar_cascade_obsmask_v1 --latent_cache /home/yt250/datasets/zjufast/latent_cache_ae_v1 --host_procs 48 --ckpt results/c3_cpu/inputs/ckpt_step30000.pt --k 1 --steps 5 --out results/claim_c/tinys_ddim5_s0 --save_pred results/claim_c_preds/tinys_ddim5_s0 > results/claim_c/tinys_ddim5_s0.log 2>&1
+echo CLAIMC_S0_DONE
