@@ -27,3 +27,14 @@
 - **Budget decisions use the broker's group balance**, which is lower. Before the next request: about 150 − 28.26 − 0.61 ≈ **$121.1** (estimate). The broker prints the authoritative value with each quote.
 - That leaves about $91 above the $30 reserve. A 7 h / $9.45 session fits.
 - Future gaps are checked at every request: each quote's "left after" is logged, and this table is extended.
+
+## Update 2026-11-14 (after the E1 recovery session)
+| Request (UTC) | Quote | Broker "left after" | Implied group spend before | Our ledger before | Gap |
+|---|---|---|---|---|---|
+| 2026-11-14 15:00 (E1R pass 2) | 9.45 | 108.75 | 31.80 | 21.40 | **10.40** (+2.93) |
+| 2026-11-14 19:20 / 19:32 (E2-B, while E1R ran; both no capacity) | 4.73 | 103.87 / 103.85 | 41.40 / 41.42 (includes the open E1R quote) | – | – |
+| 2026-11-14 20:58 (E2, session C) | 9.45 | 100.78 | 39.77 | 29.37 | 10.40 (no new gap: +7.97 = E1R) |
+
+- **One new unexplained increase: +$2.93** between 2026-11-13 18:45 and 2026-11-14 15:00 UTC. In that window our only requests (E1R pass 1) failed with `ended_at` recorded and $0. As before, this is most likely other group members' compute; it cannot be verified from our account.
+- **E1R is fully explained:** the group balance moved by exactly our session's cost ($7.965), so the gap stayed at $10.40.
+- **Unexplained total: $10.40** ($5.24 + $2.23 + $2.93). The ledger stays our own record (now **$29.37**). Budget decisions keep using the broker balance: **$100.78 after the open E2 quote** (≈ $110.2 before it).
