@@ -123,3 +123,108 @@ If those conditions are not met, the baseline waits for the next logged step, an
 6. Regression-S stopped by a guard again means Tiny-S is not started and nothing is retried.
 
 **Resume check:** the launcher's resume-check code was also run on a real checkpoint written by the trainer (T_C, step 100): step, RNG state, mode, width, seed, `opt_device_scalars` and capturable optimizer state were all read correctly.
+
+## 5. E1 recovery results (session 04fe17d5, 2026-11-14)
+**Session [M]:** flex v6e-1, europe-west4-a (pass 2, first zone). Requested 15:00:00, SSH 15:04:05, BD_DONE 20:53:47, stopped explicitly, `ended_at` 20:57:50 UTC. **5.90 h, $7.965** (quote $9.45). Code archive `afbfbef` (checksums verified on the VM).
+
+**Order (as approved):**
+1. Regression-S s1 resumed from `ckpt_latest` @ 1100 (sha256 `fc36112e…`; content check passed: step, RNG, mode, width, seed, `opt_device_scalars`, capturable optimizer state) and trained to 30 000 (TRAIN_RC 0, 15:12 → 17:33).
+2. The final checkpoint was re-loaded from the bucket before Tiny-S: `RS_FINAL_PERSISTED` step 30 000, sha256 `1b72e6f8…`.
+3. Tiny-S s1 fresh, 0 → 30 000 (TRAIN_RC 0, 17:36 → 20:11; 4.25 h were left, well above the 2.5 h minimum).
+4. val512, complete validation split and zero/shuffled-radar controls for both models (all EVAL_RC 0).
+
+Both `ckpt_final.pt` files were copied back sha-verified for the CPU analyses. Kept checkpoints: steps 5k–30k + final for both runs, in the bucket.
+
+### 5.1 Memory stability (deliverable 1)
+| | Regression-S s1 (resume) | Tiny-S s1 (fresh) |
+|---|---|---|
+| Baseline target | 2100 (start 1100 + 1000) | 1200 (EMA start 1000 + 200) |
+| Baseline set (once) | **step 2200**, 146.2 GB | **step 1200**, 113.0 GB |
+| Why that step | at 2100 RAM had moved 4.2 GB (> 2 GB) → waited one interval | 1100 → 1200: no compile, Δ 0.4 GB |
+| Guard events (decline, floor, NaN, not-stable) | **none** | **none** |
+| Largest decline vs baseline at logged steps | 8.7 GB (limit 30) | 0 GB (RAM rose to ≈ 145 GB from step 1500) |
+| Lowest available RAM, any logged step | 137.5 GB | 94.8 GB (step 100, before the post-compile trim; floor 20 GB) |
+| Lowest RAM inside a validation (`val_mem`) | 121.5 GB (first, step 2500); 136.7–138.2 GB afterwards | 91.5 GB (first, step 2500: cache build + validation compile); 133.7–138.2 GB afterwards |
+| Median s/step | 0.263 | 0.258 |
+
+**Two deviations to note:**
+- **Regression-S baseline at step 2200, not step 1200.** For a resumed run the rule targets start + 1000 (§4.1), which is 2100 here, the same step as the original rule. The resume itself recompiles the EMA graph at step 1100–1200 (`post_compile_trim_diag` at 1200), so memory had recovered well before 2100.
+- **Tiny-S baseline set while EMA-compile memory was still held (weaker guard).** The EMA-start compile at step 1001 kept about 32 GB in the parent process until step 1500. At 1100 → 1200 there was no new compile and RAM moved by only 0.4 GB, so the stability rule set the baseline at 113 GB, not at the ≈ 145 GB steady state. The decline guard therefore tripped only below ≈ 83 GB instead of ≈ 115 GB, which is 32 GB less sensitive. The 20 GB floor was not affected. Nothing came close to either threshold.
+  - **E2 (Regression-S s2) shows the same pattern:** baseline at step 1200, 114.6 GB.
+  - **Possible fix, not applied:** require RAM to recover to within 2 GB of the pre-EMA level, or allow one baseline raise after recovery. This would be another post-hoc change, so it needs your approval.
+
+### 5.2 Seed-1 results (deliverable 2): held-out validation, 4 664 frames, τ\* = 0.70 chosen on the 512 selection frames
+| Model | OR-CD (m) | OR-F | OR-IoU | OR-HD95 (m) | range MAE (m) | UPF |
+|---|---|---|---|---|---|---|
+| Regression-S s1 | 0.2338 | 0.7218 | 0.9114 | 0.9027 | 0.5366 | 0.3021 |
+| Tiny-S s1 DDIM-1 | 0.2276 | 0.7353 | 0.9192 | 0.8998 | 0.4812 | 0.2658 |
+| Tiny-S s1 DDIM-5 | 0.2336 | 0.7156 | 0.9058 | 0.8637 | 0.5759 | 0.2639 |
+
+**Paired, Tiny-S DDIM-1 − Regression-S, seed 1:**
+| Metric | Difference | 95 % CI | Reading |
+|---|---|---|---|
+| OR-CD (m) | −0.0061 | [−0.0128, −0.0000] | Tiny-S better (CI upper bound at 0) |
+| OR-F | +0.0135 | [+0.0061, +0.0221] | Tiny-S better |
+| OR-IoU | +0.0078 | [+0.0032, +0.0141] | Tiny-S better |
+| OR-HD95 (m) | −0.0028 | [−0.026, +0.028] | CI includes 0 |
+| range MAE (m) | −0.055 | [−0.092, −0.025] | Tiny-S better |
+| UPF | −0.036 | [−0.088, −0.015] | Tiny-S better |
+
+- **Fixed τ = 0.5:** the same pattern; OR-CD CI [−0.0122, +0.0003] (includes 0). F25 has all rules.
+- **Controls (val512, τ 0.7):** zero radar and shuffled radar raise OR-CD to 0.9–2.3 m for both models (correct radar: 0.22–0.23 m). Both models use the radar input, as in seed 0.
+- **Latency and size:** the architectures are identical to seed 0, so the seed-0 measurements apply (no new benchmark was run).
+
+### 5.3 Seed 0 vs seed 1 on the same frames (deliverable 3; `figures/data/F25_seed_stability.csv`)
+Seed 1 − seed 0, same model, τ\*, 4 664 held-out frames, paired sequence bootstrap:
+| Model | OR-CD | OR-HD95 | range MAE | OR-F |
+|---|---|---|---|---|
+| Regression-S | +0.0004 [−0.0043, +0.0051] | −0.012 [−0.038, +0.009] | +0.006 [−0.006, +0.020] | −0.004 [−0.010, +0.001] |
+| Tiny-S DDIM-1 | **−0.0033 [−0.0068, −0.0004]** | **−0.013 [−0.029, −0.003]** | **−0.0065 [−0.014, −0.0004]** | +0.002 [−0.003, +0.006] |
+| Tiny-S DDIM-5 | **−0.0083 [−0.019, −0.001]** | **−0.040 [−0.099, −0.009]** | **−0.018 [−0.034, −0.008]** | +0.009 [−0.002, +0.025] |
+
+**Reading:**
+- **Regression-S** reproduces within the CIs.
+- **Tiny-S s1 is slightly better than s0** on OR-CD, HD95 and range MAE. The differences are small (0.003 m OR-CD) but their CIs exclude 0. Seed variation is real for the diffusion model, which is why the pooled analysis includes a seed component.
+- **Optimizer path:** Tiny-S s0 used the non-capturable optimizer path (§4.2), so the seed-0/1 difference cannot be attributed to the seed alone, although the two paths differ only by float rounding.
+
+**Pooled over seeds 0 + 1 (two-stage bootstrap: sequences × seeds), Tiny-S DDIM-1 − Regression-S:**
+| Metric | Difference | 95 % CI |
+|---|---|---|
+| OR-CD | −0.0043 | [−0.0098, +0.0007] (n.s.) |
+| OR-HD95 | −0.002 | [−0.031, +0.033] (n.s.) |
+| OR-F | +0.011 | [+0.006, +0.018] |
+| OR-IoU | +0.007 | [+0.004, +0.012] |
+| range MAE | −0.049 | [−0.081, −0.026] |
+| UPF | −0.029 | [−0.068, −0.015] |
+
+### 5.4 Claim C (deliverable 4): CPU, frozen protocol, seeds 0 + 1
+Full write-up in `review/CLAIM_C_REPORT.md` (F26).
+
+**Geometry:**
+- **BR-MAE δ 0.5:** −0.050 m [−0.089, −0.017] pooled. Seed 0: −0.050; seed 1: −0.051. The same holds at δ 0.25 and δ 1.0.
+- **OR-CD:** −0.0043 [−0.0091, +0.0005], p = 0.078 (n.s.).
+- **OR-HD95:** n.s.
+
+**Uncertainty:**
+- ρ = 0.429 [0.406, 0.454]; AUSE ratio 0.462 [0.432, 0.497].
+- 0 invalid frames.
+- Seed 1 alone: ρ 0.431, AUSE ratio 0.460.
+
+**Verdict:** **Supported, still provisional (2 of 3 seeds).** It survives Holm-3, Holm-4 and Bonferroni-4.
+
+**The seed-0 caveats still apply:**
+- The boundary gain (−7.1 % in s1) is no larger than the general range-MAE gain (−10.3 % in s1), so it is probably not boundary-specific.
+- ρ shows ranking, not calibration.
+- DDIM-5 is worse than regression at boundaries in both seeds (+0.058 m pooled).
+
+### 5.5 Ledger and reconciliation (deliverables 5–6)
+- **Ledger:** row added, $7.965. Our sessions now total **$29.37**.
+- **E1R:** fully explained by the broker's group balance.
+- **New unexplained group increase: $2.93**, between 13 Nov 18:45 and 14 Nov 15:00, a window with no sessions of ours. The unexplained total is now **$10.40**; most likely other group members (`budget/RECONCILIATION.md`).
+- **Registries, status and figures (F25, F26)** are updated.
+
+### 5.6 Seed 2 (deliverable 7)
+**Recommendation was: proceed.** The pre-registered rule needs 3 seeds, seed 1 behaved like seed 0, and the training is stable with the post-hoc guard timing. You approved E2 on 2026-11-14 and asked for parallel sessions:
+- **Session B** (Tiny-S s2 alone, 3.5 h, in parallel with E1R; the course cap is 2 open sessions) found no capacity in europe-west4-a or southamerica-west1-a ($0).
+- **Fallback, as specified:** one 7 h session (Regression-S s2 then Tiny-S s2) started after E1R closed. It is session 75184983 in europe-west4-a, SSH 21:02 UTC, quote $9.45.
+- **Code:** `e3254ad` adds only the `E_ONLY` / `E_HOURS` launcher modes; the training code is byte-identical to `afbfbef`.
