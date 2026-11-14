@@ -287,6 +287,7 @@ def plot():
     a.set_yticklabels(labels, fontsize=4.5)
     a.set_xlabel("Tiny-S DDIM-1 − Regression-S (m)\n< 0: Tiny-S better", fontsize=5.5)
     a.tick_params(axis="x", labelsize=5)
+    a.xaxis.set_major_locator(plt.MaxNLocator(nbins=4))
     seeds = V["seeds"]
     for j, (key, thr, xl) in enumerate((("unc_rho", RHO_MIN, "Spearman ρ(std, |err|) per frame"),
                                         ("unc_ause_ratio", RATIO_MAX, "AUSE / AUSE_random per frame"))):
@@ -299,6 +300,7 @@ def plot():
         a.axvline(thr, color=C["vermillion"], lw=0.8, ls="--")
         a.set_xlabel(xl, fontsize=5.5)
         a.tick_params(labelsize=5)
+        a.set_ylim(0, a.get_ylim()[1] * 1.35)  # headroom so the legend does not cover the bars
         a.legend(frameon=False, fontsize=4.5, loc="upper left")
     a = ax[3]
     for s in seeds:

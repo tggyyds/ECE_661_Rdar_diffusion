@@ -11,10 +11,52 @@
     0.7
   ],
   "seeds": [
-    0
+    0,
+    1
   ],
   "tau": {
     "0": {
+      "regs": {
+        "tau_star": 0.7,
+        "loso": {
+          "12_21_2020_arpg_lab_run2": 0.7,
+          "12_21_2020_ec_hallways_run0": 0.7,
+          "12_21_2020_ec_hallways_run1": 0.7,
+          "2_23_2021_edgar_classroom_run3": 0.7,
+          "2_24_2021_aspen_run2": 0.7,
+          "2_24_2021_aspen_run5": 0.7,
+          "2_24_2021_aspen_run9": 0.7,
+          "2_28_2021_outdoors_run7": 0.7
+        }
+      },
+      "tiny_ddim1": {
+        "tau_star": 0.7,
+        "loso": {
+          "12_21_2020_arpg_lab_run2": 0.7,
+          "12_21_2020_ec_hallways_run0": 0.7,
+          "12_21_2020_ec_hallways_run1": 0.7,
+          "2_23_2021_edgar_classroom_run3": 0.7,
+          "2_24_2021_aspen_run2": 0.7,
+          "2_24_2021_aspen_run5": 0.7,
+          "2_24_2021_aspen_run9": 0.7,
+          "2_28_2021_outdoors_run7": 0.7
+        }
+      },
+      "tiny_ddim5": {
+        "tau_star": 0.7,
+        "loso": {
+          "12_21_2020_arpg_lab_run2": 0.7,
+          "12_21_2020_ec_hallways_run0": 0.7,
+          "12_21_2020_ec_hallways_run1": 0.7,
+          "2_23_2021_edgar_classroom_run3": 0.7,
+          "2_24_2021_aspen_run2": 0.7,
+          "2_24_2021_aspen_run5": 0.7,
+          "2_24_2021_aspen_run9": 0.7,
+          "2_28_2021_outdoors_run7": 0.7
+        }
+      }
+    },
+    "1": {
       "regs": {
         "tau_star": 0.7,
         "loso": {

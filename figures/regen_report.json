@@ -214,8 +214,8 @@
     "sources": [
       "results/batch_d2/regs_*",
       "results/c3/tiny30000_*",
-      "results/batch_e1/*",
-      "results/batch_e2/*"
+      "results/batch_e1r/*",
+      "results/batch_e2*/*"
     ],
     "validation": "outputs present; data hashed in manifest"
   },

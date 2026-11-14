@@ -1,0 +1,43 @@
+{
+  "step": 30000,
+  "final_val": {
+    "regression": {
+      "OR_IoU_micro": 0.924956457890932,
+      "OR_CD": 0.23332017808559627,
+      "OR_F025": 0.7205339865106923,
+      "OR_HD95": 0.8970301209456779,
+      "range_MAE_m": 0.5414462038461352,
+      "range_err_p95_m": 1.8103818612871692,
+      "UPF": 0.30684464276210044,
+      "empty_rate": 0.0,
+      "frames": 512
+    },
+    "regression_zero_radar": {
+      "OR_IoU_micro": 0.044372658137952894,
+      "OR_CD": 2.233156514034632,
+      "OR_F025": 0.01932284584074514,
+      "OR_HD95": 4.707007058775468,
+      "range_MAE_m": 1.8940596060128883,
+      "range_err_p95_m": 4.251079515554011,
+      "UPF": 0.9087761061999619,
+      "empty_rate": 0.0,
+      "frames": 512
+    },
+    "regression_shuffle_radar": {
+      "OR_IoU_micro": 0.6411757121190629,
+      "OR_CD": 1.1781193854409433,
+      "OR_F025": 0.14316863463930746,
+      "OR_HD95": 3.233670719312363,
+      "range_MAE_m": 2.0816988598089665,
+      "range_err_p95_m": 4.54186965408735,
+      "UPF": 0.3398672061955518,
+      "empty_rate": 0.0,
+      "frames": 512
+    },
+    "val_seconds": 29.20182228088379,
+    "ae_checksum_unchanged": true,
+    "mem_retained_by_cycle_GB": -0.14
+  },
+  "final_val_reused_from_periodic": true,
+  "train_hours": 2.35760645892885
+}

@@ -1,0 +1,123 @@
+{
+  "checks": {
+    "ae_frozen_requires_grad_false": {
+      "ok": true,
+      "detail": "AE parameters"
+    },
+    "same_ae_and_preprocessing_train_val": {
+      "ok": true,
+      "detail": {
+        "ae_sha256": "af7fcd9fdc37c0078ae92e66f15c2262497f434c625593fdd64a7c68f6046e2e",
+        "targets": "latent cache"
+      }
+    },
+    "latent_rows_mask": {
+      "ok": true,
+      "detail": {
+        "rows_in_band": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "ae_unchanged_after_training": {
+      "ok": true,
+      "detail": "parameter checksum"
+    }
+  },
+  "trim_diag": [
+    {
+      "phase": "before_trim",
+      "t": 1794669363.6,
+      "avail_GB": 107.74,
+      "procs": 33,
+      "rss_main_GB": 46.41,
+      "rss_workers_GB": 31.45
+    },
+    {
+      "phase": "after_trim",
+      "t": 1794669366.4,
+      "avail_GB": 146.54,
+      "procs": 33,
+      "rss_main_GB": 7.23,
+      "rss_workers_GB": 31.45
+    }
+  ],
+  "mem_hist": [
+    [
+      1200,
+      146.54,
+      8
+    ],
+    [
+      1300,
+      147.15,
+      8
+    ],
+    [
+      1400,
+      146.47,
+      8
+    ],
+    [
+      1500,
+      146.58,
+      8
+    ],
+    [
+      1600,
+      146.51,
+      8
+    ],
+    [
+      1700,
+      147.2,
+      8
+    ],
+    [
+      1800,
+      146.25,
+      8
+    ],
+    [
+      1900,
+      146.4,
+      8
+    ],
+    [
+      2000,
+      150.42,
+      8
+    ],
+    [
+      2100,
+      146.21,
+      8
+    ],
+    [
+      2200,
+      146.21,
+      8
+    ],
+    [
+      2300,
+      146.13,
+      8
+    ],
+    [
+      2400,
+      146.19,
+      8
+    ],
+    [
+      2500,
+      146.67,
+      8
+    ]
+  ],
+  "mem_baseline_GB": 146.21
+}

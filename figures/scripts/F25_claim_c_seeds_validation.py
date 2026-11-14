@@ -283,7 +283,7 @@ def plot():
             a.set_yticks(range(len(items)))
             a.set_yticklabels([d["scope"] for d in items] if j == 0 else [], fontsize=5)
             a.set_ylim(-0.6, len(items) - 0.4)
-            a.tick_params(axis="x", labelsize=5)
+            a.tick_params(axis="x", labelsize=4.5, labelrotation=35)
             a.xaxis.set_major_locator(plt.MaxNLocator(nbins=3, symmetric=False))
             if j == 0:
                 a.set_ylabel(("Δ tuned τ*" if row == 1 else "Δ fixed τ 0.5") + "\nTiny-S DDIM-1 − Regr.-S", fontsize=5.5)
