@@ -71,6 +71,7 @@ DATA_SEED = common.DATA / "F25_per_seed.csv"
 DATA_POOL = common.DATA / "F25_across_seeds.csv"
 DATA_DIFF = common.DATA / "F25_paired_diff.csv"
 DATA_TAU = common.DATA / "F25_tau.json"
+DATA_STAB = common.DATA / "F25_seed_stability.csv"
 
 
 def _rows(root, d, cfg, radar="correct"):
@@ -212,7 +213,25 @@ def build():
         worse = (d["ci_lo"] > 0) if d["metric"] in LOWER_BETTER else (d["ci_hi"] < 0)
         d["significance"] = "Tiny-S better" if better else ("Tiny-S worse" if worse else "CI includes 0 (not evidence of equivalence)")
         d["claim_c_metric"] = d["metric"] in CLAIM_C_METRICS
-    for fn, rows in ((DATA_SEED, per_seed), (DATA_POOL, pool), (DATA_DIFF, diffs)):
+    # ---- seed stability: same model, seed s - seed 0, on matched frames (deliverable: seed 0 vs seed 1) ----------
+    stab = []
+    for s in [x for x in seeds if x != 0 and 0 in sel]:
+        for m in LABEL:
+            for rule in RULES:
+                if rule not in sel[0].get(m, {}) or rule not in sel[s].get(m, {}):
+                    continue
+                A, B = sel[0][m][rule], sel[s][m][rule]
+                keys = sorted(set(A) & set(B))
+                if len(keys) != len(A) or len(keys) != len(B):
+                    raise RuntimeError(f"{m} {rule}: seed 0 / seed {s} frame sets differ ({len(A)} vs {len(B)})")
+                for k in METRICS:
+                    mean, lo, hi, _ = F22._paired_diff(A, B, keys, k, NB)
+                    stab.append({"model": m, "label": LABEL[m], "rule": rule, "seed_ref": 0, "seed_cmp": s, "metric": k,
+                                 "frames": len(keys), "seed0_mean": F22._mean([A[x] for x in keys], k),
+                                 "seed_cmp_mean": F22._mean([B[x] for x in keys], k), "diff_cmp_minus_seed0": mean,
+                                 "ci_lo": lo, "ci_hi": hi, "ci_method": "paired sequence bootstrap (8 sequences)",
+                                 "ci_excludes_0": bool(lo > 0 or hi < 0)})
+    for fn, rows in ((DATA_SEED, per_seed), (DATA_POOL, pool), (DATA_DIFF, diffs), (DATA_STAB, stab)):
         keys = []
         for r in rows:
             keys += [k for k in r if k not in keys]

@@ -19,17 +19,26 @@
 # Tiny-S, and starts Tiny-S only if >= TS_MIN_S of training time remain. Both runs use --guard_baseline_after_ema
 # (post-hoc memory-guard TIMING change: decline baseline set once after the EMA-start compile, at the first stable
 # logged step >= max(start+1000, ema_start+200); 30 GB threshold, 20 GB floor and NaN guard unchanged).
-# Usage: E_SEED=1 [E_RESUME_RS=1 E_RESUME_STEP=1100] GIT_SHA=<sha> nohup bash run_batch_e.sh > ~/bd_launcher.out 2>&1 &
+# E2 parallel split (approved 2026-11-14): E_ONLY=ts|rs trains only that model (one model per session, two sessions in
+# parallel, course cap 2 open sessions); E_HOURS = the session's reserved hours (default 7). Training arguments unchanged.
+#   E_ONLY=rs: Regression-S max_hours = left - 25 min (evaluation reserve); Tiny-S not started in this session.
+#   E_ONLY=ts: Tiny-S fresh (same >= TS_MIN_S rule); Regression-S not run in this session.
+# Usage: E_SEED=1 [E_RESUME_RS=1 E_RESUME_STEP=1100] [E_ONLY=rs|ts E_HOURS=3.5] GIT_SHA=<sha> nohup bash run_batch_e.sh > ~/bd_launcher.out 2>&1 &
 set -u
 G=${GROUP_MNT:-/mnt/group}           # test hook only (mock dry run); production = /mnt/group
 T_START=$(date +%s)
-DEADLINE=$(( T_START + 7*3600 - 15*60 ))
+E_HOURS=${E_HOURS:-7}
+DEADLINE=$(python3 -c "print(int($T_START + float('$E_HOURS') * 3600 - 15 * 60))")
+E_ONLY=${E_ONLY:-both}
+case "$E_ONLY" in both|rs|ts) ;; *) echo "E_ONLY must be both, rs or ts"; exit 2;; esac
 E_SEED=${E_SEED:?E_SEED required}
 case "$E_SEED" in 1|2) ;; *) echo "E_SEED must be 1 or 2"; exit 2;; esac
 E_RESUME_RS=${E_RESUME_RS:-0}; E_RESUME_STEP=${E_RESUME_STEP:-1100}
 TS_MIN_S=${TS_MIN_S:-9000}   # Tiny-S needs ~2.2 h for 30k steps + validations (J4 s0: 0.231 s/step); require 2.5 h
 BD=$G/runs/batch_e_s$E_SEED
 [ "$E_RESUME_RS" = 1 ] && BD=$G/runs/batch_e_s${E_SEED}_resume
+[ "$E_ONLY" != both ] && BD=${BD}_$E_ONLY
+[ "$E_RESUME_RS" = 1 ] && [ "$E_ONLY" = ts ] && { echo "E_RESUME_RS=1 requires Regression-S in this session"; exit 2; }
 LOG=~/bd.log
 RS=j6_regs_s$E_SEED
 TS=j4_tinys_x0cos_s$E_SEED
@@ -83,10 +92,12 @@ run_eval() {  # name, min_left_s, args...
   else
     FRESH="$RS $TS"
   fi
+  [ "$E_ONLY" = rs ] && [ "$E_RESUME_RS" != 1 ] && FRESH="$RS"
+  [ "$E_ONLY" = ts ] && FRESH="$TS"
   for r in $FRESH; do
     if ls $G/runs/$r/ckpt_*.pt >/dev/null 2>&1; then echo "ABORT $G/runs/$r already has checkpoints (would resume, not a fresh run)"; persist; exit 2; fi
   done
-  echo "FRESH_RUN_DIRS ok ($FRESH) seed=$E_SEED resume_rs=$E_RESUME_RS"
+  echo "FRESH_RUN_DIRS ok ($FRESH) seed=$E_SEED resume_rs=$E_RESUME_RS only=$E_ONLY hours=$E_HOURS"
   ${BD_SETUP:-bash $HOME/radar_ldm/scripts/setup_tpu_vm.sh}   # BD_SETUP: test hook only
   source ~/tpu_env.sh
   if [ "$E_RESUME_RS" = 1 ]; then
@@ -113,15 +124,21 @@ sys.exit(0 if ok else 1)" || { echo "ABORT resume checkpoint is not the expected
   COMMON="--data $D --masks $M --taus $TAUS --ae $HOME/data/ae_v1_frozen.pt --latent_cache $HOME/data/latent_cache_ae_v1"
   echo "STAGED $(date -u +%FT%TZ) left_s=$(left)"; persist
 
+  RS_OK=0; TS_OK=0; RC_RS=0; PERSIST_OK=0; RS_CK=""; TS_CK=""
   # ---- 1. Regression-S (first) -------------------------------------------------------------------------------------
-  MAXH=$(python3 -c "print(round(max(0.1, ($(left) - 3*3600) / 3600), 3))")   # keep >= 3 h for Tiny-S + evaluation
+  if [ "$E_ONLY" != ts ]; then
+  if [ "$E_ONLY" = rs ]; then
+    MAXH=$(python3 -c "print(round(max(0.1, ($(left) - 1500) / 3600), 3))")   # keep 25 min for evaluation
+  else
+    MAXH=$(python3 -c "print(round(max(0.1, ($(left) - 3*3600) / 3600), 3))")   # keep >= 3 h for Tiny-S + evaluation
+  fi
   echo "J6_START $(date -u +%FT%TZ) seed=$E_SEED max_hours=$MAXH"
   train $RS J6 regression 32 "$MAXH" $E_SEED; RC_RS=$?
   echo "J6_TRAIN_RC=$RC_RS $(date -u +%FT%TZ) left_s=$(left)"
   finish_run $RS; persist
   RS_CK=$G/runs/$RS/ckpt_final.pt; [ -f "$RS_CK" ] || RS_CK=$G/runs/$RS/ckpt_latest.pt
   run_eval regs_s${E_SEED}_val512 600 --model tiny --ckpt "$RS_CK" $COMMON --subset 512 --configs regression --radar correct --gallery "$GAL"
-  RS_OK=0; TS_OK=0; [ $RC_RS -eq 0 ] && RS_OK=1
+  [ $RC_RS -eq 0 ] && RS_OK=1
   # persistence check before Tiny-S: the final Regression-S checkpoint must be in the bucket, loadable, at step 30000
   PERSIST_OK=0
   if [ $RS_OK = 1 ] && ~/venv/bin/python -c "
@@ -130,9 +147,12 @@ st = torch.load('$G/runs/$RS/ckpt_final.pt', map_location='cpu', weights_only=Fa
 print('RS_FINAL_CHECK step', st['step'], 'ema', len(st['ema']), 'rng', 'rng' in st); sys.exit(0 if st['step'] == 30000 else 1)"; then
     PERSIST_OK=1; echo "RS_FINAL_PERSISTED sha256=$(sha256sum $G/runs/$RS/ckpt_final.pt | cut -d' ' -f1)"
   fi
-  if [ $RC_RS -ne 0 ]; then
+  fi
+  if [ "$E_ONLY" = rs ]; then
+    echo "J4_NOT_IN_THIS_SESSION (E_ONLY=rs)"
+  elif [ "$E_ONLY" = both ] && [ $RC_RS -ne 0 ]; then
     echo "BD_STOPPED J6 rc=$RC_RS (guard or error): val512 of its last checkpoint only; Tiny-S NOT started; no retry"; persist
-  elif [ $PERSIST_OK != 1 ]; then
+  elif [ "$E_ONLY" = both ] && [ $PERSIST_OK != 1 ]; then
     echo "BD_STOPPED J6 final checkpoint not verified in the bucket: Tiny-S NOT started"; persist
   else
     # ---- 2. Tiny-S --------------------------------------------------------------------------------------------------
