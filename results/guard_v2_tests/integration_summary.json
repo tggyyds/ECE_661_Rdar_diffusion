@@ -1,0 +1,340 @@
+{
+ "H": {
+  "rc": "rc=0",
+  "guard_events": [
+   [
+    1,
+    "xla_compile"
+   ],
+   [
+    10,
+    "xla_compile"
+   ],
+   [
+    30,
+    "xla_compile"
+   ],
+   [
+    60,
+    "mem_baseline_provisional"
+   ],
+   [
+    80,
+    "mem_baseline_raise"
+   ],
+   [
+    100,
+    "mem_baseline_raise"
+   ],
+   [
+    100,
+    "mem_baseline_final"
+   ],
+   [
+    110,
+    "xla_compile"
+   ]
+  ],
+  "n_mem_init_trace": 7,
+  "baseline_log": [
+   [
+    60,
+    113.25,
+    "provisional"
+   ],
+   [
+    80,
+    144.8,
+    "raise"
+   ],
+   [
+    100,
+    144.95,
+    "raise"
+   ],
+   [
+    100,
+    144.95,
+    "final"
+   ]
+  ],
+  "offline_replay_identical": true,
+  "ckpt_latest_written": true,
+  "xla_compile": [
+   {
+    "step": 1,
+    "delta": 15,
+    "compiles_total": 15,
+    "avail_GB": 144.95,
+    "rss_main_GB": 4.1,
+    "rss_workers_GB": 5.24,
+    "guard_state": "wait",
+    "baseline_GB": null
+   },
+   {
+    "step": 10,
+    "delta": 2,
+    "compiles_total": 17,
+    "avail_GB": 145.1,
+    "rss_main_GB": 8.03,
+    "rss_workers_GB": 5.29,
+    "guard_state": "wait",
+    "baseline_GB": null
+   },
+   {
+    "step": 30,
+    "delta": 1,
+    "compiles_total": 18,
+    "avail_GB": 113.25,
+    "rss_main_GB": 10.19,
+    "rss_workers_GB": 5.29,
+    "guard_state": "wait",
+    "baseline_GB": null
+   },
+   {
+    "step": 110,
+    "delta": 24,
+    "compiles_total": 42,
+    "avail_GB": 144.75,
+    "rss_main_GB": 10.12,
+    "rss_workers_GB": 6.05,
+    "guard_state": "final",
+    "baseline_GB": 144.95
+   }
+  ],
+  "stop": null
+ },
+ "L": {
+  "rc": "rc=1",
+  "guard_events": [
+   [
+    1,
+    "xla_compile"
+   ],
+   [
+    10,
+    "xla_compile"
+   ],
+   [
+    30,
+    "xla_compile"
+   ],
+   [
+    60,
+    "mem_baseline_provisional"
+   ],
+   [
+    80,
+    "mem_baseline_raise"
+   ],
+   [
+    100,
+    "mem_baseline_raise"
+   ],
+   [
+    100,
+    "mem_baseline_final"
+   ],
+   [
+    120,
+    "HOST_MEMORY_DECLINE"
+   ]
+  ],
+  "n_mem_init_trace": 7,
+  "baseline_log": [
+   [
+    60,
+    113.25,
+    "provisional"
+   ],
+   [
+    80,
+    144.8,
+    "raise"
+   ],
+   [
+    100,
+    144.95,
+    "raise"
+   ],
+   [
+    100,
+    144.95,
+    "final"
+   ]
+  ],
+  "offline_replay_identical": true,
+  "ckpt_latest_written": true,
+  "xla_compile": [
+   {
+    "step": 1,
+    "delta": 15,
+    "compiles_total": 15,
+    "avail_GB": 144.95,
+    "rss_main_GB": 3.99,
+    "rss_workers_GB": 5.24,
+    "guard_state": "wait",
+    "baseline_GB": null
+   },
+   {
+    "step": 10,
+    "delta": 2,
+    "compiles_total": 17,
+    "avail_GB": 145.1,
+    "rss_main_GB": 8.43,
+    "rss_workers_GB": 5.29,
+    "guard_state": "wait",
+    "baseline_GB": null
+   },
+   {
+    "step": 30,
+    "delta": 1,
+    "compiles_total": 18,
+    "avail_GB": 113.25,
+    "rss_main_GB": 10.37,
+    "rss_workers_GB": 5.29,
+    "guard_state": "wait",
+    "baseline_GB": null
+   }
+  ],
+  "stop": {
+   "step": 120,
+   "event": "HOST_MEMORY_DECLINE",
+   "baseline_GB": 144.95,
+   "avail_GB": 113.1,
+   "procs": 13,
+   "guard": "v2",
+   "guard_state": "final"
+  }
+ },
+ "DN_vs_DO": {
+  "rc": [
+   "rc=0",
+   "rc=0"
+  ],
+  "event_sequence_identical": true,
+  "events_new": [
+   [
+    100,
+    "post_compile_trim_diag"
+   ],
+   [
+    110,
+    "val_cache_built"
+   ],
+   [
+    110,
+    "val_mem"
+   ]
+  ],
+  "training_records_identical_excl_timing": true,
+  "n_training_records": [
+   4,
+   4
+  ],
+  "guard_events_identical": true,
+  "guard_events_new": [],
+  "v2_events_in_new": []
+ },
+ "EN_vs_EO": {
+  "rc": [
+   "rc=0",
+   "rc=0"
+  ],
+  "event_sequence_identical": true,
+  "events_new": [
+   [
+    1,
+    "mem_init_trace"
+   ],
+   [
+    10,
+    "mem_init_trace"
+   ],
+   [
+    50,
+    "mem_init_trace"
+   ],
+   [
+    100,
+    "post_compile_trim_diag"
+   ],
+   [
+    100,
+    "mem_init_trace"
+   ],
+   [
+    100,
+    "mem_baseline_set"
+   ],
+   [
+    110,
+    "val_cache_built"
+   ],
+   [
+    110,
+    "val_mem"
+   ]
+  ],
+  "training_records_identical_excl_timing": true,
+  "n_training_records": [
+   4,
+   4
+  ],
+  "guard_events_identical": true,
+  "guard_events_new": [
+   {
+    "step": 1,
+    "event": "mem_init_trace",
+    "decision": "wait",
+    "avail_GB": 140.0,
+    "procs": 13,
+    "compiles_total": 15
+   },
+   {
+    "step": 10,
+    "event": "mem_init_trace",
+    "decision": "wait",
+    "avail_GB": 140.0,
+    "procs": 13,
+    "compiles_total": 17
+   },
+   {
+    "step": 50,
+    "event": "mem_init_trace",
+    "decision": "wait",
+    "avail_GB": 140.0,
+    "procs": 13,
+    "compiles_total": 18
+   },
+   {
+    "step": 100,
+    "event": "mem_init_trace",
+    "decision": "set",
+    "avail_GB": 140.0,
+    "procs": 13,
+    "compiles_total": 18,
+    "rule": "after_ema",
+    "target": 60,
+    "prev_step": 50,
+    "compiles_prev": 18,
+    "compiles_now": 18,
+    "avail_prev": 140.0,
+    "avail_now": 140.0
+   },
+   {
+    "step": 100,
+    "event": "mem_baseline_set",
+    "baseline_GB": 140.0,
+    "rule": "after_ema",
+    "target": 60,
+    "prev_step": 50,
+    "compiles_prev": 18,
+    "compiles_now": 18,
+    "avail_prev": 140.0,
+    "avail_now": 140.0
+   }
+  ],
+  "v2_events_in_new": []
+ }
+}

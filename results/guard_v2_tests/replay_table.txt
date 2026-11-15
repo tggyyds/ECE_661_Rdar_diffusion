@@ -1,0 +1,52 @@
+run                          seg  start   last ver        first(step,GB)   final(step,GB) rs wait   minDecl(step)  minFloor(step)                       stop  actual / note
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+batch_e1r/runs/j4_tinys_x0cos_s1   0      0  30000 v1            1000,144.83      1000,144.83  0    0     -1.48(1100)       74.83(50)   HOST_MEMORY_DECLINE@1100  v1-ema  
+batch_e1r/runs/j4_tinys_x0cos_s1   0      0  30000 v1-ema        1200,112.96      1200,112.96  0    0      30.0(1200)       74.83(50)                       none  v1-ema  replay == logged baseline
+batch_e1r/runs/j4_tinys_x0cos_s1   0      0  30000 v2            1400,113.35       3400,145.1  3  200    19.53(25900)       74.83(50)                       none  v1-ema  
+batch_e1r/runs/j4_tinys_x0cos_s1   0      0  30000 v2-draft      1400,113.35      3400,145.85  2  200    18.78(25900)       74.83(50)                       none  v1-ema  
+batch_e2/runs/j6_regs_s2       0      0  30000 v1            1000,145.92      1000,145.92  0    0     -1.26(1100)       73.41(50)   HOST_MEMORY_DECLINE@1100  v1-ema  
+batch_e2/runs/j6_regs_s2       0      0  30000 v1-ema         1200,114.6       1200,114.6  0    0      30.0(1200)       73.41(50)                       none  v1-ema  replay == logged baseline
+batch_e2/runs/j6_regs_s2       0      0  30000 v2            1400,114.75       3400,145.9  3  200    19.65(23100)       73.41(50)                       none  v1-ema  
+batch_e2/runs/j6_regs_s2       0      0  30000 v2-draft      1400,114.75       3400,146.7  2  200    18.85(23100)       73.41(50)                       none  v1-ema  
+batch_e2/runs/j4_tinys_x0cos_s2   0      0  30000 v1             1000,146.0       1000,146.0  0    0     -1.38(1100)       72.79(50)   HOST_MEMORY_DECLINE@1100  v1-ema  
+batch_e2/runs/j4_tinys_x0cos_s2   0      0  30000 v1-ema        1200,114.77      1200,114.77  0    0     29.52(1300)       72.79(50)                       none  v1-ema  replay == logged baseline
+batch_e2/runs/j4_tinys_x0cos_s2   0      0  30000 v2            1400,114.77      3400,144.82  2  200    20.04(27800)       72.79(50)                       none  v1-ema  
+batch_e2/runs/j4_tinys_x0cos_s2   0      0  30000 v2-draft      1400,114.77       3400,145.8  2  200    19.06(27800)       72.79(50)                       none  v1-ema  
+batch_e1r/runs/j6_regs_s1      0      0   1100 v1            1000,146.16      1000,146.16  0    0     -0.72(1100)       73.79(50)   HOST_MEMORY_DECLINE@1100  n/a HOST_MEMORY_DECLINE@1100 
+batch_e1r/runs/j6_regs_s1      0      0   1100 v1-ema                  -                -  0                    -       73.79(50)                       none  n/a HOST_MEMORY_DECLINE@1100 
+batch_e1r/runs/j6_regs_s1      0      0   1100 v2                      -                -  0                    -       73.79(50)                       none  n/a HOST_MEMORY_DECLINE@1100 
+batch_e1r/runs/j6_regs_s1      0      0   1100 v2-draft                -                -  0                    -       73.79(50)                       none  n/a HOST_MEMORY_DECLINE@1100 
+batch_e1r/runs/j6_regs_s1      1   1100  30000 v1            2100,146.21      2100,146.21  0    0    21.26(27900)   117.47(27900)                       none  v1-ema  
+batch_e1r/runs/j6_regs_s1      1   1100  30000 v1-ema        2200,146.21      2200,146.21  0  100    21.26(27900)   117.47(27900)                       none  v1-ema  replay == logged baseline
+batch_e1r/runs/j6_regs_s1      1   1100  30000 v2            2400,146.21      4400,146.21  0  300    21.26(27900)   117.47(27900)                       none  v1-ema  
+batch_e1r/runs/j6_regs_s1      1   1100  30000 v2-draft      2400,146.21      4400,146.67  1  300     20.8(27900)   117.47(27900)                       none  v1-ema  
+batch_d2/runs/j6_regs_s0       0      0   6300 v1            1000,145.64      1000,145.64  0    0     -6.54(6300)        73.6(50)   HOST_MEMORY_DECLINE@6300  n/a HOST_MEMORY_DECLINE@6300 
+batch_d2/runs/j6_regs_s0       0      0   6300 v1-ema        1200,117.44      1200,117.44  0    0     21.66(6300)        73.6(50)                       none  n/a HOST_MEMORY_DECLINE@6300 
+batch_d2/runs/j6_regs_s0       0      0   6300 v2            1400,117.48      3400,144.98  3  200     -5.88(6300)        73.6(50)   HOST_MEMORY_DECLINE@6300  n/a HOST_MEMORY_DECLINE@6300 
+batch_d2/runs/j6_regs_s0       0      0   6300 v2-draft      1400,117.48      3400,146.03  2  200     -6.93(6300)        73.6(50)   HOST_MEMORY_DECLINE@6300  n/a HOST_MEMORY_DECLINE@6300 
+batch_d2/runs/j6_regs_s0       1   6300  30000 v1            7300,146.39      7300,146.39  0    0    21.03(19900)   117.42(19900)                       none  v1  
+batch_d2/runs/j6_regs_s0       1   6300  30000 v1-ema        7400,146.37      7400,146.37  0  100    21.05(19900)   117.42(19900)                       none  v1  
+batch_d2/runs/j6_regs_s0       1   6300  30000 v2            7900,139.74      9900,140.43  2  600    26.99(19900)   117.42(19900)                       none  v1  
+batch_d2/runs/j6_regs_s0       1   6300  30000 v2-draft      7900,139.74      9900,141.24  2  600    26.18(19900)   117.42(19900)                       none  v1  
+batch_d2/runs/j8_tinyl_x0cos_s0   0      0  30000 v1            1000,145.88      1000,145.88  0    0     14.61(1400)      103.95(50)                       none  v1  
+batch_d2/runs/j8_tinyl_x0cos_s0   0      0  30000 v1-ema        1200,130.54      1200,130.54  0    0     29.95(1400)      103.95(50)                       none  v1  
+batch_d2/runs/j8_tinyl_x0cos_s0   0      0  30000 v2            1400,130.76      3400,144.77  3  200    19.19(19400)      103.95(50)                       none  v1  
+batch_d2/runs/j8_tinyl_x0cos_s0   0      0  30000 v2-draft      1400,130.76      3400,145.68  2  200    18.28(19400)      103.95(50)                       none  v1  
+runs/j4_tinys_x0cos_s0         0      0        -        no memory telemetry in this segment (older code)
+runs/j4_tinys_x0cos_s0         1  15000  17600 v1           16000,121.11     16000,121.11  0    0   -53.45(17600)    17.66(17600)  HOST_MEMORY_DECLINE@17600  v1 HOST_MEMORY_DECLINE@17600 
+runs/j4_tinys_x0cos_s0         1  15000  17600 v1-ema       16100,121.23     16100,121.23  0  100   -53.57(17600)    17.66(17600)  HOST_MEMORY_DECLINE@17600  v1 HOST_MEMORY_DECLINE@17600 
+runs/j4_tinys_x0cos_s0         1  15000  17600 v2           16300,121.23                -  0  300   -53.57(17600)    17.66(17600)  HOST_MEMORY_DECLINE@17600  v1 HOST_MEMORY_DECLINE@17600 
+runs/j4_tinys_x0cos_s0         1  15000  17600 v2-draft     16300,121.23                -  1  300   -53.65(17600)    17.66(17600)  HOST_MEMORY_DECLINE@17600  v1 HOST_MEMORY_DECLINE@17600 
+runs/j4_tinys_x0cos_s0         2  17600  30000 v1           18600,147.21     18600,147.21  0    0    20.51(29900)   117.72(29900)                       none  v1  
+runs/j4_tinys_x0cos_s0         2  17600  30000 v1-ema       18700,147.45     18700,147.45  0  100    20.27(29900)   117.72(29900)                       none  v1  
+runs/j4_tinys_x0cos_s0         2  17600  30000 v2           18900,147.59     20900,147.59  0  300    20.13(29900)   117.72(29900)                       none  v1  
+runs/j4_tinys_x0cos_s0         2  17600  30000 v2-draft     18900,147.59     20900,149.08  2  300    18.64(29900)   117.72(29900)                       none  v1  
+batch_d/runs/j6_regs_s0        0      0   6300 v1            1000,145.64      1000,145.64  0    0     -6.54(6300)        73.6(50)   HOST_MEMORY_DECLINE@6300  v1 HOST_MEMORY_DECLINE@6300 
+batch_d/runs/j6_regs_s0        0      0   6300 v1-ema        1200,117.44      1200,117.44  0    0     21.66(6300)        73.6(50)                       none  v1 HOST_MEMORY_DECLINE@6300 
+batch_d/runs/j6_regs_s0        0      0   6300 v2            1400,117.48      3400,144.98  3  200     -5.88(6300)        73.6(50)   HOST_MEMORY_DECLINE@6300  v1 HOST_MEMORY_DECLINE@6300 
+batch_d/runs/j6_regs_s0        0      0   6300 v2-draft      1400,117.48      3400,146.03  2  200     -6.93(6300)        73.6(50)   HOST_MEMORY_DECLINE@6300  v1 HOST_MEMORY_DECLINE@6300 
+batch_e1/runs/j6_regs_s1       0      0   1100 v1            1000,146.16      1000,146.16  0    0     -0.72(1100)       73.79(50)   HOST_MEMORY_DECLINE@1100  v1 HOST_MEMORY_DECLINE@1100 
+batch_e1/runs/j6_regs_s1       0      0   1100 v1-ema                  -                -  0                    -       73.79(50)                       none  v1 HOST_MEMORY_DECLINE@1100 
+batch_e1/runs/j6_regs_s1       0      0   1100 v2                      -                -  0                    -       73.79(50)                       none  v1 HOST_MEMORY_DECLINE@1100 
+batch_e1/runs/j6_regs_s1       0      0   1100 v2-draft                -                -  0                    -       73.79(50)                       none  v1 HOST_MEMORY_DECLINE@1100 
+wrote /home/yt250/ece661/results/guard_v2_tests/replay.csv

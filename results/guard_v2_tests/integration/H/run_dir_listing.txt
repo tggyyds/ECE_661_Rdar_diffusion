@@ -1,0 +1,11 @@
+total 66860
+drwxr-xr-x 2 yt250 ldapusers     4096 Nov 15 01:09 .
+drwxr-xr-x 8 yt250 ldapusers     4096 Nov 15 00:13 ..
+-rw-r--r-- 1 yt250 ldapusers 34110497 Nov 15 01:08 ckpt_final.pt
+-rw-r--r-- 1 yt250 ldapusers 34111765 Nov 15 01:08 ckpt_latest.pt
+-rw-r--r-- 1 yt250 ldapusers     2822 Nov 15 01:01 early_checks.json
+-rw-r--r-- 1 yt250 ldapusers     1272 Nov 15 01:09 final_metrics.json
+-rw-r--r-- 1 yt250 ldapusers     5364 Nov 15 01:09 run_meta.json
+-rw-r--r-- 1 yt250 ldapusers    14707 Nov 15 01:09 train_log.jsonl
+-rw-r--r-- 1 yt250 ldapusers    94652 Nov 15 01:01 val_step000100.csv
+-rw-r--r-- 1 yt250 ldapusers    94685 Nov 15 01:09 val_step000120.csv

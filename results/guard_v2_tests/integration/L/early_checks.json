@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "ae_frozen_requires_grad_false": {
+      "ok": true,
+      "detail": "AE parameters"
+    },
+    "same_ae_and_preprocessing_train_val": {
+      "ok": true,
+      "detail": {
+        "ae_sha256": "af7fcd9fdc37c0078ae92e66f15c2262497f434c625593fdd64a7c68f6046e2e",
+        "targets": "latent cache"
+      }
+    },
+    "latent_rows_mask": {
+      "ok": true,
+      "detail": {
+        "rows_in_band": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "obs_mask_changes_geometry_loss": {
+      "ok": true,
+      "detail": {
+        "bce_masked": 3.3508143424987793,
+        "bce_all_pixels": 3.0184261798858643,
+        "valid_frac": 0.19392681121826172
+      }
+    }
+  }
+}
