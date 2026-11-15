@@ -1,6 +1,6 @@
 {
   "status": "FROZEN for final test (validation-selected); NOT a test lock - TEST_LOCK.json does not exist",
-  "frozen_at_git": "d5cc348291b3742c53c8526120695ad526fbeaed",
+  "frozen_at_git": "287be04e0fe42102f69a76424f3c6faeaa1b0561",
   "split": {
     "test_sequences": 8,
     "test_frames_before_duplicate_exclusion": 7882,
