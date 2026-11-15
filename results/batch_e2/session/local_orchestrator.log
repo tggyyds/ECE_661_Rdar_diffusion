@@ -1,0 +1,153 @@
+2026-11-14T20:58:20Z E1R orchestrator gone
+2026-11-14T20:58:20Z session B had no capacity -> C runs both models, 7 h
+2026-11-14T20:58:20Z ZONE europe-west4-a: request
+    Reserves $9.45: ct6e-standard-1t (flex-start) at $1.35/h for 7 h. Your group has $100.78 left after this, of $150.
+    Id:       75184983d79294d3
+    State:    pending
+2026-11-14T21:02:07Z SSH_READY 75184983d79294d3 europe-west4-a
+2026-11-14T21:02:08Z broker deadline 2026-11-15T04:08:21Z; local hard stop 2026-11-15T04:02:21Z
+BD_START 2026-11-14T21:02:12Z git=e3254ad deadline_in_s=24300
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok (j6_regs_s2 j4_tinys_x0cos_s2) seed=2 resume_rs=0 only=both hours=7
+2026-11-14T21:02:17Z LAUNCHED
+2026-11-14T21:02:18Z | BD_START 2026-11-14T21:02:12Z git=e3254ad deadline_in_s=24300
+2026-11-14T21:11:33Z | BD_START 2026-11-14T21:02:12Z git=e3254ad deadline_in_s=24300 STAGED 2026-11-14T21:10:46Z left_s=23786 J6_START 2026-11-14T21:10:47Z seed=2 max_hours=3.607
+2026-11-14T21:11:35Z progress: j6_regs_s2 None None None
+2026-11-14T21:21:53Z progress: j6_regs_s2 1000 0.2538468861579895 145.92
+2026-11-14T21:32:11Z progress: j6_regs_s2 2500 0.2718958783149719 145.68
+2026-11-14T21:42:29Z progress: j6_regs_s2 4800 0.26506720542907714 138.4
+2026-11-14T21:52:47Z progress: j6_regs_s2 6800 0.26753911733627317 137.32
+2026-11-14T22:03:05Z progress: j6_regs_s2 8900 0.2659072780609131 136.7
+2026-11-14T22:13:23Z progress: j6_regs_s2 11100 0.27677708625793457 136.8
+2026-11-14T22:23:41Z progress: j6_regs_s2 13300 0.26065185308456423 137.07
+2026-11-14T22:33:59Z progress: j6_regs_s2 15400 0.2655163669586182 137.48
+2026-11-14T22:44:17Z progress: j6_regs_s2 17600 0.6611106252670288 136.45
+2026-11-14T22:54:35Z progress: j6_regs_s2 19900 0.2630359697341919 136.71
+2026-11-14T23:04:54Z progress: j6_regs_s2 22100 0.2685804319381714 139.65
+2026-11-14T23:15:13Z progress: j6_regs_s2 24300 0.2662098121643066 137.55
+2026-11-14T23:25:31Z progress: j6_regs_s2 26400 0.2641658997535706 137.61
+2026-11-14T23:35:49Z progress: j6_regs_s2 28600 0.2788033962249756 137.98
+2026-11-14T23:43:00Z | STAGED 2026-11-14T21:10:46Z left_s=23786 J6_START 2026-11-14T21:10:47Z seed=2 max_hours=3.607 J6_TRAIN_RC=0 2026-11-14T23:42:59Z left_s=14653
+2026-11-14T23:44:02Z | KEPT j6_regs_s2 ckpt_final.pt 7dfe2d980457be2383fbf99e94468bb6ab2fcddca0daea29080db6f9fd54865f LAST_STEP j6_regs_s2 {"step": 30000, "final_val": {"regression": {"OR_IoU_micro": 0.9275692512087882, "OR_CD": 0.2267178185964262, "OR_F025": 0.7282035600813319, "OR_HD95": 0.8555577699569847, "range_MAE_m": 0.52373103176 EVAL_START regs_s2_val512 2026-11-14T23:43:52Z left_s=14600
+2026-11-14T23:46:06Z | EVAL_START regs_s2_val512 2026-11-14T23:43:52Z left_s=14600 EVAL_RC regs_s2_val512=0 2026-11-14T23:45:19Z J4_START 2026-11-14T23:45:31Z seed=2 max_hours=3.695
+2026-11-14T23:46:07Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 None None None
+2026-11-14T23:56:26Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 1000 0.25014864683151244 146.0
+2026-11-15T00:06:44Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 2500 0.259788966178894 144.38
+2026-11-15T00:17:02Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 3600 0.26260226249694824 136.81
+2026-11-15T00:27:20Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 5700 0.2593155026435852 136.48
+2026-11-15T00:37:38Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 7900 0.25700639963150024 135.44
+2026-11-15T00:47:56Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 10100 0.7433045625686645 137.85
+2026-11-15T00:58:14Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 12500 0.25601453065872193 136.14
+2026-11-15T01:08:32Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 14700 0.2560157561302185 136.46
+2026-11-15T01:18:50Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 16900 0.25689843177795413 136.1
+2026-11-15T01:29:08Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 19100 0.2614927816390991 135.46
+2026-11-15T01:39:26Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 21300 0.2714011859893799 135.19
+2026-11-15T01:49:44Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 23500 0.2560530972480774 135.49
+2026-11-15T02:00:02Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 25700 0.25712266206741335 135.54
+2026-11-15T02:10:21Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 28000 0.2549415135383606 136.07
+2026-11-15T02:20:37Z | EVAL_RC regs_s2_val512=0 2026-11-14T23:45:19Z J4_START 2026-11-14T23:45:31Z seed=2 max_hours=3.695 J4_TRAIN_RC=0 2026-11-15T02:20:08Z left_s=5224
+2026-11-15T02:20:39Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 30000 0.2596584939956665 135.95
+2026-11-15T02:21:40Z | KEPT j4_tinys_x0cos_s2 ckpt_final.pt b1d9477aacb9bbcafeadc66e038300148583f1302e67acfe7e2226c780440539 LAST_STEP j4_tinys_x0cos_s2 {"step": 30000, "final_val": {"ddim1": {"OR_IoU_micro": 0.9369412066483365, "OR_CD": 0.22056173265339107, "OR_F025": 0.7419018829577031, "OR_HD95": 0.862726511969407, "range_MAE_m": 0.469733208665275, EVAL_START tinys_s2_val512 2026-11-15T02:21:03Z left_s=5169
+2026-11-15T02:25:47Z | LAST_STEP j4_tinys_x0cos_s2 {"step": 30000, "final_val": {"ddim1": {"OR_IoU_micro": 0.9369412066483365, "OR_CD": 0.22056173265339107, "OR_F025": 0.7419018829577031, "OR_HD95": 0.862726511969407, "range_MAE_m": 0.469733208665275, EVAL_START tinys_s2_val512 2026-11-15T02:21:03Z left_s=5169 EVAL_RC tinys_s2_val512=0 2026-11-15T02:25:36Z
+2026-11-15T02:26:49Z | EVAL_START tinys_s2_val512 2026-11-15T02:21:03Z left_s=5169 EVAL_RC tinys_s2_val512=0 2026-11-15T02:25:36Z EVAL_START regs_s2_valfull 2026-11-15T02:25:48Z left_s=4884
+2026-11-15T02:30:57Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 30000 0.2596584939956665 135.95
+2026-11-15T02:35:04Z | EVAL_START regs_s2_valfull 2026-11-15T02:25:48Z left_s=4884 EVAL_RC regs_s2_valfull=0 2026-11-15T02:34:15Z EVAL_START tinys_s2_valfull 2026-11-15T02:34:26Z left_s=4366
+2026-11-15T02:41:16Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 30000 0.2596584939956665 135.95
+2026-11-15T02:51:34Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 30000 0.2596584939956665 135.95
+2026-11-15T02:54:39Z | EVAL_START tinys_s2_valfull 2026-11-15T02:34:26Z left_s=4366 EVAL_RC tinys_s2_valfull=0 2026-11-15T02:54:18Z EVAL_START regs_s2_val512_controls 2026-11-15T02:54:32Z left_s=3160
+2026-11-15T02:58:46Z | EVAL_START regs_s2_val512_controls 2026-11-15T02:54:32Z left_s=3160 EVAL_RC regs_s2_val512_controls=0 2026-11-15T02:58:10Z EVAL_START tinys_s2_val512_controls 2026-11-15T02:58:19Z left_s=2933
+2026-11-15T03:01:53Z progress: j6_regs_s2 30000 0.26677752017974854 136.85 j4_tinys_x0cos_s2 30000 0.2596584939956665 135.95
+2026-11-15T03:02:54Z | EVAL_RC tinys_s2_val512_controls=0 2026-11-15T03:01:57Z BD_END 2026-11-15T03:02:07Z left_s=2705 BD_DONE 2026-11-15T03:02:10Z elapsed_s=21598
+2026-11-15T03:05:06Z CKPT_FETCHED runs/j6_regs_s2/ckpt_final.pt 7dfe2d980457be2383fbf99e94468bb6ab2fcddca0daea29080db6f9fd54865f
+2026-11-15T03:05:22Z CKPT_FETCHED runs/j4_tinys_x0cos_s2/ckpt_final.pt b1d9477aacb9bbcafeadc66e038300148583f1302e67acfe7e2226c780440539
+/home/yt250/ece661/results/batch_e2:
+regs_s2_val512
+regs_s2_val512_controls
+regs_s2_valfull
+runs
+session
+tinys_s2_val512
+tinys_s2_val512_controls
+tinys_s2_valfull
+
+/home/yt250/ece661/results/batch_e2/regs_s2_val512:
+eval_meta.json
+gallery_regression_correct.npz
+per_frame_regression_correct.csv
+summary.json
+
+/home/yt250/ece661/results/batch_e2/regs_s2_val512_controls:
+eval_meta.json
+per_frame_regression_shuffle.csv
+per_frame_regression_zero.csv
+summary.json
+
+/home/yt250/ece661/results/batch_e2/regs_s2_valfull:
+eval_meta.json
+per_frame_regression_correct.csv
+summary.json
+
+/home/yt250/ece661/results/batch_e2/runs:
+j4_tinys_x0cos_s2
+j6_regs_s2
+
+/home/yt250/ece661/results/batch_e2/runs/j4_tinys_x0cos_s2:
+early_checks.json
+final_metrics.json
+run_meta.json
+train_log.jsonl
+val_step002500.csv
+val_step005000.csv
+val_step007500.csv
+val_step010000.csv
+val_step012500.csv
+val_step015000.csv
+val_step017500.csv
+val_step020000.csv
+val_step022500.csv
+val_step025000.csv
+val_step027500.csv
+val_step030000.csv
+
+/home/yt250/ece661/results/batch_e2/runs/j6_regs_s2:
+early_checks.json
+final_metrics.json
+run_meta.json
+train_log.jsonl
+val_step002500.csv
+val_step005000.csv
+val_step007500.csv
+val_step010000.csv
+val_step012500.csv
+val_step015000.csv
+J6_TRAIN_RC=0 2026-11-14T23:42:59Z left_s=14653
+KEPT j6_regs_s2 ckpt_step10000.pt 6be1992ca334df6b056084f8a2b673ad183559b2d05fa9cc75073e0a9f16ad1f
+KEPT j6_regs_s2 ckpt_step15000.pt 9a67eb144aef1d2a8157ccda2b2ae4316ab6409c46b7893c29d9468f9bfa8575
+KEPT j6_regs_s2 ckpt_step20000.pt fa593000833269bb6de65ecc08b3630837f8a59c8e4a24159bc6e390112edf97
+KEPT j6_regs_s2 ckpt_step25000.pt 172703c0eb0e5a7f0382f5de4aa4e2949300468b05f22c82798777f10380acff
+KEPT j6_regs_s2 ckpt_step30000.pt 4def0b63bcb05bc48622e172e9fe449fe4c4fda01c42b7182f669ea490908388
+KEPT j6_regs_s2 ckpt_step5000.pt e8fbb44164240587cabbf0a0b20837c24ec9c5d40e766c994099344a8ccd07e0
+KEPT j6_regs_s2 ckpt_final.pt 7dfe2d980457be2383fbf99e94468bb6ab2fcddca0daea29080db6f9fd54865f
+LAST_STEP j6_regs_s2 {"step": 30000, "final_val": {"regression": {"OR_IoU_micro": 0.9275692512087882, "OR_CD": 0.2267178185964262, "OR_F025": 0.7282035600813319, "OR_HD95": 0.8555577699569847, "range_MAE_m": 0.52373103176
+EVAL_RC regs_s2_val512=0 2026-11-14T23:45:19Z
+J4_TRAIN_RC=0 2026-11-15T02:20:08Z left_s=5224
+KEPT j4_tinys_x0cos_s2 ckpt_step10000.pt c5e9234238a65aa86331687be6f1d1246e9e85ee5194bf78816839a0bf07aff7
+KEPT j4_tinys_x0cos_s2 ckpt_step15000.pt f476d681326c2a760aefd2bf3d746da6d100122b8fc64f04b6f64eaebc060f03
+KEPT j4_tinys_x0cos_s2 ckpt_step20000.pt 95dc227cb0cadb2861612e683227f7df542c835b24fbe61e15b0a53facfdcff0
+KEPT j4_tinys_x0cos_s2 ckpt_step25000.pt 1a982e0b914b2f84ae30d6f2049aaec31ac448a12ec853979542770d975c029e
+KEPT j4_tinys_x0cos_s2 ckpt_step30000.pt ef0a473ad99813c0a956c4797099e79f2c06a4c27de39bfd6888eecfc9861191
+KEPT j4_tinys_x0cos_s2 ckpt_step5000.pt 5ee251af6468ebfc0601b9b21e0e9a355b69319b1e1182405aa015acc1e55be8
+KEPT j4_tinys_x0cos_s2 ckpt_final.pt b1d9477aacb9bbcafeadc66e038300148583f1302e67acfe7e2226c780440539
+LAST_STEP j4_tinys_x0cos_s2 {"step": 30000, "final_val": {"ddim1": {"OR_IoU_micro": 0.9369412066483365, "OR_CD": 0.22056173265339107, "OR_F025": 0.7419018829577031, "OR_HD95": 0.862726511969407, "range_MAE_m": 0.469733208665275,
+EVAL_RC tinys_s2_val512=0 2026-11-15T02:25:36Z
+EVAL_RC regs_s2_valfull=0 2026-11-15T02:34:15Z
+EVAL_RC tinys_s2_valfull=0 2026-11-15T02:54:18Z
+EVAL_RC regs_s2_val512_controls=0 2026-11-15T02:58:10Z
+EVAL_RC tinys_s2_val512_controls=0 2026-11-15T03:01:57Z
+BD_END 2026-11-15T03:02:07Z left_s=2705
+BD_DONE 2026-11-15T03:02:10Z elapsed_s=21598
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-15T03:07:00Z CLOSED 75184983d79294d3 -> ended 2026-11-15T03:06:50.872712+00:00
+SESSION 75184983d79294d3 europe-west4-a ended 6.08 8.2125 2026-11-15T03:06:50.872712+00:00
+2026-11-15T03:07:01Z BATCH_D_SESSION_COMPLETE zone=europe-west4-a
+2026-11-15T03:07:01Z E2_RS_DONE rc=0

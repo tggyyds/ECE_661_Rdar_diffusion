@@ -8,11 +8,11 @@
     "figures/data/F25_*"
   ],
   "data_files": {
-    "figures/data/F26_per_seed.csv": "978c8f765558cb4163b87cf9d30a29851de5a022e0132d006b6503a0a814708e",
-    "figures/data/F26_per_sequence.csv": "d9260162861f946366113e2925e1c4061c662598ed414922f960f28b24237dcb",
-    "figures/data/F26_tests.csv": "886edde9243b3ef58c543c35353d5e8f1631a1fb2439ef664fc956ec18a708d0",
-    "figures/data/F26_verdict.json": "aa5ce397208230fc97d9434f44b4a5ae50c16a04cfd79782ac57d9eca8de3331",
-    "figures/data/F26_unc_frames.npz": "7aa87fc27800315c8654eae4ec06d0188dbdccf55753e99c68632385e470ddfe"
+    "figures/data/F26_per_seed.csv": "96dd2fed6c6203a2cf5cebf9d35db23905174dae26a2ee4e21474af8aba4b892",
+    "figures/data/F26_per_sequence.csv": "d0816c6bd627b143a7b907cf02da755ae172fc33c1fdab61d4f0122790317bea",
+    "figures/data/F26_tests.csv": "f6380ca9fecc4255a0172fc573eb155e7569d8d3aa90c527b67801027cdb39a0",
+    "figures/data/F26_verdict.json": "39b709631c5ac6cb760fd1442cc4eecb21bfc5dae5f71031fb7933267da00512",
+    "figures/data/F26_unc_frames.npz": "50945a97e3b56e21a3b8a0482c4337f8cee1aa8f365ec3400fa23806004be2d9"
   },
   "outputs": [
     "figures/out/F26_claim_c_full_validation.pdf",
@@ -21,6 +21,6 @@
   ],
   "script": "figures/scripts/F26_claim_c_full_validation.py",
   "plot_params": {},
-  "git_sha": "1edc806",
-  "created_utc": "2026-11-14T23:03:54Z"
+  "git_sha": "bca1cf1",
+  "created_utc": "2026-11-15T03:52:45Z"
 }

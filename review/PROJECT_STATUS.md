@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-14 23:30 UTC (E1 recovery complete: Regression-S s1 and Tiny-S s1 to 30k in one session, $7.97, no guard event; seed-1 evaluations and Claim C CPU done; Claim C still Supported, provisional 2/3 seeds. E2 (seed 2) approved 2026-11-14 and running: session 75184983, europe-west4-a).
+Last update: 2026-11-15 04:30 UTC (E2 complete: Regression-S s2 and Tiny-S s2 to 30k in one session, $8.21, no guard event; seed-2 evaluations and Claim C CPU done; **Claim C final: Supported, 3 of 3 seeds** (validation only). No sessions open; no paid work planned).
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,7 @@ Last update: 2026-11-14 23:30 UTC (E1 recovery complete: Regression-S s1 and Tin
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- **E2 (seed 2), session 75184983** (flex v6e-1, europe-west4-a, SSH 21:02 UTC 2026-11-14; quote $9.45; local hard stop 04:02 UTC 15 Nov): Regression-S s2 → 30k, then Tiny-S s2 → 30k, then evaluations. Code `e3254ad` (training code identical to `afbfbef`). The parallel split (session B, Tiny-S s2 alone) found no capacity ($0), so the approved one-session fallback is running.
+- Nothing. No open sessions (E2 session 75184983 ended 03:06:50 UTC 15 Nov, ended_at recorded).
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -34,7 +34,8 @@ Last update: 2026-11-14 23:30 UTC (E1 recovery complete: Regression-S s1 and Tin
   - Each extra DDIM step adds ≈ 8.5 ms.
 - **DDIM diagnostic (F23):** more steps make geometry monotonically worse (DDIM-10: OR-CD +0.020 m, ΔF −0.040), and η 1 does not help. Use DDIM-1.
   - CPU follow-up: on the 6 supervised latent rows, the x0 error rises with every step (0.546 → 0.743 at DDIM-5); the earlier falling all-row error came from unsupervised rows.
-- **Claim C, seeds 0 + 1 (CPU, frozen protocol; review/CLAIM_C_REPORT.md, F26): Supported — PROVISIONAL (2 of 3 seeds).** Pooled BR-MAE Tiny-S DDIM-1 − Regression-S −0.050 m [−0.089, −0.017] (both seeds −0.050 / −0.051; ≈ the general range-MAE gain, so probably not boundary-specific); uncertainty ρ 0.429 [0.406, 0.454], AUSE ratio 0.462 [0.432, 0.497], 0 invalid frames; OR-CD −0.0043 [−0.0091, +0.0005] and OR-HD95 n.s. (not equivalence). Robust to Holm / Bonferroni.
+- **Claim C, seeds 0 + 1 + 2 (CPU, frozen protocol; review/CLAIM_C_REPORT.md, F26): Supported (final, 3 of 3 seeds; validation only).** Pooled BR-MAE Tiny-S DDIM-1 − Regression-S −0.055 m [−0.091, −0.023] (seeds −0.050 / −0.051 / −0.065; ≈ the general range-MAE gain, so probably not boundary-specific); uncertainty ρ 0.429 [0.406, 0.455], AUSE ratio 0.462 [0.432, 0.496], 0 invalid frames; OR-CD −0.0054 [−0.0118, +0.0005] (p 0.073) and OR-HD95 n.s. (not equivalence). Robust to Holm / Bonferroni. DDIM-5 is worse than regression at boundaries.
+- **E2 seed 2 (BATCH_E2_REPORT, F25):** held-out τ\* OR-CD Regression-S 0.2309, Tiny-S DDIM-1 0.2235 (diff −0.0075 [−0.0133, −0.0016]). Pooled over 3 seeds Tiny-S DDIM-1 is better on OR-F (+0.012), OR-IoU (+0.007), range MAE (−0.051), UPF (−0.023); OR-CD and HD95 n.s. Regression-S reproduces across seeds; Tiny-S s0 is the weakest Tiny-S seed (s1, s2 better on OR-CD/HD95/range MAE; s0 also used the non-capturable optimizer path).
 - **E1 seed 1 (BATCH_E1_REPORT §5, F25):** held-out τ\* OR-CD Regression-S 0.2338, Tiny-S DDIM-1 0.2276; Tiny-S better on OR-F, OR-IoU, range MAE, UPF (both seeds and pooled); OR-CD pooled −0.0043 [−0.0098, +0.0007] n.s.; HD95 n.s. Seed 0 vs 1: Regression-S reproduces; Tiny-S s1 slightly better than s0 (OR-CD −0.003, CI excludes 0).
 - **Batch D2 (F24, validation, 1 seed each; BATCH_D_REPORT §7):**
   - **Regression-S vs Tiny-S: no significant difference on Chamfer or HD95 (not evidence of equivalence; no equivalence margin defined).** Held-out OR-CD 0.2334 vs 0.2309, diff +0.0025 [−0.0009, +0.0048]; HD95 diff +0.001 [−0.036, +0.027]. **No diffusion advantage on Chamfer/HD95 at seed 0; no diffusion benefit is claimed. Claim C is still undecided** (its boundary-region and uncertainty arms and seeds 1–2 are pending). Tiny-S DDIM-1 is slightly better on OR-F (+0.008), range MAE (−8 %) and UPF.
@@ -48,9 +49,8 @@ Last update: 2026-11-14 23:30 UTC (E1 recovery complete: Regression-S s1 and Tin
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
 ## Next (no paid work without approval)
-1. When E2 ends: fetch s2 checkpoints, `results/claim_c/run_s2.sh` (CPU), rebuild F25/F26 → final 3-seed Claim C verdict; E2 report. No further paid jobs without approval.
-2. Guard-timing limitation found in E1R/E2 (baseline can be set while EMA-compile memory is still held, ≈ 32 GB less sensitive; BATCH_E1_REPORT §5.1). A fix would be another post-hoc change and needs your approval; not applied.
-3. CPU work (free): temporal-3 loader, report writing. (B0 CFAR done 2026-11-13: held-out OR-CD 0.694, OR-F 0.306; review/B0_REPORT.md.)
+1. CPU work (free): report writing (final write-up from F22–F26 and the gate/batch reports), temporal-3 loader if wanted. (B0 CFAR done 2026-11-13: held-out OR-CD 0.694, OR-F 0.306; review/B0_REPORT.md.)
+2. Guard-timing limitation (seen in Tiny-S s1, Regression-S s2, Tiny-S s2: baseline set while EMA-compile memory is still held, ≈ 32 GB less sensitive; BATCH_E1_REPORT §5.1, BATCH_E2_REPORT §2). A fix would be another post-hoc change and needs your approval; not applied.
 
 ## Blockers / risks
 - **Flex capacity is uneven:**
@@ -78,12 +78,12 @@ Last update: 2026-11-14 23:30 UTC (E1 recovery complete: Regression-S s1 and Tin
 | Batch D2 (Regression-S 6.3k → 30k, Tiny-L 30k, evaluations; 19 failed requests $0) | 7.90 |
 | Batch E1 (Regression-S s1 to 1.1k, guard stop) | 0.61 |
 | E1 recovery (Regression-S s1 1.1k → 30k, Tiny-S s1 30k, evaluations; 2 failed requests $0) | 7.97 |
-| E2 (seed 2; running; 2 failed session-B requests $0) | running (quote 9.45) |
-| **Total spent (our sessions, ended)** | **29.37**. Broker group balance: $100.78 after the open E2 quote; $10.40 of group spend fell in windows without our sessions (probably other group members; budget/RECONCILIATION.md) |
+| E2 (Regression-S s2 30k, Tiny-S s2 30k, evaluations; 2 failed session-B requests $0) | 8.21 |
+| **Total spent (our sessions, ended)** | **37.58**. Broker group balance: ≈ $102.0 estimated ($100.78 after the E2 quote + unused $1.24; confirmed at the next quote); $10.40 of group spend fell in windows without our sessions (probably other group members; budget/RECONCILIATION.md) |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Whether to amend the guard-timing rule (BATCH_E1_REPORT §5.1) for any future run. Not needed for E2, which is already running under the approved rule.
+1. Whether to amend the guard-timing rule (BATCH_E1_REPORT §5.1) for any future run.
 2. Paid work after E2: none planned; needs approval. TA contact declined.

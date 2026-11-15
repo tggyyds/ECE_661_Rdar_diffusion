@@ -10,10 +10,10 @@
     "results/batch_e2*/*"
   ],
   "data_files": {
-    "figures/data/F25_per_seed.csv": "990917687669a2db3354a85760fc7d166360969277d8db986e354919f9d82987",
-    "figures/data/F25_across_seeds.csv": "b045ffaedc00f6c2ebd43536416a06112afea53d375b63321471beadbdefb852",
-    "figures/data/F25_paired_diff.csv": "e04e63523b57cfeaca1e0eb2205e297cef58c97ea2a7b8841933c7b1cbfc7d5b",
-    "figures/data/F25_tau.json": "44ebd0ad4e6a514ed1f82557430933d8f6c616434f10a8d5a488cd48082109db"
+    "figures/data/F25_per_seed.csv": "fa22a33b329987dc3532d42ed0763361a7614dd455adc0d51089b76bce94782e",
+    "figures/data/F25_across_seeds.csv": "2335f93636210d3526fb95df82de4a96e32e637cc9c40d65ce08ea37cab13fd7",
+    "figures/data/F25_paired_diff.csv": "497e5f58437bfd9b21a8c7b7a1c9748b4e8e0f29266fd8c4aadc42b2330c79d0",
+    "figures/data/F25_tau.json": "c80218ef1a8593ce1403dc1675d93cd0c564bdeb44dc4ff989111832bc4dc719"
   },
   "outputs": [
     "figures/out/F25_claim_c_seeds_validation.pdf",
@@ -22,6 +22,6 @@
   ],
   "script": "figures/scripts/F25_claim_c_seeds_validation.py",
   "plot_params": {},
-  "git_sha": "1edc806",
-  "created_utc": "2026-11-14T23:03:45Z"
+  "git_sha": "bca1cf1",
+  "created_utc": "2026-11-15T03:52:31Z"
 }

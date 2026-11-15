@@ -38,3 +38,8 @@
 - **One new unexplained increase: +$2.93** between 2026-11-13 18:45 and 2026-11-14 15:00 UTC. In that window our only requests (E1R pass 1) failed with `ended_at` recorded and $0. As before, this is most likely other group members' compute; it cannot be verified from our account.
 - **E1R is fully explained:** the group balance moved by exactly our session's cost ($7.965), so the gap stayed at $10.40.
 - **Unexplained total: $10.40** ($5.24 + $2.23 + $2.93). The ledger stays our own record (now **$29.37**). Budget decisions keep using the broker balance: **$100.78 after the open E2 quote** (≈ $110.2 before it).
+
+## Update 2026-11-15 (after the E2 session)
+- E2 session C (75184983) ran 6.08 h, est. cost **$8.2125** (quote $9.45). Ledger total is now **$37.58**.
+- No new broker quote has been requested since, so the gap cannot be re-checked yet. The CLI has no balance command.
+- **Estimated group balance:** $100.78 + 9.45 − 8.21 ≈ **$102.0**, assuming no other group spend since 20:58 UTC on 14 Nov. The next reservation's "left after" value will confirm or correct this, and this table will then be extended.
