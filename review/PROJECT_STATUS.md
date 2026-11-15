@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-15 04:30 UTC (E2 complete: Regression-S s2 and Tiny-S s2 to 30k in one session, $8.21, no guard event; seed-2 evaluations and Claim C CPU done; **Claim C final: Supported, 3 of 3 seeds** (validation only). No sessions open; no paid work planned).
+Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the final test; test protocol prepared, NOT executed; test split locked. Claim C: Supported on validation (3 seeds). Guard v2 prepared and CPU-tested for future runs.)
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -15,7 +15,15 @@ Last update: 2026-11-15 04:30 UTC (E2 complete: Regression-S s2 and Tiny-S s2 to
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No open sessions (E2 session 75184983 ended 03:06:50 UTC 15 Nov, ended_at recorded).
+- Nothing. No open sessions. No training, no paid sessions, no test access authorized.
+
+## Final-test readiness (2026-11-15)
+- Final validation package: review/FINAL_VALIDATION_SUMMARY.md, review/CLAIM_C_FINAL_VALIDATION_REPORT.md, F27 (final table + quality-latency Pareto), F22-F26.
+- Frozen configuration: review/FINAL_TEST_FREEZE.json (checkpoints, SHA256, DDIM-1, tau*, metrics, code hashes); `python radar_ldm/scripts/test_freeze.py verify` -> 32 local files OK, Tiny-L bucket-only.
+- Protocol: review/FINAL_TEST_PROTOCOL.md (not executed; needs separate approval; Option T one TPU session <= 5 h / $6.75, or Option C CPU $0 + Tiny-L fetch).
+- Memory guard: review/MEMORY_GUARD_AUDIT.md (defect recorded; completed runs unaltered; guard v2 opt-in, CPU-tested; no TPU validation authorized).
+- Budget: $37.58 confirmed (our sessions); group balance ~$102.0 ESTIMATE until broker verification; budget/PARALLEL_RESERVATION_AUDIT.md (failed parallel reservations: $0, no overlapping billable session).
+- Report draft: review/REPORT_RESULTS_LIMITATIONS_DRAFT.md.
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -48,9 +56,10 @@ Last update: 2026-11-15 04:30 UTC (E2 complete: Regression-S s2 and Tiny-S s2 to
   - validation after the first: < 3 GB transient, ~0 retained.
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
-## Next (no paid work without approval)
-1. CPU work (free): report writing (final write-up from F22–F26 and the gate/batch reports), temporal-3 loader if wanted. (B0 CFAR done 2026-11-13: held-out OR-CD 0.694, OR-F 0.306; review/B0_REPORT.md.)
-2. Guard-timing limitation (seen in Tiny-S s1, Regression-S s2, Tiny-S s2: baseline set while EMA-compile memory is still held, ≈ 32 GB less sensitive; BATCH_E1_REPORT §5.1, BATCH_E2_REPORT §2). A fix would be another post-hoc change and needs your approval; not applied.
+## Next (each needs approval)
+1. Final test execution per review/FINAL_TEST_PROTOCOL.md (one-time; separate approval; paid session separately approved if Option T).
+2. Before TEST_LOCK (CPU, $0, after approval): test-mode plumbing for claim_c_cpu.py and the figure builders, verified on validation; rebuild FINAL_TEST_FREEZE.json.
+3. Report writing from the frozen validation package (CPU).
 
 ## Blockers / risks
 - **Flex capacity is uneven:**
@@ -85,5 +94,5 @@ Last update: 2026-11-15 04:30 UTC (E2 complete: Regression-S s2 and Tiny-S s2 to
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Whether to amend the guard-timing rule (BATCH_E1_REPORT §5.1) for any future run.
-2. Paid work after E2: none planned; needs approval. TA contact declined.
+1. Approve (or not) the final test run, and which execution option (T: one TPU session <= 5 h / quote $6.75; C: CPU $0 plus a short session for the Tiny-L checkpoint, or Tiny-L reported untested).
+2. TA contact declined; no further training.

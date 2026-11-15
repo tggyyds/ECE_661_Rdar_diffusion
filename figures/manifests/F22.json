@@ -23,6 +23,6 @@
   ],
   "script": "figures/scripts/F22_tinys_vs_sd2_validation.py",
   "plot_params": {},
-  "git_sha": "975e399",
-  "created_utc": "2026-11-11T03:26:15Z"
+  "git_sha": "f1256be",
+  "created_utc": "2026-11-15T06:12:03Z"
 }

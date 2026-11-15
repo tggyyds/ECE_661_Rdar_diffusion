@@ -242,5 +242,34 @@
       "figures/data/F25_*"
     ],
     "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F27",
+    "title": "Final validation results and quality-latency Pareto front (all frozen models, held-out validation)",
+    "script": "figures/scripts/F27_final_validation_pareto.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F27_final_validation_pareto.pdf",
+      "figures/out/F27_final_validation_pareto.svg",
+      "figures/out/F27_final_validation_pareto.png"
+    ],
+    "data": [
+      "figures/data/F27_final_table.csv",
+      "figures/data/F27_across_seeds.csv",
+      "figures/data/F27_pareto.csv"
+    ],
+    "sources": [
+      "results/batch_d2/*",
+      "results/c1/sd2_*",
+      "results/c3/tiny30000_*",
+      "results/batch_e1r/*",
+      "results/batch_e2*/*",
+      "results/b0_cfar/per_frame_valfull_selected.csv",
+      "figures/data/F24_efficiency.csv",
+      "figures/data/F24_tau_star.json",
+      "figures/data/F25_tau.json"
+    ],
+    "validation": "outputs present; data hashed in manifest"
   }
 ]

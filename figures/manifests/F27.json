@@ -1,0 +1,31 @@
+{
+  "id": "F27",
+  "title": "Final validation results and quality-latency Pareto front (all frozen models, held-out validation)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/batch_d2/*",
+    "results/c1/sd2_*",
+    "results/c3/tiny30000_*",
+    "results/batch_e1r/*",
+    "results/batch_e2*/*",
+    "results/b0_cfar/per_frame_valfull_selected.csv",
+    "figures/data/F24_efficiency.csv",
+    "figures/data/F24_tau_star.json",
+    "figures/data/F25_tau.json"
+  ],
+  "data_files": {
+    "figures/data/F27_final_table.csv": "7ef1c2b8e152d7f4e999f7e0ddc480d9e15d17a0d21b9b97a5de205aaa24a88e",
+    "figures/data/F27_across_seeds.csv": "ca0cfdf00874e8a7d780b3dcd04597c05c7cdb707c1db98d76d3ba1d4fa3bafb",
+    "figures/data/F27_pareto.csv": "7ad6b13880e6d257a8e96a2238df4285f5b7a01fdeb1a01de603d5a73fdb55c0"
+  },
+  "outputs": [
+    "figures/out/F27_final_validation_pareto.pdf",
+    "figures/out/F27_final_validation_pareto.svg",
+    "figures/out/F27_final_validation_pareto.png"
+  ],
+  "script": "figures/scripts/F27_final_validation_pareto.py",
+  "plot_params": {},
+  "git_sha": "f1256be",
+  "created_utc": "2026-11-15T06:12:57Z"
+}

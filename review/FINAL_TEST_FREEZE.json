@@ -1,0 +1,234 @@
+{
+  "status": "FROZEN for final test (validation-selected); NOT a test lock - TEST_LOCK.json does not exist",
+  "frozen_at_git": "f1256be0392229e56aca4874fcbb7554c8542005",
+  "split": {
+    "test_sequences": 8,
+    "test_frames_before_duplicate_exclusion": 7882,
+    "splits_json_sha256": "4dc3bb7fc45b2891f605cd30afc5c3259c9b3f4cfed7b1b9c84f8610a97221c3",
+    "duplicate_report_sha256": "2829fd289511b0a1eab7f0216a83cf765ee093740a4df7695c2ca6d5a37c3a1b",
+    "duplicate_rule": "duplicate radar blocks excluded inclusively (radar_ldm/radar_ldm/data.py), as for validation",
+    "data_dir": "/home/yt250/datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms",
+    "mask_dir": "/home/yt250/datasets/zjufast/coloradar_cascade_obsmask_v1"
+  },
+  "autoencoder": {
+    "path": "results/runs/j2_ae_v1_s0/ae_v1_frozen.pt",
+    "sha256": "af7fcd9fdc37c0078ae92e66f15c2262497f434c625593fdd64a7c68f6046e2e"
+  },
+  "models": [
+    {
+      "key": "regs_s0",
+      "label": "Regression-S seed 0",
+      "run": "j6_regs_s0",
+      "mode": "regression",
+      "configs": [
+        "regression"
+      ],
+      "bucket_path": "runs/j6_regs_s0/ckpt_final.pt",
+      "local_path": "results/ckpt_local/runs/j6_regs_s0/ckpt_final.pt",
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "e284774e4b377539e337132ad011aa5bab3fa10d8d0f8a4b5347d64092081e27",
+      "sha256_source": "computed from the local copy (fetched and sha-verified against the bucket when kept)",
+      "tau_star": {
+        "regression": 0.7
+      }
+    },
+    {
+      "key": "regs_s1",
+      "label": "Regression-S seed 1",
+      "run": "j6_regs_s1",
+      "mode": "regression",
+      "configs": [
+        "regression"
+      ],
+      "bucket_path": "runs/j6_regs_s1/ckpt_final.pt",
+      "local_path": "results/ckpt_local/runs/j6_regs_s1/ckpt_final.pt",
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "1b72e6f88823235637398fa2c60d7c880ecb46f3bd776a60fe59c1606ca89e37",
+      "sha256_source": "computed from the local copy (fetched and sha-verified against the bucket when kept)",
+      "tau_star": {
+        "regression": 0.7
+      }
+    },
+    {
+      "key": "regs_s2",
+      "label": "Regression-S seed 2",
+      "run": "j6_regs_s2",
+      "mode": "regression",
+      "configs": [
+        "regression"
+      ],
+      "bucket_path": "runs/j6_regs_s2/ckpt_final.pt",
+      "local_path": "results/ckpt_local/runs/j6_regs_s2/ckpt_final.pt",
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "7dfe2d980457be2383fbf99e94468bb6ab2fcddca0daea29080db6f9fd54865f",
+      "sha256_source": "computed from the local copy (fetched and sha-verified against the bucket when kept)",
+      "tau_star": {
+        "regression": 0.7
+      }
+    },
+    {
+      "key": "tinys_s0",
+      "label": "Tiny-S (x0, cosine) seed 0",
+      "run": "j4_tinys_x0cos_s0",
+      "mode": "diffusion",
+      "configs": [
+        "ddim1",
+        "ddim5"
+      ],
+      "bucket_path": "runs/j4_tinys_x0cos_s0/ckpt_step30000.pt",
+      "local_path": "results/c3_cpu/inputs/ckpt_step30000.pt",
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91",
+      "sha256_source": "computed from the local copy (fetched and sha-verified against the bucket when kept)",
+      "tau_star": {
+        "ddim1": 0.7,
+        "ddim5": 0.7
+      }
+    },
+    {
+      "key": "tinys_s1",
+      "label": "Tiny-S (x0, cosine) seed 1",
+      "run": "j4_tinys_x0cos_s1",
+      "mode": "diffusion",
+      "configs": [
+        "ddim1",
+        "ddim5"
+      ],
+      "bucket_path": "runs/j4_tinys_x0cos_s1/ckpt_final.pt",
+      "local_path": "results/ckpt_local/runs/j4_tinys_x0cos_s1/ckpt_final.pt",
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "e799b21192f09d8682aae8d93d78d6107fbab75ebae43d1eace8c21475553224",
+      "sha256_source": "computed from the local copy (fetched and sha-verified against the bucket when kept)",
+      "tau_star": {
+        "ddim1": 0.7,
+        "ddim5": 0.7
+      }
+    },
+    {
+      "key": "tinys_s2",
+      "label": "Tiny-S (x0, cosine) seed 2",
+      "run": "j4_tinys_x0cos_s2",
+      "mode": "diffusion",
+      "configs": [
+        "ddim1",
+        "ddim5"
+      ],
+      "bucket_path": "runs/j4_tinys_x0cos_s2/ckpt_final.pt",
+      "local_path": "results/ckpt_local/runs/j4_tinys_x0cos_s2/ckpt_final.pt",
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "b1d9477aacb9bbcafeadc66e038300148583f1302e67acfe7e2226c780440539",
+      "sha256_source": "computed from the local copy (fetched and sha-verified against the bucket when kept)",
+      "tau_star": {
+        "ddim1": 0.7,
+        "ddim5": 0.7
+      }
+    },
+    {
+      "key": "tinyl_s0",
+      "label": "Tiny-L (x0, cosine) seed 0",
+      "run": "j8_tinyl_x0cos_s0",
+      "mode": "diffusion",
+      "configs": [
+        "ddim1",
+        "ddim5"
+      ],
+      "bucket_path": "runs/j8_tinyl_x0cos_s0/ckpt_final.pt",
+      "local_path": null,
+      "weights": "EMA (ckpt['ema'], as in every validation evaluation)",
+      "sha256": "3a314b3cda6dc3d82ff1c233aa184f3874b755551a5ec0e24198c5781bcc9842",
+      "sha256_source": "results/batch_d2/session/bd.log: KEPT j8_tinyl_x0cos_s0 ckpt_final.pt <sha> (Batch D2 session, written when the file was kept in the bucket)",
+      "tau_star": {
+        "ddim1": 0.7,
+        "ddim5": 0.7
+      }
+    }
+  ],
+  "sd2_reference": {
+    "label": "SD2-Radar-Large (external reference, single step)",
+    "local_dir": "/home/yt250/Lotus-range-aware-v2/outputs/radar2lidar_range_token_v3_15k/final",
+    "bucket_dir": "sd2/final",
+    "config": "single",
+    "files": {
+      "lidar_autoencoder.pt": "840d6c1739adb12e895c2e245b336d98103b07f45ab87e302fd07a723b527706",
+      "range_token_radar_conditioner.pt": "35bb6363bf88267f99d9a6aec1547681e437edaf3151fc0ed898aacbcd1a38db",
+      "scheduler/scheduler_config.json": "5ab1206a47dca8348fed30201fb8befd1d28de58b0906c71e0b8e3f94f49800a",
+      "unet/config.json": "a7938e2c9a808768f0c5f3f4018292e03f9599b7e65a02abb637fdd62af4dc1d",
+      "unet/diffusion_pytorch_model.safetensors": "2604efb310714f4ccdb14e12b605987eb096575bcffb019fb259bc7781dc66e9"
+    },
+    "tau_star": {
+      "single": 0.7
+    },
+    "sha256sums_file": "results/sd2_radar_large/SHA256SUMS_ALL"
+  },
+  "b0": {
+    "script": "radar_ldm/scripts/b0_cfar.py",
+    "selected": {
+      "alpha": 0.08,
+      "rmin": 0.5,
+      "peak": "az"
+    },
+    "detector": {
+      "n_train_each_side": 8,
+      "n_guard_each_side": 2,
+      "k_os": 12,
+      "range_bin_m": 0.0592943951488
+    },
+    "selection": "max mean OR-F on the 512 validation selection frames (B0_REPORT); no re-selection on test"
+  },
+  "sampler": {
+    "deployed": "DDIM-1 (eta 0, trailing spacing: the single step is t = 999), EMA weights",
+    "secondary": "DDIM-5 (eta 0), reported, never used for selection",
+    "noise_seed": 1234,
+    "noise": "one torch.Generator(seed 1234) per evaluation run, same draw order as validation (evaluate.py)",
+    "batch": 32
+  },
+  "threshold": {
+    "grid": [
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7
+    ],
+    "rule": "per model/sampler/seed tau* = argmax mean OR-F@0.25 on the 512 validation selection frames (ties -> closest to 0.5); frozen; tau 0.5 also reported; NEVER re-selected on test; zero/shuffle controls use the same tau*",
+    "note": "tau* = 0.70 for every model = upper edge of the pre-registered grid; the grid is not extended (disclosed limitation)"
+  },
+  "controls": {
+    "radar": [
+      "zero",
+      "shuffle"
+    ],
+    "donor_seed": 0,
+    "frames": "every 8th test frame (pre-registered subset, REVISED_RESEARCH_PLAN \u00a76.11)"
+  },
+  "claim_c": {
+    "protocol": "review/CLAIM_C_PROTOCOL_ADDENDUM.md (frozen at 4ff4b46)",
+    "script": "radar_ldm/scripts/claim_c_cpu.py",
+    "tiny": "--k 8 --steps 1 (uncertainty arm + boundary) and --k 1 --steps 5",
+    "regression": "default"
+  },
+  "code_sha256": {
+    "radar_ldm/scripts/evaluate.py": "f58c599a8affe23066365ed068d907aec35a2b90bdf21e92879f03a9e4c750e7",
+    "radar_ldm/scripts/claim_c_cpu.py": "f2f5fd4715e5db6d6226fef44c61fd442ee8ef187480eab46a51791c0cf445ed",
+    "radar_ldm/scripts/b0_cfar.py": "09bdadecc1477cd8b60efe8c62a9598c9b7e676b19c9d6f1e2a801e1ae37306b",
+    "radar_ldm/radar_ldm/data.py": "303961b9ed1a346e4457e328446d5890ee6e0b4f805aed65a8beca2029f121fe",
+    "radar_ldm/radar_ldm/metrics.py": "db92177e07e3376057d0dab5f0a0a12c6a38938d76dc97e48a2507016c42bb69",
+    "radar_ldm/radar_ldm/diffusion.py": "a1396d6506dcb092768e89c0db617924b122e205877a772f9516ac86cbafd7a3",
+    "radar_ldm/radar_ldm/models.py": "7048f3281350ba26a53addd76ed38c642ea31c48c7e2bcbb171885d0b222621a",
+    "radar_ldm/radar_ldm/lidar_ae.py": "6ad924a8d6eaab8ce94e6a34018274be9c1b5fa44011070db104db8e1a327615",
+    "radar_ldm/radar_ldm/geometry.py": "737ae986be04accf70ffd1454684bc2b92f04b4f701364bd0c5c6a39fb38a4f5",
+    "radar_ldm/radar_ldm/obs_mask_io.py": "f895c9f8b27bc57a82f68ce3eb804597e795fdd5accac4f23ac8e95901b0890d",
+    "radar_ldm/radar_ldm/sd2_radar_large.py": "2db496d635fd7e77866106fcca1ced91070d8e128e287f33293139fa9896fbab",
+    "figures/scripts/F22_tinys_vs_sd2_validation.py": "c96ab4e8bd92cf256efc2facd34b4f45249b52e6c9751a13a5ffdb0f8572835d",
+    "figures/scripts/F25_claim_c_seeds_validation.py": "303da4ddc227f034c939003dcec88c658c43a055b31fa4bab11c23d3a24fce70",
+    "figures/scripts/F26_claim_c_full_validation.py": "7c83c5e74c2c55b3a9080c6a95b3af8a83a9a614e1cdaa346a3e8b917d19f5b8",
+    "figures/scripts/F27_final_validation_pareto.py": "271a9e0e52ee840453bd8857351732de005671c40444210ce2294e37143c85e5",
+    "review/CLAIM_C_PROTOCOL_ADDENDUM.md": "ce6ee76d2784c48fe29bd5bc7beb669c061cd38da7dcda89ae5d4f48f899c03d",
+    "review/DATA_PROTOCOL.md": "e985870e8f2a50848387d8935be1b8704c43f347f2db70569933c422a90ebae5",
+    "review/REVISED_RESEARCH_PLAN.md": "6c14cb923d74d290188c04537aaca8ed7ece2d9c4e4b4b4a809a16223131b864"
+  }
+}

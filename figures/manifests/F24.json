@@ -22,6 +22,6 @@
   ],
   "script": "figures/scripts/F24_regression_scaling_validation.py",
   "plot_params": {},
-  "git_sha": "f31c6f3",
-  "created_utc": "2026-11-12T22:06:26Z"
+  "git_sha": "f1256be",
+  "created_utc": "2026-11-15T06:12:04Z"
 }

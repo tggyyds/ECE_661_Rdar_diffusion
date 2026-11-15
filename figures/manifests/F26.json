@@ -21,6 +21,6 @@
   ],
   "script": "figures/scripts/F26_claim_c_full_validation.py",
   "plot_params": {},
-  "git_sha": "bca1cf1",
-  "created_utc": "2026-11-15T03:52:45Z"
+  "git_sha": "f1256be",
+  "created_utc": "2026-11-15T06:12:07Z"
 }

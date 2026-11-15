@@ -22,6 +22,6 @@
   ],
   "script": "figures/scripts/F25_claim_c_seeds_validation.py",
   "plot_params": {},
-  "git_sha": "bca1cf1",
-  "created_utc": "2026-11-15T03:52:31Z"
+  "git_sha": "f1256be",
+  "created_utc": "2026-11-15T06:12:06Z"
 }

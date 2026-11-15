@@ -16,6 +16,6 @@
   ],
   "script": "figures/scripts/F02_tiny_vs_large_arch.py",
   "plot_params": {},
-  "git_sha": "a417b2e",
-  "created_utc": "2026-11-10T03:21:23Z"
+  "git_sha": "f1256be",
+  "created_utc": "2026-11-15T06:11:59Z"
 }
