@@ -50,7 +50,8 @@ CODE = ["radar_ldm/scripts/evaluate.py", "radar_ldm/scripts/claim_c_cpu.py", "ra
         "figures/scripts/F22_tinys_vs_sd2_validation.py", "figures/scripts/F25_claim_c_seeds_validation.py",
         "figures/scripts/F26_claim_c_full_validation.py", "figures/scripts/F27_final_validation_pareto.py",
         "figures/scripts/F28_criterion_a.py", "figures/split_mode.py", "figures/run_final_test_analysis.py",
-        "radar_ldm/scripts/run_final_test_vm.sh", "radar_ldm/scripts/run_final_test_cpu.sh",
+        "radar_ldm/scripts/run_final_test_vm.sh", "radar_ldm/scripts/run_final_test_cpu.sh", "radar_ldm/scripts/ft_local.sh", "radar_ldm/scripts/ft_run.sh",
+        "radar_ldm/scripts/write_test_lock.py",
         "review/CLAIM_C_PROTOCOL_ADDENDUM.md", "review/DATA_PROTOCOL.md", "review/REVISED_RESEARCH_PLAN.md"]
 
 

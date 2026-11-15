@@ -1,6 +1,6 @@
 {
   "status": "FROZEN for final test (validation-selected); NOT a test lock - TEST_LOCK.json does not exist",
-  "frozen_at_git": "287be04e0fe42102f69a76424f3c6faeaa1b0561",
+  "frozen_at_git": "36b0c605b03c322a79b5abc67fcdafc940b0d69b",
   "split": {
     "test_sequences": 8,
     "test_frames_before_duplicate_exclusion": 7882,
@@ -230,8 +230,11 @@
     "figures/scripts/F28_criterion_a.py": "f04d10ce027d0f7bf526a3bdbcc8a5153f1d9bffddd56fe4611f201457d1e421",
     "figures/split_mode.py": "29fa86084d7dc10e7beb24893a61f47a6f572c9861dc4626abffcd3522ffc44c",
     "figures/run_final_test_analysis.py": "e406c4bdb8cc8bcb073f8dee89b2530a02648bb4d93ad16229f825c9217a778d",
-    "radar_ldm/scripts/run_final_test_vm.sh": "4d661791d40489b6ea404e5f2b581b0373c07efdce874dc4217b3533c78e8b6e",
+    "radar_ldm/scripts/run_final_test_vm.sh": "0e2495c5cb51474bee230100b236034225e63571718e90b05b8fb5665e1aff80",
     "radar_ldm/scripts/run_final_test_cpu.sh": "e28c40f4d6626220f1b424388dc803f360c55a292f14effd4f0a3a0006ca5f41",
+    "radar_ldm/scripts/ft_local.sh": "7f34c088ec044dae7597e1dcf96519b4ee465ce7caca423e4e4204e36d2c5112",
+    "radar_ldm/scripts/ft_run.sh": "9fda77b750bdfdebc4ac4cb8645ea868ce94f4665f396226032d53e87d828293",
+    "radar_ldm/scripts/write_test_lock.py": "6071a8074a3a9bfbff5abfc68315a1e1f83dfc3d3b9d64797e9ff33a00a71bc3",
     "review/CLAIM_C_PROTOCOL_ADDENDUM.md": "ce6ee76d2784c48fe29bd5bc7beb669c061cd38da7dcda89ae5d4f48f899c03d",
     "review/DATA_PROTOCOL.md": "e985870e8f2a50848387d8935be1b8704c43f347f2db70569933c422a90ebae5",
     "review/REVISED_RESEARCH_PLAN.md": "6c14cb923d74d290188c04537aaca8ed7ece2d9c4e4b4b4a809a16223131b864"

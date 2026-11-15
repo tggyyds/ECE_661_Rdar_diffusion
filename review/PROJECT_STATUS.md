@@ -20,7 +20,7 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
 ## Final-test readiness (2026-11-15)
 - Final validation package: review/FINAL_VALIDATION_SUMMARY.md, review/CLAIM_C_FINAL_VALIDATION_REPORT.md, F27 (final table + quality-latency Pareto), F22-F26.
 - Frozen configuration: review/FINAL_TEST_FREEZE.json (checkpoints, SHA256, DDIM-1, tau*, metrics, code hashes); `python radar_ldm/scripts/test_freeze.py verify` -> 32 local files OK, Tiny-L bucket-only.
-- Protocol: review/FINAL_TEST_PROTOCOL.md (not executed; needs separate approval; Option T one TPU session <= 5 h / $6.75, or Option C CPU $0 + Tiny-L fetch).
+- Protocol: review/FINAL_TEST_PROTOCOL.md (not executed). 2026-11-15: user chose Option T (one TPU session <= 5 h / $6.75); session orchestration (ft_local.sh, ft_run.sh, write_test_lock.py) prepared and mock-rehearsed (17 scenarios, protocol §11.2). TEST_LOCK.json not written; waiting for the explicit go.
 - Memory guard: review/MEMORY_GUARD_AUDIT.md (defect recorded; completed runs unaltered; guard v2 opt-in, CPU-tested; no TPU validation authorized).
 - Budget: $37.58 confirmed (our sessions); group balance ~$102.0 ESTIMATE until broker verification; budget/PARALLEL_RESERVATION_AUDIT.md (failed parallel reservations: $0, no overlapping billable session).
 - Report draft: review/REPORT_RESULTS_LIMITATIONS_DRAFT.md.

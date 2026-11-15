@@ -40,6 +40,7 @@ LOG=$OUT/ft.log; mkdir -p $OUT/eval $OUT/controls $OUT/ck
 FT=$G/final_test   # bucket copy of all outputs (production)
 persist() { [ "$MODE" != vm ] && return 0; mkdir -p $FT; cp $LOG $FT/ 2>/dev/null; rsync -a $OUT/eval $OUT/controls $FT/ 2>/dev/null; true; }
 jget() { python3 -c "import json,sys;f=json.load(open('$FREEZE'));$1"; }
+ft_setup() { bash $HERE/radar_ldm/scripts/setup_tpu_vm.sh; ~/venv/bin/pip -q install --no-deps "accelerate==1.14.0" psutil pyyaml 2>&1 | tail -1; }
 run_eval() {  # dir name, min_left_s, args...
   local name=$1 need=$2; shift 2
   if [ "$(left)" -le "$need" ]; then echo "EVAL_SKIPPED $name reason=time left_s=$(left)"; return 0; fi
@@ -57,14 +58,21 @@ run_eval() {  # dir name, min_left_s, args...
     want=$(python3 -c "import json;print(json.load(open('$HERE/TEST_LOCK.json'))['freeze_sha256'])")
     have=$(sha256sum $FREEZE | cut -d' ' -f1)
     [ "$want" = "$have" ] || { echo "ABORT freeze file sha $have != TEST_LOCK $want"; exit 2; }
+    python3 -c "import json,sys;sys.exit(0 if json.load(open('$HERE/TEST_LOCK.json')).get('approved') is True else 1)" \
+      || { echo "ABORT TEST_LOCK.json is not marked approved"; exit 2; }
     echo "TEST_LOCK_OK freeze_sha256=$have"
   fi
-  [ -f $HERE/radar_ldm/CODE_SHA256SUMS ] && { (cd $HERE/radar_ldm && sha256sum -c --quiet CODE_SHA256SUMS) || { echo "ABORT code checksum mismatch"; exit 2; }; }
+  if [ -f $HERE/radar_ldm/CODE_SHA256SUMS ]; then
+    (cd $HERE/radar_ldm && sha256sum -c --quiet CODE_SHA256SUMS) || { echo "ABORT code checksum mismatch"; exit 2; }
+    echo "CODE_SHA256SUMS_OK $(wc -l < $HERE/radar_ldm/CODE_SHA256SUMS) files"
+  elif [ "$MODE" = vm ]; then echo "ABORT radar_ldm/CODE_SHA256SUMS missing from the code archive"; exit 2; fi
   # ---- 1. staging (production only) ----------------------------------------------------------------------------
   if [ "$MODE" = vm ]; then
     touch /tmp/ece661-busy
-    bash $HERE/radar_ldm/scripts/setup_tpu_vm.sh; ~/venv/bin/pip -q install --no-deps "accelerate==1.14.0" psutil pyyaml 2>&1 | tail -1
+    # FT_SETUP: test hook only (mock rehearsal); production runs the same setup + SD2 env fix as run_c3.sh
+    ${FT_SETUP:-ft_setup}
     source ~/tpu_env.sh; ulimit -s 524288
+    mkdir -p $FT; ~/venv/bin/pip freeze > $FT/pip_freeze.txt 2>/dev/null; cp $HERE/TEST_LOCK.json $FREEZE $FT/ 2>/dev/null
     nohup $PY $HERE/radar_ldm/scripts/mem_monitor.py --out ~/ft_mem.csv --sync $FT --every 30 --sync_every 300 --match evaluate.py > ~/mem_monitor.out 2>&1 &
     $PY $HERE/radar_ldm/scripts/stage_data.py --src $G/datasets --dst ~/data --splits test --allow_test || { echo "ABORT staging failed"; persist; exit 3; }
     cp $G/runs/j2_ae_v1_s0/ae_v1_frozen.pt $AE

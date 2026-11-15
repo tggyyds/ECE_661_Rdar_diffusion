@@ -150,7 +150,7 @@
 2. **Rebuild the freeze:** `test_freeze.py build` now also hashes the files above (37 local files). Commit.
 
 **After your approval:**
-3. **Write the lock.** Write `TEST_LOCK.json` at the repo root as `{"freeze_sha256": sha256(review/FINAL_TEST_FREEZE.json), "git_commit", "approved": <date and option>, "tau_star", "sampler", "ema", "checkpoints": {key: sha256}}`. Both launchers refuse to run unless `freeze_sha256` matches the file's current hash. Commit it **before** any test frame is staged or read. Its existence is what unlocks the loader and evaluate.py.
+3. **Write the lock.** `python radar_ldm/scripts/write_test_lock.py --approval "<date, option, user's words>"` writes `TEST_LOCK.json` at the repo root as `{"freeze_sha256": sha256(review/FINAL_TEST_FREEZE.json), "git_commit", "approved": true, "approval": <date and option>, "tau_star", "sampler", "ema", "checkpoints": {key: sha256}}`. It refuses if the lock already exists, if the tree is not clean, or if the freeze does not verify. The launchers refuse to run unless `approved` is true and `freeze_sha256` matches the file's current hash. Commit it **before** any test frame is staged or read. Its existence is what unlocks the loader and evaluate.py.
 4. **Verify integrity:** `test_freeze.py verify` locally (0 problems required). On the VM, sha-verify every checkpoint, including Tiny-L, against the freeze before loading.
 5. **Run each configuration once** (§8 order). Outputs go to `results/final_test/`, which is never overwritten.
 6. **Do not inspect early.** Nobody looks at test outputs until every run has finished. Then the analysis scripts run once, in one pass, and write their tables and figures.
@@ -169,6 +169,13 @@
   - staging and setup ≈ 15 min [S].
   - These scale the measured validation durations by 7 882 / 5 176 ≈ 1.52.
 - **Total about 4 h:** request **5 h, quote $6.75**. Same zone rules as E2 (europe-west4-a, then southamerica-west1-a; no On-Demand; no retry loops). Explicit stop, ended_at verified.
+- **Orchestration** (prepared 2026-11-15, mock-rehearsed, §11.2): `bash radar_ldm/scripts/ft_run.sh` after the lock is committed.
+  - `ft_local.sh` checks everything **before any request**: clean tree, freeze verify, lock approved and bound to the freeze, no existing `results/final_test/eval` output. It then builds the code archive from HEAD (with `CODE_SHA256SUMS`, the freeze file and the lock) and re-checks the packed freeze, lock and frozen code hashes.
+  - Reservation, zone and stop logic are copied unchanged from `batch_e_local.sh` (MAX_OPEN 1, no duplicate purpose, quote ≤ $6.75 or the session is closed at once).
+  - The VM launcher's deadline is set from the broker deadline (minus 15 min); the local hard stop is the broker deadline minus 6 min.
+  - Afterwards: `eval/`, `controls/` and the session logs are copied to `results/final_test/`. The VM launcher also persists them in the bucket under `final_test/`. The Tiny-L checkpoint is fetched (sha-checked) for later CPU reproduction only. Failures go to `results/failures.csv`. The session is stopped and ended_at is confirmed.
+  - `run_final_test_cpu.sh` (Claim C, B0, analysis) starts **only** if the session completed with `FT_DONE` and no `ABORT`. No capacity, a pre-flight abort or a VM abort stops the run; there is no automatic fallback to option C.
+- **Preconditions checked (no test access):** all 52 sequences are in the bucket with the local per-sequence file counts (upload log), and the bucket mask directory has 54 objects, as locally. The test predictions (~8 GB) go to `/home`, which has 3.3 TB free.
 - **Claim C on CPU** ($0, locally, afterwards, from the sha-verified local checkpoints):
   - Tiny-S K = 8 ≈ 52 min per seed [S] (the 3 seeds run in parallel);
   - Tiny-S DDIM-5 and Regression-S ≈ 10 min each [S].
@@ -225,3 +232,36 @@
 **Defects found and fixed by the dry run:**
 1. Manifest paths assumed every output lies inside the repo. Fixed in `common._rel`; the committed manifests are unchanged.
 2. The dry run used different frame subsets for different tools, which the strict frame-set checks rejected. Fixed with `claim_c_cpu.py --subset` (evaluate.py semantics, default off) and by filtering B0 to the evaluated frames in dry mode only. On test, every tool scores all test frames.
+
+### 11.2 Mock rehearsal of the option-T session (2026-11-15, $0, no TPU, no test access)
+**Set-up:** `ft_local.sh` / `ft_run.sh` / `run_final_test_vm.sh` (MODE=vm) unmodified, run against mocks in a scratch directory:
+- a broker CLI shim (state file; per-zone 409 / provisioning failure / success; configurable quote);
+- `ssh` / `scp` / `rsync` shims that map the VM to a scratch home and `/mnt/group` to a scratch bucket;
+- a stub VM Python that records the command lines of `evaluate.py`, `stage_data.py` and `mem_monitor.py` and opens no dataset file;
+- a scratch bucket with symlinks to the real frozen checkpoints and autoencoder, a placeholder Tiny-L file (so its sha does not match) and a small SD2 directory with its own `SHA256SUMS_ALL`;
+- a mock `TEST_LOCK.json` that exists only in the scratch repo copy. The real repo has none; `write_test_lock.py` was run only to check its refusals (no `--approval`; uncommitted changes).
+
+**Results (17 scenarios, all as specified):**
+
+| Scenario | Outcome |
+|---|---|
+| Normal: zone 1 refuses (409), zone 2 succeeds | 409 record closed with ended_at; session in zone 2; lock, code checksums (50 files) and 6 checkpoint shas OK; Tiny-L placeholder → `CKPT_SHA_MISMATCH`, not evaluated, logged; 14 runs, each once; outputs in `results/final_test/` and the bucket copy (with lock, freeze, pip freeze); session stopped, ended_at recorded; CPU step started |
+| No lock / lock with another freeze sha / lock not approved | abort before any request |
+| `results/final_test/eval` already has outputs | abort before any request |
+| Quote $7.50 | session closed at once, exit 2 |
+| Both zones 409 | both records closed; exit 1; CPU step not started |
+| Another reservation open | abort, the other session untouched |
+| Zone 1 provisioning failure | closed, zone 2 used |
+| SD2 sha mismatch on the VM / staging failure | VM abort before any evaluation; logs retrieved; failure logged; session stopped; CPU step not started |
+| One evaluation crashes | `EVAL_RC=1` logged in failures.csv, not retried; the other 13 runs continue |
+| 0.3 h session | every run `EVAL_SKIPPED reason=time` (logged); no partial runs |
+
+**VM command lines recorded by the stub (match §1-4):**
+- each model: `--split test --device xla --taus 0.5,0.7 --radar correct`, with `--configs regression` (Regression-S), `ddim1,ddim5` (Tiny-S / Tiny-L) or `single` (SD2);
+- controls: deployed configuration only, `--radar zero,shuffle --subset 960`;
+- staging: `--splits test --allow_test`.
+
+**Not covered by any rehearsal:**
+- real TPU execution of the test-split evaluations (the same evaluate.py code ran the validation numbers on TPU, with the latent cache);
+- the real bucket and broker;
+- the VM's `setup_tpu_vm.sh` and pip step (unchanged from `run_c3.sh`, which ran in production).
