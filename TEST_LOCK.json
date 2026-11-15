@@ -1,0 +1,47 @@
+{
+  "freeze_sha256": "9f27af83601a02afa6eee1969308911ffada98c9cd47c21f29e4f1e158656e31",
+  "git_commit": "83094dc97b82bb761d72f69007500461d057d703",
+  "approved": true,
+  "approval": "2026-11-15, user message 'Go: Option T': one-time final test, option T (one flex TPU v6e-1 session, <= 5 h, quote <= $6.75), per FINAL_TEST_PROTOCOL.md",
+  "tau_star": {
+    "regs_s0": {
+      "regression": 0.7
+    },
+    "regs_s1": {
+      "regression": 0.7
+    },
+    "regs_s2": {
+      "regression": 0.7
+    },
+    "tinys_s0": {
+      "ddim1": 0.7,
+      "ddim5": 0.7
+    },
+    "tinys_s1": {
+      "ddim1": 0.7,
+      "ddim5": 0.7
+    },
+    "tinys_s2": {
+      "ddim1": 0.7,
+      "ddim5": 0.7
+    },
+    "tinyl_s0": {
+      "ddim1": 0.7,
+      "ddim5": 0.7
+    },
+    "sd2": {
+      "single": 0.7
+    }
+  },
+  "sampler": "DDIM-1 (eta 0, trailing spacing: the single step is t = 999), EMA weights",
+  "ema": true,
+  "checkpoints": {
+    "regs_s0": "e284774e4b377539e337132ad011aa5bab3fa10d8d0f8a4b5347d64092081e27",
+    "regs_s1": "1b72e6f88823235637398fa2c60d7c880ecb46f3bd776a60fe59c1606ca89e37",
+    "regs_s2": "7dfe2d980457be2383fbf99e94468bb6ab2fcddca0daea29080db6f9fd54865f",
+    "tinys_s0": "779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91",
+    "tinys_s1": "e799b21192f09d8682aae8d93d78d6107fbab75ebae43d1eace8c21475553224",
+    "tinys_s2": "b1d9477aacb9bbcafeadc66e038300148583f1302e67acfe7e2226c780440539",
+    "tinyl_s0": "3a314b3cda6dc3d82ff1c233aa184f3874b755551a5ec0e24198c5781bcc9842"
+  }
+}
