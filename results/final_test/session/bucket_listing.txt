@@ -1,0 +1,79 @@
+/mnt/group/final_test:
+total 54
+-rw-rw-rw- 1 root root 10990 Nov 15 20:06 FINAL_TEST_FREEZE.json
+-rw-rw-rw- 1 root root  1512 Nov 15 20:06 TEST_LOCK.json
+drwxrwxrwx 1 root root     0 Nov 15 20:10 controls
+drwxrwxrwx 1 root root     0 Nov 15 20:10 eval
+-rw-rw-rw- 1 root root 26330 Nov 15 21:37 ft.log
+-rw-rw-rw- 1 root root 13896 Nov 15 21:34 ft_mem.csv
+-rw-rw-rw- 1 root root   697 Nov 15 20:06 pip_freeze.txt
+
+/mnt/group/final_test/controls:
+total 0
+drwxrwxrwx 1 root root 0 Nov 15 21:13 regs_s0
+drwxrwxrwx 1 root root 0 Nov 15 21:16 regs_s1
+drwxrwxrwx 1 root root 0 Nov 15 21:18 regs_s2
+drwxrwxrwx 1 root root 0 Nov 15 21:35 sd2
+drwxrwxrwx 1 root root 0 Nov 15 21:31 tinyl_s0
+drwxrwxrwx 1 root root 0 Nov 15 21:22 tinys_s0
+drwxrwxrwx 1 root root 0 Nov 15 21:25 tinys_s1
+drwxrwxrwx 1 root root 0 Nov 15 21:28 tinys_s2
+
+/mnt/group/final_test/controls/regs_s0:
+total 0
+
+/mnt/group/final_test/controls/regs_s1:
+total 0
+
+/mnt/group/final_test/controls/regs_s2:
+total 0
+
+/mnt/group/final_test/controls/sd2:
+total 0
+
+/mnt/group/final_test/controls/tinyl_s0:
+total 0
+
+/mnt/group/final_test/controls/tinys_s0:
+total 0
+
+/mnt/group/final_test/controls/tinys_s1:
+total 0
+
+/mnt/group/final_test/controls/tinys_s2:
+total 0
+
+/mnt/group/final_test/eval:
+total 0
+drwxrwxrwx 1 root root 0 Nov 15 20:14 regs_s0
+drwxrwxrwx 1 root root 0 Nov 15 20:18 regs_s1
+drwxrwxrwx 1 root root 0 Nov 15 20:22 regs_s2
+drwxrwxrwx 1 root root 0 Nov 15 21:10 sd2
+drwxrwxrwx 1 root root 0 Nov 15 21:04 tinyl_s0
+drwxrwxrwx 1 root root 0 Nov 15 20:32 tinys_s0
+drwxrwxrwx 1 root root 0 Nov 15 20:42 tinys_s1
+drwxrwxrwx 1 root root 0 Nov 15 20:52 tinys_s2
+
+/mnt/group/final_test/eval/regs_s0:
+total 0
+
+/mnt/group/final_test/eval/regs_s1:
+total 0
+
+/mnt/group/final_test/eval/regs_s2:
+total 0
+
+/mnt/group/final_test/eval/sd2:
+total 0
+
+/mnt/group/final_test/eval/tinyl_s0:
+total 0
+
+/mnt/group/final_test/eval/tinys_s0:
+total 0
+
+/mnt/group/final_test/eval/tinys_s1:
+total 0
+
+/mnt/group/final_test/eval/tinys_s2:
+total 0

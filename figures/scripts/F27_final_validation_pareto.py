@@ -276,7 +276,7 @@ def plot():
     ax[0].axvline(200, color="0.3", lw=0.7, ls=":")
     ax[0].text(195, ax[0].get_ylim()[1], "200 ms radar period (deadline)", rotation=90, ha="right", va="top", fontsize=5.5)
     ax[0].set_xlim(8, 260)
-    ax[0].set_ylabel("OR-Chamfer (m) ↓, held-out validation")
+    ax[0].set_ylabel("OR-Chamfer (m) ↓, " + ("test split" if SM.TEST else "held-out validation"))
     h, l = ax[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, fontsize=5.5, frameon=False, bbox_to_anchor=(0.5, -0.2))
     b0 = next(r for r in rows if r["model"] == "b0")

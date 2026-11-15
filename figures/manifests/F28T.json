@@ -1,0 +1,24 @@
+{
+  "id": "F28T",
+  "title": "Pre-registered criterion A with three Tiny-S seeds (test)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/final_test/eval/*",
+    "review/FINAL_TEST_FREEZE.json",
+    "figures/data/F24_efficiency.csv"
+  ],
+  "data_files": {
+    "figures/data/F28T_criterion_a.csv": "a29c92e459e17098728e40bbb99f9156fcda4e076c35485488661e2957f6e021",
+    "figures/data/F28T_criterion_a.json": "b3db4b1e541b5ae192c98330011f9e026e9e14c0a88d8db3f6a874d527dea25a"
+  },
+  "outputs": [
+    "figures/out/F28T_criterion_a_test.pdf",
+    "figures/out/F28T_criterion_a_test.svg",
+    "figures/out/F28T_criterion_a_test.png"
+  ],
+  "script": "figures/scripts/F28T_criterion_a_test.py",
+  "plot_params": {},
+  "git_sha": "3883eef",
+  "created_utc": "2026-11-15T23:11:53Z"
+}

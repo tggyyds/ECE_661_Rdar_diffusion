@@ -1,0 +1,21 @@
+FTCPU_START 2026-11-15T21:42:01Z mode=test out=results/final_test
+verified 40 files; 0 problem(s); 1 bucket-only; TEST_LOCK.json exists: True
+  tinyl_s0: bucket-only runs/j8_tinyl_x0cos_s0/ckpt_final.pt expected sha256 3a314b3cda6dc3d82ff1c233aa184f3874b755551a5ec0e24198c5781bcc9842 (verify on the VM)
+TEST_LOCK_OK
+CLAIMC_RC regs_s1=0 2026-11-15T21:52:08Z
+CLAIMC_RC regs_s2=0 2026-11-15T21:52:46Z
+CLAIMC_RC regs_s0=0 2026-11-15T21:53:16Z
+CLAIMC_RC tinys_ddim5_s1=0 2026-11-15T22:02:53Z
+CLAIMC_RC tinys_ddim5_s0=0 2026-11-15T22:03:58Z
+CLAIMC_RC tinys_ddim5_s2=0 2026-11-15T22:05:13Z
+CLAIMC_RC tinys_ddim1_s0=0 2026-11-15T22:54:47Z
+CLAIMC_RC tinys_ddim1_s1=0 2026-11-15T22:55:23Z
+CLAIMC_RC tinys_ddim1_s2=0 2026-11-15T23:05:16Z
+B0_RC=0 fixed=0.08,0.5,az
+F25T  ok
+F26T  ok
+F27T  ok
+F28T  ok
+report: /home/yt250/ece661/figures/final_test_analysis_report.json
+ANALYSIS_RC=0
+FTCPU_DONE 2026-11-15T23:11:53Z

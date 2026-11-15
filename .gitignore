@@ -6,3 +6,4 @@ key.txt
 *.tar
 runs_local/
 results/claim_c_preds/
+results/final_test/claim_c_preds/

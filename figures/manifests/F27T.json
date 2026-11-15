@@ -1,0 +1,26 @@
+{
+  "id": "F27T",
+  "title": "Final test results and quality-latency Pareto front (all frozen models, all test frames)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "/home/yt250/ece661/results/final_test/eval/*",
+    "/home/yt250/ece661/results/final_test/b0/per_frame_test_selected.csv",
+    "figures/data/F24_efficiency.csv",
+    "review/FINAL_TEST_FREEZE.json"
+  ],
+  "data_files": {
+    "figures/data/F27T_final_table.csv": "34dba918230ce74419eb0e8cf40ee675c70363ce879166a24f08cffd75f0783a",
+    "figures/data/F27T_across_seeds.csv": "b7f413f0633c3de794a2541c309e5da026bf70bc455dd844ba9db272b40a7714",
+    "figures/data/F27T_pareto.csv": "c11df8b0de25e78cbe478cbde5efd5db5338baf0b839e499bfced7a9597fb466"
+  },
+  "outputs": [
+    "figures/out/F27T_final_test_pareto.pdf",
+    "figures/out/F27T_final_test_pareto.svg",
+    "figures/out/F27T_final_test_pareto.png"
+  ],
+  "script": "figures/scripts/F27T_final_test_pareto.py",
+  "plot_params": {},
+  "git_sha": "3883eef",
+  "created_utc": "2026-11-15T23:13:53Z"
+}

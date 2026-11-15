@@ -15,19 +15,25 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
 - radar_ldm: models.py (params verified), train_ldm.py (diffusion/regression/elev-collapse, CPU-tested), metrics.py, ae_oracle_diag.py.
 
 ## Running
-- Nothing. No open sessions. No training, no paid sessions, no test access authorized.
+- Nothing. No open sessions. The one-time final test is complete (2026-11-15); the test split is not used again.
+
+## Final test (2026-11-15, one-time, Option T) — review/FINAL_TEST_REPORT.md
+- Lock 3883eef ("Go: Option T"); TPU session 3359ec80, 1.63 h, $2.205; 16/16 VM runs and 9 Claim C runs, B0 and F25T-F28T all rc 0; 7368 test frames.
+- Criterion A **met on test**: A1 OR-CD ratio Tiny-S/SD2 1.033 [0.992, 1.061], dF -0.022 [-0.039, -0.005]; A2 9.1x / 281x; A3 Tiny-L improvement 5.0 % [3.3, 6.7]. Caveats: Tiny-L 1 seed and itself only 34x smaller than SD2; Tiny-M not trained.
+- Claim C **Supported on test**: BR-MAE -0.060 [-0.085, -0.034] m (24/24 sequence-seed pairs); rho 0.425 [0.385, 0.457]; AUSE ratio 0.489 [0.446, 0.537]; OR-CD and HD95 no established difference; not boundary-specific; ranking, not calibration.
+- Test is harder than validation for every model (OR-CD +0.06-0.07 m); SD2 still far better under the unmasked protocol (0.30 vs 1.02-1.12 m); UPF 27-38 % vs 17 % for SD2.
 
 ## Final-test readiness (2026-11-15)
 - Final validation package: review/FINAL_VALIDATION_SUMMARY.md, review/CLAIM_C_FINAL_VALIDATION_REPORT.md, F27 (final table + quality-latency Pareto), F22-F26.
 - Frozen configuration: review/FINAL_TEST_FREEZE.json (checkpoints, SHA256, DDIM-1, tau*, metrics, code hashes); `python radar_ldm/scripts/test_freeze.py verify` -> 32 local files OK, Tiny-L bucket-only.
-- Protocol: review/FINAL_TEST_PROTOCOL.md (not executed). 2026-11-15: user chose Option T (one TPU session <= 5 h / $6.75); session orchestration (ft_local.sh, ft_run.sh, write_test_lock.py) prepared and mock-rehearsed (17 scenarios, protocol §11.2). TEST_LOCK.json not written; waiting for the explicit go.
+- Protocol: review/FINAL_TEST_PROTOCOL.md, executed once on 2026-11-15 (Option T; orchestration mock-rehearsed in 17 scenarios, protocol §11.2).
 - Memory guard: review/MEMORY_GUARD_AUDIT.md (defect recorded; completed runs unaltered; guard v2 opt-in, CPU-tested; no TPU validation authorized).
 - Budget: $37.58 confirmed (our sessions); group balance ~$102.0 ESTIMATE until broker verification; budget/PARALLEL_RESERVATION_AUDIT.md (failed parallel reservations: $0, no overlapping billable session).
 - Report draft: review/REPORT_RESULTS_LIMITATIONS_DRAFT.md.
 - 2026-11-15 (later, $0, no test access): test-mode plumbing finished and dry-run tested (FINAL_TEST_PROTOCOL §7, §11): lock-gated claim_c_cpu.py / b0_cfar.py test modes (validation reproduction exact), figures/split_mode.py + F25T-F28T analysis (validation data byte-identical), launchers run_final_test_vm.sh (MODE vm/local/dry) and run_final_test_cpu.sh, freeze rebuilt (37 files).
 - New F28 (criterion A, 3 Tiny-S seeds, validation): A1 met (ratio 1.006 [0.968, 1.041]; dF -0.016 [-0.030, -0.005]); A2 met; A3 met (Tiny-L improvement 7.7 % [5.4, 9.5 %] vs the 3-seed Tiny-S mean; Tiny-L 1 seed, its seed variability not in the CI). Tiny-L itself fails the >= 100x parameter requirement (34x).
 
-## Latest results (validation only; test locked)
+## Latest results (validation; test results above and in FINAL_TEST_REPORT.md)
 - **J4 Tiny-S: complete (30 000 steps).**
   - Pre-registered 15k-vs-30k rule: 15k is 3.5 % worse than 30k (> 2 %), so later runs use 30k.
   - At 30k (512 frames, DDIM-1, τ 0.5): OR-CD 0.2241 m, OR-F 0.738.
@@ -90,11 +96,12 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
 | Batch E1 (Regression-S s1 to 1.1k, guard stop) | 0.61 |
 | E1 recovery (Regression-S s1 1.1k → 30k, Tiny-S s1 30k, evaluations; 2 failed requests $0) | 7.97 |
 | E2 (Regression-S s2 30k, Tiny-S s2 30k, evaluations; 2 failed session-B requests $0) | 8.21 |
-| **Total spent (our sessions, ended)** | **37.58**. Broker group balance: ≈ $102.0 estimated ($100.78 after the E2 quote + unused $1.24; confirmed at the next quote); $10.40 of group spend fell in windows without our sessions (probably other group members; budget/RECONCILIATION.md) |
+| Final test (option T: 8 evaluations + 8 controls, one-time) | 2.21 |
+| **Total spent (our sessions, ended)** | **39.78**. Broker group balance: $101.12 before the final-test quote (broker-reported at the quote; the earlier ≈ $102.0 estimate was $0.9 high); ≈ $98.9 after it (estimate until the next broker figure); $10.40 of group spend fell in windows without our sessions (probably other group members; budget/RECONCILIATION.md) |
 
 ## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
 Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
 
 ## Decisions needed from you
-1. Approve (or not) the final test run, and which execution option (T: one TPU session <= 5 h / quote $6.75; C: CPU $0 plus a short session for the Tiny-L checkpoint, or Tiny-L reported untested).
+1. None for the experiments: training is stopped and the one-time test is done. Remaining work is the written report (draft: review/REPORT_RESULTS_LIMITATIONS_DRAFT.md, now with test results).
 2. TA contact declined; no further training.

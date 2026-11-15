@@ -43,3 +43,8 @@
 - E2 session C (75184983) ran 6.08 h, est. cost **$8.2125** (quote $9.45). Ledger total is now **$37.58**.
 - No new broker quote has been requested since, so the gap cannot be re-checked yet. The CLI has no balance command.
 - **Estimated group balance:** $100.78 + 9.45 − 8.21 ≈ **$102.0**, assuming no other group spend since 20:58 UTC on 14 Nov. The next reservation's "left after" value will confirm or correct this, and this table will then be extended.
+
+## Update 2026-11-15 (after the final-test session)
+- Final-test session 3359ec80 ran 1.63 h, est. cost **$2.205** (quote $6.75). Ledger total is now **$39.78**.
+- **Broker check of the earlier estimate:** the quote reported "$94.37 left after this", so the balance before the quote was **$101.12**. The earlier estimate of ≈ $102.0 was $0.9 high. That is consistent with about $0.9 of group spend outside our sessions between 03:07 and 20:01 UTC on 15 Nov (we had no session in that window).
+- **Estimated group balance now:** $101.12 − 2.205 ≈ **$98.9**. This is an estimate until the next broker figure.

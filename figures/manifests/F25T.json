@@ -1,0 +1,24 @@
+{
+  "id": "F25T",
+  "title": "Claim C, multi-seed: Regression-S vs Tiny-S on the same test frames",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/final_test/eval/*"
+  ],
+  "data_files": {
+    "figures/data/F25T_per_seed.csv": "1020372e3763da8686a7a6cab5023b6270798360644e7e4b29bbf1376a44bf15",
+    "figures/data/F25T_across_seeds.csv": "80668057f9f40ddc4b870258e1cced47133f72d58a9065c87ed828f8f6ef0693",
+    "figures/data/F25T_paired_diff.csv": "4f718ca3b7c6bd2b623159c977ac812063d1b67fecdbc7aaaf81c894a81d50e3",
+    "figures/data/F25T_tau.json": "0f06b8ac6782e1390b1d20af36412a638b78808e3007871c141beb87fec634f3"
+  },
+  "outputs": [
+    "figures/out/F25T_claim_c_seeds_test.pdf",
+    "figures/out/F25T_claim_c_seeds_test.svg",
+    "figures/out/F25T_claim_c_seeds_test.png"
+  ],
+  "script": "figures/scripts/F25T_claim_c_seeds_test.py",
+  "plot_params": {},
+  "git_sha": "3883eef",
+  "created_utc": "2026-11-15T23:10:22Z"
+}

@@ -1,0 +1,202 @@
+FT_START 2026-11-15T20:05:23Z git=3883eefb4c32a48f3739606f859422e143f62cd9 dry=0 split=test left_s=17462
+TEST_LOCK_OK freeze_sha256=9f27af83601a02afa6eee1969308911ffada98c9cd47c21f29e4f1e158656e31
+CODE_SHA256SUMS_OK 52 files
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.10-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /home/yiwei_tang/venv/bin/python3
+
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Selecting previously unselected package python3-pip-whl.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 66845 files and directories currently installed.)
+Preparing to unpack .../python3-pip-whl_22.0.2+dfsg-1ubuntu0.7_all.deb ...
+Unpacking python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../python3-setuptools-whl_59.6.0-1.2ubuntu0.22.04.3_all.deb ...
+Unpacking python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Selecting previously unselected package python3.10-venv.
+Preparing to unpack .../python3.10-venv_3.10.12-1~22.04.18_amd64.deb ...
+Unpacking python3.10-venv (3.10.12-1~22.04.18) ...
+Selecting previously unselected package python3-venv.
+Preparing to unpack .../python3-venv_3.10.6-1~22.04.1_amd64.deb ...
+Unpacking python3-venv (3.10.6-1~22.04.1) ...
+Setting up python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Setting up python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Setting up python3.10-venv (3.10.12-1~22.04.18) ...
+Setting up python3-venv (3.10.6-1~22.04.1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+OK 2.9.0+cpu 2.9.0 TPU
+DIFFUSERS 0.32.2
+{"splits": ["test"], "sequences": 8, "files": 7900, "GB": 10.334584927, "seconds": 123.7, "MBps": 83.5188923386385, "count_mismatch": {}}
+SD2_SHA256_OK
+STAGED 2026-11-15T20:10:46Z left_s=17139
+CKPT_OK regs_s0 e284774e4b377539e337132ad011aa5bab3fa10d8d0f8a4b5347d64092081e27
+EVAL_START eval/regs_s0 2026-11-15T20:10:50Z left_s=17135
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"regression|correct|0.5": {"OR_IoU_micro": 0.8751607775035147, "OR_CD": 0.2941375072708858, "OR_F025": 0.6712404586092556, "OR_HD95": 1.2230264800031925, "range_MAE_m": 0.6669623745437488, "UPF": 0.3194995580440338, "empty_rate": 0.0, "frames": 7368, "seconds": 206.01203799247742}, "regression|correct|0.7": {"OR_IoU_micro": 0.8723692488484538, "OR_CD": 0.2926828441290568, "OR_F025": 0.6721671139150058, "OR_HD95": 1.2107635824968626, "range_MAE_m": 0.6669623745437488, "UPF": 0.29487560662430107, "empty_rate": 0.0, "frames": 7368, "seconds": 206.03698563575745}}
+EVAL_RC eval/regs_s0=0 2026-11-15T20:14:27Z
+CKPT_OK regs_s1 1b72e6f88823235637398fa2c60d7c880ecb46f3bd776a60fe59c1606ca89e37
+EVAL_START eval/regs_s1 2026-11-15T20:14:33Z left_s=16912
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"regression|correct|0.5": {"OR_IoU_micro": 0.8735794951462006, "OR_CD": 0.3020592622911597, "OR_F025": 0.6638513592619422, "OR_HD95": 1.2487643909259194, "range_MAE_m": 0.6830925850782151, "UPF": 0.3925692342355683, "empty_rate": 0.0, "frames": 7368, "seconds": 224.82752990722656}, "regression|correct|0.7": {"OR_IoU_micro": 0.8707541078965922, "OR_CD": 0.30102043990345195, "OR_F025": 0.6647631024355627, "OR_HD95": 1.2446116106088698, "range_MAE_m": 0.6830925850782151, "UPF": 0.3778158364938057, "empty_rate": 0.0, "frames": 7368, "seconds": 224.852290391922}}
+EVAL_RC eval/regs_s1=0 2026-11-15T20:18:29Z
+CKPT_OK regs_s2 7dfe2d980457be2383fbf99e94468bb6ab2fcddca0daea29080db6f9fd54865f
+EVAL_START eval/regs_s2 2026-11-15T20:18:37Z left_s=16668
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"regression|correct|0.5": {"OR_IoU_micro": 0.8767753418127839, "OR_CD": 0.2995899611188749, "OR_F025": 0.669406139801018, "OR_HD95": 1.2441366504021867, "range_MAE_m": 0.6737997703927687, "UPF": 0.2914689668169499, "empty_rate": 0.0, "frames": 7368, "seconds": 210.89938855171204}, "regression|correct|0.7": {"OR_IoU_micro": 0.874018287140594, "OR_CD": 0.29837675967385635, "OR_F025": 0.6703886273234827, "OR_HD95": 1.235621755206209, "range_MAE_m": 0.6737997703927687, "UPF": 0.28663399120066696, "empty_rate": 0.0, "frames": 7368, "seconds": 210.92344546318054}}
+EVAL_RC eval/regs_s2=0 2026-11-15T20:22:20Z
+CKPT_OK tinys_s0 779f7f3c8f4d317f19c2461662294f64310053f9a0c1f7c89ebc9015fd616e91
+EVAL_START eval/tinys_s0 2026-11-15T20:22:37Z left_s=16428
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|correct|0.5": {"OR_IoU_micro": 0.8837841898266652, "OR_CD": 0.29896990353777997, "OR_F025": 0.6705913435832407, "OR_HD95": 1.2213921697057073, "range_MAE_m": 0.6124619049951434, "UPF": 0.2834719500002991, "empty_rate": 0.0, "frames": 7368, "seconds": 236.18975853919983}, "ddim1|correct|0.7": {"OR_IoU_micro": 0.8771019803798303, "OR_CD": 0.29717862871400025, "OR_F025": 0.6728499875181059, "OR_HD95": 1.2287712378534017, "range_MAE_m": 0.6124619049951434, "UPF": 0.27707069190716893, "empty_rate": 0.0, "frames": 7368, "seconds": 236.21613597869873}}
+{"ddim5|correct|0.5": {"OR_IoU_micro": 0.8665579070998376, "OR_CD": 0.3252049296055018, "OR_F025": 0.6287629105103663, "OR_HD95": 1.3080411491417365, "range_MAE_m": 0.7776362955687521, "UPF": 0.2925115869032054, "empty_rate": 0.0, "frames": 7368, "seconds": 325.1622381210327}, "ddim5|correct|0.7": {"OR_IoU_micro": 0.863617360086427, "OR_CD": 0.3262168850881948, "OR_F025": 0.6287843777786922, "OR_HD95": 1.3091268088588532, "range_MAE_m": 0.7776362955687521, "UPF": 0.28747533766283184, "empty_rate": 0.0, "frames": 7368, "seconds": 325.19253611564636}}
+EVAL_RC eval/tinys_s0=0 2026-11-15T20:32:12Z
+CKPT_OK tinys_s1 e799b21192f09d8682aae8d93d78d6107fbab75ebae43d1eace8c21475553224
+EVAL_START eval/tinys_s1 2026-11-15T20:32:38Z left_s=15827
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|correct|0.5": {"OR_IoU_micro": 0.8833441956765745, "OR_CD": 0.2979224325696939, "OR_F025": 0.6687641161536577, "OR_HD95": 1.2164065916934177, "range_MAE_m": 0.6118197617516423, "UPF": 0.281616181703187, "empty_rate": 0.0, "frames": 7368, "seconds": 238.64810371398926}, "ddim1|correct|0.7": {"OR_IoU_micro": 0.8776397750278123, "OR_CD": 0.29775097448594745, "OR_F025": 0.670895508529679, "OR_HD95": 1.2333449461739396, "range_MAE_m": 0.6118197617516423, "UPF": 0.2749997399793297, "empty_rate": 0.0, "frames": 7368, "seconds": 238.67312026023865}}
+{"ddim5|correct|0.5": {"OR_IoU_micro": 0.8640894262792733, "OR_CD": 0.3079887444812949, "OR_F025": 0.6549281893784361, "OR_HD95": 1.2752727752427724, "range_MAE_m": 0.7353819998964085, "UPF": 0.29024178426011754, "empty_rate": 0.0, "frames": 7368, "seconds": 333.30301904678345}, "ddim5|correct|0.7": {"OR_IoU_micro": 0.860824819545031, "OR_CD": 0.3080652565735678, "OR_F025": 0.6552433578065816, "OR_HD95": 1.2769575964559352, "range_MAE_m": 0.7353819998964085, "UPF": 0.2813845920674262, "empty_rate": 0.0, "frames": 7368, "seconds": 333.3326516151428}}
+EVAL_RC eval/tinys_s1=0 2026-11-15T20:42:24Z
+CKPT_OK tinys_s2 b1d9477aacb9bbcafeadc66e038300148583f1302e67acfe7e2226c780440539
+EVAL_START eval/tinys_s2 2026-11-15T20:42:54Z left_s=15211
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|correct|0.5": {"OR_IoU_micro": 0.8815199309741868, "OR_CD": 0.302195315651097, "OR_F025": 0.6724716109000262, "OR_HD95": 1.2370934151563429, "range_MAE_m": 0.6189677410179609, "UPF": 0.28113854300153707, "empty_rate": 0.0, "frames": 7368, "seconds": 238.7905900478363}, "ddim1|correct|0.7": {"OR_IoU_micro": 0.8758295290425666, "OR_CD": 0.3017269989152255, "OR_F025": 0.6748196701863358, "OR_HD95": 1.2387509463550972, "range_MAE_m": 0.6189677410179609, "UPF": 0.27384558795995106, "empty_rate": 0.0, "frames": 7368, "seconds": 238.81553506851196}}
+{"ddim5|correct|0.5": {"OR_IoU_micro": 0.867697182239731, "OR_CD": 0.30934192902841595, "OR_F025": 0.6688475458344749, "OR_HD95": 1.286832281835726, "range_MAE_m": 0.7249263123397783, "UPF": 0.32439614633221564, "empty_rate": 0.0, "frames": 7368, "seconds": 321.6769964694977}, "ddim5|correct|0.7": {"OR_IoU_micro": 0.8655670000019628, "OR_CD": 0.3090732533238179, "OR_F025": 0.6692923901550942, "OR_HD95": 1.2786828109913015, "range_MAE_m": 0.7249263123397783, "UPF": 0.3086354297324779, "empty_rate": 0.0, "frames": 7368, "seconds": 321.7064599990845}}
+EVAL_RC eval/tinys_s2=0 2026-11-15T20:52:28Z
+CKPT_OK tinyl_s0 3a314b3cda6dc3d82ff1c233aa184f3874b755551a5ec0e24198c5781bcc9842
+EVAL_START eval/tinyl_s0 2026-11-15T20:53:15Z left_s=14590
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|correct|0.5": {"OR_IoU_micro": 0.8880021155131128, "OR_CD": 0.28435327767902124, "OR_F025": 0.690506414653467, "OR_HD95": 1.1776630400319925, "range_MAE_m": 0.5974668638829251, "UPF": 0.28918884466862116, "empty_rate": 0.0, "frames": 7368, "seconds": 248.04163026809692}, "ddim1|correct|0.7": {"OR_IoU_micro": 0.8828448161145872, "OR_CD": 0.2839472091473234, "OR_F025": 0.6923434605014039, "OR_HD95": 1.1840916458127486, "range_MAE_m": 0.5974668638829251, "UPF": 0.2792915776147278, "empty_rate": 0.0, "frames": 7368, "seconds": 248.06761145591736}}
+{"ddim5|correct|0.5": {"OR_IoU_micro": 0.8720104156934897, "OR_CD": 0.2942376155528003, "OR_F025": 0.6842528834729528, "OR_HD95": 1.241280159296878, "range_MAE_m": 0.6979309928367858, "UPF": 0.3156177084802624, "empty_rate": 0.0, "frames": 7368, "seconds": 398.78851771354675}, "ddim5|correct|0.7": {"OR_IoU_micro": 0.869540653848479, "OR_CD": 0.2932052577636722, "OR_F025": 0.6846835973782962, "OR_HD95": 1.2325479063264695, "range_MAE_m": 0.6979309928367858, "UPF": 0.29507644468672295, "empty_rate": 0.0, "frames": 7368, "seconds": 398.81851863861084}}
+EVAL_RC eval/tinyl_s0=0 2026-11-15T21:04:14Z
+EVAL_START eval/sd2 2026-11-15T21:04:53Z left_s=13892
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"single|correct|0.5": {"OR_IoU_micro": 0.858005719684259, "OR_CD": 0.28983380441797363, "OR_F025": 0.6936079633974732, "OR_HD95": 1.257679424721948, "range_MAE_m": 0.5741847757539276, "UPF": 0.18740500711913793, "empty_rate": 0.0, "frames": 7368, "seconds": 329.98709535598755}, "single|correct|0.7": {"OR_IoU_micro": 0.835920664347725, "OR_CD": 0.28941895217622626, "OR_F025": 0.6950456982884321, "OR_HD95": 1.2558696773581524, "range_MAE_m": 0.5741847757539276, "UPF": 0.17298870140468084, "empty_rate": 0.0, "frames": 7368, "seconds": 330.0139305591583}}
+EVAL_RC eval/sd2=0 2026-11-15T21:10:36Z
+EVAL_START controls/regs_s0 2026-11-15T21:11:18Z left_s=13507
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"regression|zero|0.5": {"OR_IoU_micro": 0.1704321634468305, "OR_CD": 1.5809745661474708, "OR_F025": 0.05311278396578168, "OR_HD95": 3.800376922215609, "range_MAE_m": 1.848924459517002, "UPF": 0.5401907001044932, "empty_rate": 0.0, "frames": 960, "seconds": 57.71993112564087}, "regression|zero|0.7": {"OR_IoU_micro": 0.15922554941247652, "OR_CD": 1.6194475701973914, "OR_F025": 0.05062713122256077, "OR_HD95": 3.831841033051401, "range_MAE_m": 1.848924459517002, "UPF": 0.4730380860342948, "empty_rate": 0.0, "frames": 960, "seconds": 57.72213912010193}}
+{"regression|shuffle|0.5": {"OR_IoU_micro": 0.46643467431700425, "OR_CD": 1.3090628292693631, "OR_F025": 0.13199951582837338, "OR_HD95": 3.579969223501279, "range_MAE_m": 1.9810377236145238, "UPF": 0.3844336023871115, "empty_rate": 0.0, "frames": 960, "seconds": 54.35134196281433}, "regression|shuffle|0.7": {"OR_IoU_micro": 0.46088640195660635, "OR_CD": 1.3190254203469074, "OR_F025": 0.13138973936798967, "OR_HD95": 3.6146131675699933, "range_MAE_m": 1.9810377236145238, "UPF": 0.3677032351211646, "empty_rate": 0.0, "frames": 960, "seconds": 54.35369563102722}}
+EVAL_RC controls/regs_s0=0 2026-11-15T21:13:21Z
+EVAL_START controls/regs_s1 2026-11-15T21:13:51Z left_s=13354
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"regression|zero|0.5": {"OR_IoU_micro": 0.05135703104862268, "OR_CD": 2.351797413478984, "OR_F025": 0.02026999524458446, "OR_HD95": 5.02220928052657, "range_MAE_m": 2.0565934592237074, "UPF": 0.9007204068366311, "empty_rate": 0.005208333333333333, "frames": 960, "seconds": 61.12341547012329}, "regression|zero|0.7": {"OR_IoU_micro": 0.048171279040726926, "OR_CD": 2.4555974670723404, "OR_F025": 0.019901468887938135, "OR_HD95": 5.106084944997772, "range_MAE_m": 2.0565934592237074, "UPF": 0.8980843926553672, "empty_rate": 0.017708333333333333, "frames": 960, "seconds": 61.12565565109253}}
+{"regression|shuffle|0.5": {"OR_IoU_micro": 0.4626929978083794, "OR_CD": 1.3096314172520531, "OR_F025": 0.12867930106315068, "OR_HD95": 3.582982957094124, "range_MAE_m": 1.9893330917072793, "UPF": 0.4471476095501494, "empty_rate": 0.0, "frames": 960, "seconds": 56.030370473861694}, "regression|shuffle|0.7": {"OR_IoU_micro": 0.4571958612941795, "OR_CD": 1.3163088605417037, "OR_F025": 0.1279525230481668, "OR_HD95": 3.598820845516605, "range_MAE_m": 1.9893330917072793, "UPF": 0.4370324731323496, "empty_rate": 0.0, "frames": 960, "seconds": 56.0327091217041}}
+EVAL_RC controls/regs_s1=0 2026-11-15T21:15:59Z
+EVAL_START controls/regs_s2 2026-11-15T21:16:45Z left_s=13180
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"regression|zero|0.5": {"OR_IoU_micro": 0.01936215337870702, "OR_CD": 4.010760285913433, "OR_F025": 0.01433704395558069, "OR_HD95": 8.178971223148144, "range_MAE_m": 1.9118967269857725, "UPF": 0.528498774509804, "empty_rate": 0.05625, "frames": 960, "seconds": 62.90225648880005}, "regression|zero|0.7": {"OR_IoU_micro": 0.01913846088350209, "OR_CD": 4.150638115054702, "OR_F025": 0.014151251437597167, "OR_HD95": 8.54769424998809, "range_MAE_m": 1.9118967269857725, "UPF": 0.49490224699221513, "empty_rate": 0.05625, "frames": 960, "seconds": 62.90428447723389}}
+{"regression|shuffle|0.5": {"OR_IoU_micro": 0.46382866424096547, "OR_CD": 1.3204599533821584, "OR_F025": 0.13028321786740063, "OR_HD95": 3.592556840748509, "range_MAE_m": 1.978981958546986, "UPF": 0.3632189564439047, "empty_rate": 0.0, "frames": 960, "seconds": 54.51756429672241}, "regression|shuffle|0.7": {"OR_IoU_micro": 0.45809516749955603, "OR_CD": 1.32490350382681, "OR_F025": 0.1296101870076226, "OR_HD95": 3.6013131665001037, "range_MAE_m": 1.978981958546986, "UPF": 0.36150339239640217, "empty_rate": 0.0, "frames": 960, "seconds": 54.51984453201294}}
+EVAL_RC controls/regs_s2=0 2026-11-15T21:18:54Z
+EVAL_START controls/tinys_s0 2026-11-15T21:19:49Z left_s=12996
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|zero|0.5": {"OR_IoU_micro": 0.022034254207913426, "OR_CD": 3.1988146568186853, "OR_F025": 0.012362767648751594, "OR_HD95": 6.334181285887369, "range_MAE_m": 1.8947568755596875, "UPF": 0.5039830081617752, "empty_rate": 0.021875, "frames": 960, "seconds": 66.58965468406677}, "ddim1|zero|0.7": {"OR_IoU_micro": 0.019467105311702426, "OR_CD": 3.37066327620855, "OR_F025": 0.01161724620259651, "OR_HD95": 6.625534342897144, "range_MAE_m": 1.8947568755596875, "UPF": 0.4953014257321797, "empty_rate": 0.03229166666666667, "frames": 960, "seconds": 66.59186458587646}}
+{"ddim1|shuffle|0.5": {"OR_IoU_micro": 0.45912796816444046, "OR_CD": 1.3327654881817539, "OR_F025": 0.126086900170935, "OR_HD95": 3.5737242722672278, "range_MAE_m": 1.9434632671376069, "UPF": 0.3561965913704869, "empty_rate": 0.0, "frames": 960, "seconds": 54.92904496192932}, "ddim1|shuffle|0.7": {"OR_IoU_micro": 0.44750068539904814, "OR_CD": 1.3447300283387624, "OR_F025": 0.12492866296161959, "OR_HD95": 3.6220067535626526, "range_MAE_m": 1.9434632671376069, "UPF": 0.35565208027015166, "empty_rate": 0.0, "frames": 960, "seconds": 54.93140625953674}}
+EVAL_RC controls/tinys_s0=0 2026-11-15T21:22:02Z
+EVAL_START controls/tinys_s1 2026-11-15T21:22:53Z left_s=12812
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|zero|0.5": {"OR_IoU_micro": 0.43396787204169235, "OR_CD": 0.9975379069689496, "OR_F025": 0.16792844305282847, "OR_HD95": 3.0057564643867365, "range_MAE_m": 1.5994790154819687, "UPF": 0.35359579832385735, "empty_rate": 0.0, "frames": 960, "seconds": 68.88854575157166}, "ddim1|zero|0.7": {"OR_IoU_micro": 0.3797264757586973, "OR_CD": 1.0224570655034242, "OR_F025": 0.16155549074397726, "OR_HD95": 3.062094759254296, "range_MAE_m": 1.5994790154819687, "UPF": 0.3545808239699498, "empty_rate": 0.0, "frames": 960, "seconds": 68.89090466499329}}
+{"ddim1|shuffle|0.5": {"OR_IoU_micro": 0.46081765750140424, "OR_CD": 1.3411833709419316, "OR_F025": 0.12546190116376382, "OR_HD95": 3.618724688739108, "range_MAE_m": 1.9380966826031605, "UPF": 0.3543918261748709, "empty_rate": 0.0, "frames": 960, "seconds": 56.39400553703308}, "ddim1|shuffle|0.7": {"OR_IoU_micro": 0.449530473787832, "OR_CD": 1.351422381762505, "OR_F025": 0.12425830136190105, "OR_HD95": 3.6553668389935066, "range_MAE_m": 1.9380966826031605, "UPF": 0.35360878615112556, "empty_rate": 0.0, "frames": 960, "seconds": 56.39639210700989}}
+EVAL_RC controls/tinys_s1=0 2026-11-15T21:25:09Z
+EVAL_START controls/tinys_s2 2026-11-15T21:25:55Z left_s=12630
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|zero|0.5": {"OR_IoU_micro": 0.2633007823332851, "OR_CD": 1.6059432591684808, "OR_F025": 0.10449644467312179, "OR_HD95": 3.6334332428302383, "range_MAE_m": 1.7571834158773223, "UPF": 0.40015118992178716, "empty_rate": 0.0, "frames": 960, "seconds": 67.54009222984314}, "ddim1|zero|0.7": {"OR_IoU_micro": 0.24465598099225574, "OR_CD": 1.7066455032920942, "OR_F025": 0.10071606050056285, "OR_HD95": 3.8247667324073897, "range_MAE_m": 1.7571834158773223, "UPF": 0.39227558379952804, "empty_rate": 0.0, "frames": 960, "seconds": 67.54240798950195}}
+{"ddim1|shuffle|0.5": {"OR_IoU_micro": 0.45763250560423335, "OR_CD": 1.3379484499034926, "OR_F025": 0.12495716625335307, "OR_HD95": 3.592130481666069, "range_MAE_m": 1.9392014717683197, "UPF": 0.355809194026711, "empty_rate": 0.0, "frames": 960, "seconds": 56.217400312423706}, "ddim1|shuffle|0.7": {"OR_IoU_micro": 0.4458624091124936, "OR_CD": 1.3500934429860376, "OR_F025": 0.12372720313642581, "OR_HD95": 3.6261468922563727, "range_MAE_m": 1.9392014717683197, "UPF": 0.354906790645906, "empty_rate": 0.0, "frames": 960, "seconds": 56.219709634780884}}
+EVAL_RC controls/tinys_s2=0 2026-11-15T21:28:10Z
+EVAL_START controls/tinyl_s0 2026-11-15T21:28:55Z left_s=12450
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:138: DeprecationWarning: Use torch_xla.sync instead
+  noise=noise, step_hook=lambda *_: sync())
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"ddim1|zero|0.5": {"OR_IoU_micro": 0.039987760810494294, "OR_CD": 2.9306377395056082, "OR_F025": 0.01965536689837741, "OR_HD95": 5.800348267289041, "range_MAE_m": 2.0002715048690636, "UPF": 0.6157400824873503, "empty_rate": 0.022916666666666665, "frames": 960, "seconds": 79.97300100326538}, "ddim1|zero|0.7": {"OR_IoU_micro": 0.037823415401031436, "OR_CD": 2.974710837008892, "OR_F025": 0.019270051262485956, "OR_HD95": 5.916644188461407, "range_MAE_m": 2.0002715048690636, "UPF": 0.5825776598724429, "empty_rate": 0.022916666666666665, "frames": 960, "seconds": 79.97529363632202}}
+{"ddim1|shuffle|0.5": {"OR_IoU_micro": 0.4590037205461192, "OR_CD": 1.3315595542202452, "OR_F025": 0.12707678718988843, "OR_HD95": 3.6022805930865567, "range_MAE_m": 1.9446528961571554, "UPF": 0.360629230342947, "empty_rate": 0.0, "frames": 960, "seconds": 54.71338653564453}, "ddim1|shuffle|0.7": {"OR_IoU_micro": 0.44887855308879626, "OR_CD": 1.340270803495647, "OR_F025": 0.12588284743706946, "OR_HD95": 3.628670956532689, "range_MAE_m": 1.9446528961571554, "UPF": 0.3573159236255513, "empty_rate": 0.0, "frames": 960, "seconds": 54.71571707725525}}
+EVAL_RC controls/tinyl_s0=0 2026-11-15T21:31:21Z
+EVAL_START controls/sd2 2026-11-15T21:32:14Z left_s=12251
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:71: DeprecationWarning: Use torch_xla.device instead
+  dev, sync = xm.xla_device(), xm.mark_step
+/home/yiwei_tang/radar_ldm/scripts/evaluate.py:145: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"single|zero|0.5": {"OR_IoU_micro": 0.1392512266004185, "OR_CD": 1.2162783769135193, "OR_F025": 0.09472029586951286, "OR_HD95": 3.5592473220441216, "range_MAE_m": 1.8398902393877505, "UPF": 0.7138371602856576, "empty_rate": 0.0, "frames": 960, "seconds": 111.83397650718689}, "single|zero|0.7": {"OR_IoU_micro": 0.10268314851893738, "OR_CD": 1.259068616923431, "OR_F025": 0.083232632313569, "OR_HD95": 3.629829143717639, "range_MAE_m": 1.8398902393877505, "UPF": 0.7241959112457202, "empty_rate": 0.0, "frames": 960, "seconds": 111.83626127243042}}
+{"single|shuffle|0.5": {"OR_IoU_micro": 0.42077316966450257, "OR_CD": 1.3706805675285187, "OR_F025": 0.12301854941195658, "OR_HD95": 3.687035051947106, "range_MAE_m": 2.1636391086503863, "UPF": 0.3122479342665315, "empty_rate": 0.0, "frames": 960, "seconds": 55.617369413375854}, "single|shuffle|0.7": {"OR_IoU_micro": 0.39918999837349944, "OR_CD": 1.3811847271157844, "OR_F025": 0.12107544818263222, "OR_HD95": 3.7144901259659795, "range_MAE_m": 2.1636391086503863, "UPF": 0.30911839158194626, "empty_rate": 0.0, "frames": 960, "seconds": 55.61972904205322}}
+EVAL_RC controls/sd2=0 2026-11-15T21:35:14Z
+FT_END 2026-11-15T21:36:26Z left_s=11999
+FT_DONE 2026-11-15T21:37:27Z elapsed_s=5524

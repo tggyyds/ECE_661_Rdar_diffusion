@@ -1,0 +1,68 @@
+{
+  "final_test_dir": "results/final_test",
+  "freeze": "/home/yt250/ece661/review/FINAL_TEST_FREEZE.json",
+  "figures": [
+    {
+      "script": "F25_claim_c_seeds_validation.py",
+      "id": "F25T",
+      "status": "ok",
+      "outputs": [
+        "figures/out/F25T_claim_c_seeds_test.pdf",
+        "figures/out/F25T_claim_c_seeds_test.svg",
+        "figures/out/F25T_claim_c_seeds_test.png"
+      ],
+      "data": [
+        "figures/data/F25T_per_seed.csv",
+        "figures/data/F25T_across_seeds.csv",
+        "figures/data/F25T_paired_diff.csv",
+        "figures/data/F25T_tau.json"
+      ]
+    },
+    {
+      "script": "F26_claim_c_full_validation.py",
+      "id": "F26T",
+      "status": "ok",
+      "outputs": [
+        "figures/out/F26T_claim_c_full_test.pdf",
+        "figures/out/F26T_claim_c_full_test.svg",
+        "figures/out/F26T_claim_c_full_test.png"
+      ],
+      "data": [
+        "figures/data/F26T_per_seed.csv",
+        "figures/data/F26T_per_sequence.csv",
+        "figures/data/F26T_tests.csv",
+        "figures/data/F26T_verdict.json",
+        "figures/data/F26T_unc_frames.npz"
+      ]
+    },
+    {
+      "script": "F27_final_validation_pareto.py",
+      "id": "F27T",
+      "status": "ok",
+      "outputs": [
+        "figures/out/F27T_final_test_pareto.pdf",
+        "figures/out/F27T_final_test_pareto.svg",
+        "figures/out/F27T_final_test_pareto.png"
+      ],
+      "data": [
+        "figures/data/F27T_final_table.csv",
+        "figures/data/F27T_across_seeds.csv",
+        "figures/data/F27T_pareto.csv"
+      ]
+    },
+    {
+      "script": "F28_criterion_a.py",
+      "id": "F28T",
+      "status": "ok",
+      "outputs": [
+        "figures/out/F28T_criterion_a_test.pdf",
+        "figures/out/F28T_criterion_a_test.svg",
+        "figures/out/F28T_criterion_a_test.png"
+      ],
+      "data": [
+        "figures/data/F28T_criterion_a.csv",
+        "figures/data/F28T_criterion_a.json"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Draft — Results and Limitations (course report)
 
-*Draft for the final report. Every number is a validation result on 4 664 held-out validation frames; test results will replace or accompany them only after the approved one-time test run. Sources: FINAL_VALIDATION_SUMMARY.md, CLAIM_C_FINAL_VALIDATION_REPORT.md, figures F22–F27.*
+*Draft for the final report. §5.1–5.4 are validation results on 4 664 held-out validation frames; §5.5 gives the one-time test results (7 368 test frames), obtained with every choice frozen on validation. Sources: FINAL_VALIDATION_SUMMARY.md, CLAIM_C_FINAL_VALIDATION_REPORT.md, FINAL_TEST_REPORT.md, figures F22–F28 and F25T–F28T.*
 
 ---
 
@@ -58,13 +58,39 @@ All latencies are measured end to end on a TPU v6e-1 (fp32, compile excluded, me
 
 At batch 1, latency is dominated by dispatch overhead. Regression-S, Tiny-S and Tiny-L all take 14–15 ms despite a 1.4× difference in compute. Throughput at batch 32 separates them more (2.05–2.26 ms per frame) and shows SD2 at 7.65 ms per frame. Peak device memory is 0.4–1.6 GB for our models, against at most 5.9 GB for SD2.
 
+### 5.5 Final test
+After all choices were frozen on validation, the test split was evaluated once (8 sequences, 7 368 frames), using the same checkpoints, sampler (DDIM-1), threshold (τ = 0.70) and statistics. Nothing was tuned or re-run on test. *(Table = FINAL_TEST_REPORT §2; Figures F25T–F28T.)*
+
+**Harder data, same picture.** Test is harder than validation for every model: OR-Chamfer is 0.06–0.07 m higher, and the test split contains longboard sequences that validation lacks. The ordering of models is largely unchanged:
+- Tiny-S DDIM-1: 0.299 m (three-seed mean);
+- Regression-S: 0.297 m;
+- SD2-Radar-Large: 0.289 m;
+- Tiny-L: 0.284 m;
+- the classical CFAR baseline: 1.00 m.
+
+Zero or shuffled radar input again raises Chamfer to 1.0–4.2 m for every model.
+
+**Criterion A holds on test.** All three clauses have confidence intervals entirely on the passing side:
+- Tiny-S's Chamfer is 1.03× SD2's (CI 0.99–1.06), and its F-score is 0.022 lower (CI −0.039 to −0.005);
+- Tiny-S uses 281× fewer parameters and 9.1× fewer operations;
+- Tiny-L improves Chamfer by 5.0 % (CI 3.3–6.7 %).
+
+The qualifications of §5.2 still apply: Tiny-L has one seed and is itself not lightweight (34×).
+
+**Claim C holds on test.**
+- Tiny-S's boundary range error is lower than Regression-S's: pooled −0.060 m (CI −0.085 to −0.034). This holds in every seed and in all 24 sequence-seed pairs.
+- Its sample spread ranks errors: Spearman ρ = 0.43 (CI 0.39–0.46); AUSE ratio 0.49 (CI upper bound 0.54 < 0.8).
+- Chamfer and HD95 again show no established difference (Chamfer +0.0015 m, CI −0.008 to +0.015).
+- The boundary gain (7–8 %) is again no larger than the whole-image range gain (9 %), so we still do not claim a boundary-specific benefit.
+- The verdict survives Holm and Bonferroni correction.
+
 ---
 
 ## 6 Limitations
 
 **Evaluation scope.**
-- **Validation, not test.** All numbers above are validation results. The test split is held out for a single pre-specified run; checkpoints, samplers, thresholds and statistics are frozen in advance.
-- **Observed region only.** OR metrics score only LiDAR-observed directions within 7.59 m. 27–29 % of our models' predicted points fall in unobserved directions (UPF), against 15 % for SD2. Under the original unmasked protocol, which counts every unobserved pixel as empty, SD2 is far better than our models (Chamfer 0.23 vs 0.78–0.84 m). Our models were trained with observed-region masks, which weakly penalise over-prediction into unobserved space. Every quality conclusion is therefore conditional on the observed-region protocol.
+- **One test run, small margins of safety.** The test split was used exactly once, with every choice frozen on validation. On test, Tiny-S is somewhat further from SD2 than on validation (Chamfer ratio 1.03 vs 1.01), though well inside the pre-registered margin.
+- **Observed region only.** OR metrics score only LiDAR-observed directions within 7.59 m. 27–29 % of our models' predicted points fall in unobserved directions (UPF), against 15 % for SD2 (test: 27–38 % vs 17 %). Under the original unmasked protocol, which counts every unobserved pixel as empty, SD2 is far better than our models (Chamfer 0.23 vs 0.78–0.84 m on validation; 0.30 vs 1.02–1.12 m on test). Our models were trained with observed-region masks, which weakly penalise over-prediction into unobserved space. Every quality conclusion is therefore conditional on the observed-region protocol.
 - **Threshold at the grid edge.** τ = 0.70 was selected for every model at the upper edge of the pre-registered grid. A higher threshold might score better; we did not extend the grid after seeing results.
 
 **Statistical power and design.**

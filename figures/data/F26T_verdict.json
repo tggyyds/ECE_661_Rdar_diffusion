@@ -1,0 +1,231 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "provisional": false,
+  "frames_heldout": 7368,
+  "primary_rule": "tau_star_from_val512:heldout",
+  "verdict": "Supported",
+  "geometry": {
+    "OR_CD": {
+      "diff": 0.0015255194696027208,
+      "lo": -0.008482706952548626,
+      "hi": 0.015486467036278508,
+      "p_two_sided": 0.834,
+      "tinys_better": false,
+      "regression_better": false
+    },
+    "OR_HD95": {
+      "diff": 0.003290060690166019,
+      "lo": -0.03360645033621326,
+      "hi": 0.04596089119572266,
+      "p_two_sided": 0.87,
+      "tinys_better": false,
+      "regression_better": false
+    },
+    "BR_MAE_d0.5": {
+      "diff": -0.05982890024079368,
+      "lo": -0.08501487309453226,
+      "hi": -0.034174245372997444,
+      "p_two_sided": 0.0005,
+      "tinys_better": true,
+      "regression_better": false
+    }
+  },
+  "uncertainty": {
+    "informative": true,
+    "demonstrably_uninformative": false,
+    "rho": {
+      "point": 0.424552093746764,
+      "lo": 0.3854295174950121,
+      "hi": 0.45696340337157887,
+      "invalid_frames": 3,
+      "invalid_rate": 0.00013572204125950055,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.42706058070203323,
+        0.3916202165108618,
+        0.4581341547924837
+      ],
+      "seed1": [
+        0.4237525773887797,
+        0.38602257594874345,
+        0.45434946131961557
+      ],
+      "seed2": [
+        0.4228431231494791,
+        0.3813155268234571,
+        0.4572821744242657
+      ]
+    },
+    "ause_ratio": {
+      "point": 0.4887645369786993,
+      "lo": 0.44569319211189606,
+      "hi": 0.537421967292558,
+      "invalid_frames": 3,
+      "invalid_rate": 0.00013572204125950055,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.4837863352598714,
+        0.4427455696705003,
+        0.5270095503992255
+      ],
+      "seed1": [
+        0.49074314949940934,
+        0.44903677062106506,
+        0.5369484273307417
+      ],
+      "seed2": [
+        0.49176412617681725,
+        0.44707609062038794,
+        0.5428088934668428
+      ]
+    },
+    "rho_7draw_diagnostic": {
+      "point": 0.41556025819675085,
+      "lo": 0.37660243081176636,
+      "hi": 0.44780554521454435,
+      "invalid_frames": 3,
+      "invalid_rate": 0.00013572204125950055,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.4181765973480035,
+        0.3835263636958808,
+        0.44897729627257543
+      ],
+      "seed1": [
+        0.41439678663113,
+        0.37719471665808774,
+        0.44492307456977104
+      ],
+      "seed2": [
+        0.41410739061111906,
+        0.37325420136516885,
+        0.4480828438457285
+      ]
+    },
+    "ause_ratio_7draw_diagnostic": {
+      "point": 0.49854065001573605,
+      "lo": 0.45542560063722676,
+      "hi": 0.5459370372086225,
+      "invalid_frames": 3,
+      "invalid_rate": 0.00013572204125950055,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.49350354509053834,
+        0.4526522953256268,
+        0.5364518269023562
+      ],
+      "seed1": [
+        0.5008480472175191,
+        0.4592343631658103,
+        0.5464320073870268
+      ],
+      "seed2": [
+        0.5012703577391506,
+        0.457047503945741,
+        0.5509200760384454
+      ]
+    },
+    "rho_invalid_imputed": {
+      "point": 0.4244944726699797,
+      "lo": 0.38525840470518746,
+      "hi": 0.45696340337157887,
+      "invalid_frames": 3,
+      "invalid_rate": 0.00013572204125950055,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.42700261916827886,
+        0.3914178351679564,
+        0.4581341547924837
+      ],
+      "seed1": [
+        0.4236950648239875,
+        0.3858562320351502,
+        0.45434946131961557
+      ],
+      "seed2": [
+        0.42278573401767267,
+        0.38113409940178705,
+        0.4572821744242657
+      ]
+    },
+    "ause_ratio_invalid_imputed": {
+      "point": 0.48883392289930483,
+      "lo": 0.44569319211189606,
+      "hi": 0.5376414489049965,
+      "invalid_frames": 3,
+      "invalid_rate": 0.00013572204125950055,
+      "p_one_sided": 0.0005,
+      "seed0": [
+        0.483856396832176,
+        0.4427455696705003,
+        0.5272016147398864
+      ],
+      "seed1": [
+        0.4908122668786847,
+        0.44903677062106506,
+        0.5372706489222728
+      ],
+      "seed2": [
+        0.49183310498705385,
+        0.44707609062038794,
+        0.5429945422648396
+      ]
+    },
+    "p_arm": 0.0005
+  },
+  "multiplicity": {
+    "tests": [
+      "OR_CD",
+      "OR_HD95",
+      "BR_MAE_d0.5",
+      "uncertainty"
+    ],
+    "p_unadjusted": [
+      0.834,
+      0.87,
+      0.0005,
+      0.0005
+    ],
+    "holm3_geometry_adjusted_p": [
+      1.0,
+      1.0,
+      0.0015
+    ],
+    "holm3_reject": [
+      false,
+      false,
+      true
+    ],
+    "holm4_adjusted_p": [
+      1.0,
+      1.0,
+      0.002,
+      0.002
+    ],
+    "holm4_reject": [
+      false,
+      false,
+      true,
+      true
+    ],
+    "bonferroni4_adjusted_p": [
+      1.0,
+      1.0,
+      0.002,
+      0.002
+    ],
+    "supported_unadjusted": true,
+    "supported_holm3_geometry": true,
+    "supported_holm4": true,
+    "supported_bonferroni4": true
+  },
+  "notes": [
+    "A CI containing 0 is not evidence of equivalence, non-inferiority or inferiority (no margin defined).",
+    "'Not supported' means the evidence does not establish a diffusion benefit; it is not a demonstrated negative.",
+    "Frozen protocol: review/CLAIM_C_PROTOCOL_ADDENDUM.md (commit 4ff4b46); operational definitions post-date seed-0 OR-CD/HD95 results."
+  ]
+}
