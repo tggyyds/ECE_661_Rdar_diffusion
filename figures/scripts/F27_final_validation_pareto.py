@@ -29,6 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import common  # noqa: E402
+import split_mode as SM  # noqa: E402  (validation by default; ECE661_SPLIT=test -> frozen-threshold test table)
 import style  # noqa: E402
 
 
@@ -44,16 +45,22 @@ F24 = _load("F24", "F24_regression_scaling_validation.py")
 F25 = _load("F25", "F25_claim_c_seeds_validation.py")
 
 R = common.ROOT / "results"
-B0_FILE = R / "b0_cfar" / "per_frame_valfull_selected.csv"
-FIG = {"id": "F27", "slug": "final_validation_pareto",
-       "title": "Final validation results and quality-latency Pareto front (all frozen models, held-out validation)",
+VAL_DATA = common.ROOT / "figures" / "data"   # validation-derived inputs (tau, efficiency): never redirected
+B0_FILE = SM.RT / "b0" / "per_frame_test_selected.csv" if SM.TEST else R / "b0_cfar" / "per_frame_valfull_selected.csv"
+TEST_EVAL = {"tinyl_ddim1": ("tinyl_s0", "ddim1", "tinyl_s0"), "tinyl_ddim5": ("tinyl_s0", "ddim5", "tinyl_s0"),
+             "sd2": ("sd2", "single", "sd2")}  # key -> (eval dir, config, freeze key)
+FIG = {"id": SM.fig_id("F27"), "slug": f"final_{SM.SPLIT}_pareto",
+       "title": f"Final {SM.SPLIT} results and quality-latency Pareto front (all frozen models"
+                + (", all test frames)" if SM.TEST else ", held-out validation)"),
        "kind": "measured", "status": "final",
        "sources": ["results/batch_d2/*", "results/c1/sd2_*", "results/c3/tiny30000_*", "results/batch_e1r/*",
                    "results/batch_e2*/*", "results/b0_cfar/per_frame_valfull_selected.csv",
                    "figures/data/F24_efficiency.csv", "figures/data/F24_tau_star.json", "figures/data/F25_tau.json"]}
-DATA_ROWS = common.DATA / "F27_final_table.csv"
-DATA_SEEDS = common.DATA / "F27_across_seeds.csv"
-DATA_PARETO = common.DATA / "F27_pareto.csv"
+DATA_ROWS = SM.data("F27_final_table.csv")
+DATA_SEEDS = SM.data("F27_across_seeds.csv")
+DATA_PARETO = SM.data("F27_pareto.csv")
+if SM.TEST:
+    FIG["sources"] = [str(SM.RT / "eval") + "/*", str(B0_FILE), "figures/data/F24_efficiency.csv", "review/FINAL_TEST_FREEZE.json"]
 METRICS = ["OR_CD", "OR_F", "OR_IoU", "OR_HD95", "range_MAE_m", "UPF", "OR_failure",
            "orig_CD", "orig_F", "orig_HD95", "orig_IoU", "orig_failure"]
 CI_METRICS = ["OR_CD", "OR_F", "OR_HD95", "range_MAE_m", "UPF"]
@@ -84,10 +91,68 @@ def _stats(rows, key, label, seed, tau, source):
     return out
 
 
+def _rel(p):
+    p = Path(p)
+    return str(p.relative_to(common.ROOT)) if p.is_relative_to(common.ROOT) else str(p)
+
+
+def _rows_test():
+    """Test: every test frame at the FROZEN tau* (freeze file); B0 = the frozen detector. Tiny-L is skipped (reported
+    as not tested) only if its outputs do not exist (FINAL_TEST_PROTOCOL.md §8, option C without the bucket fetch)."""
+    rows, keys = [], None
+    def add(fn, key, seed, t):
+        nonlocal keys
+        by = _by_tau(fn)
+        if t == "":  # B0: one frozen detector, no threshold
+            if len(by) != 1:
+                raise RuntimeError(f"{fn}: B0 test file must hold the single frozen detector")
+            rr = next(iter(by.values()))
+        elif round(t, 2) not in by:
+            raise RuntimeError(f"{fn}: frozen tau {t} missing")
+        else:
+            rr = by[round(t, 2)]
+        keys = keys or set(rr)
+        if set(rr) != keys:
+            raise RuntimeError(f"{fn}: test frame set differs from the other models")
+        rows.append(_stats(list(rr.values()), key, LABEL[key], seed, t, _rel(fn)))
+    for s, spec in sorted(F25.SEEDS.items()):
+        for key, (root, _d, dfull, _c, cfg) in spec.items():
+            fn = root / dfull / f"per_frame_{cfg}_correct.csv"
+            common.require(fn)
+            add(fn, key, s, SM.frozen_tau(F25.FROZEN_KEY[key].format(s), cfg if key != "regs" else "regression"))
+    for key, (d, cfg, fk) in TEST_EVAL.items():
+        fn = SM.RT / "eval" / d / f"per_frame_{cfg}_correct.csv"
+        if not fn.exists() and key.startswith("tinyl"):
+            continue
+        common.require(fn)
+        add(fn, key, 0, SM.frozen_tau(fk, cfg))
+    common.require(B0_FILE)
+    add(B0_FILE, "b0", 0, "")
+    # consistency with the test F25T per-seed table when it exists (same frames, same tau)
+    f25 = SM.data("F25_per_seed.csv")
+    if f25.exists():
+        ref = {(r["model"], int(r["seed"])): r for r in csv.DictReader(open(f25)) if r["rule"] == "tau_star_from_val512:heldout"}
+        for r in rows:
+            if (r["model"], r["seed"]) in ref:
+                for m in ("OR_CD", "OR_F", "OR_HD95"):
+                    if abs(float(ref[(r["model"], r["seed"])][m]) - r[m]) > 1e-9:
+                        raise RuntimeError(f"{r['model']} s{r['seed']} {m}: {r[m]} != F25T {ref[(r['model'], r['seed'])][m]}")
+    return rows
+
+
 def build():
-    tau24 = json.load(open(common.DATA / "F24_tau_star.json"))["tau_star"]
-    tau25 = json.load(open(common.DATA / "F25_tau.json"))["tau"]
-    common.require(B0_FILE, common.DATA / "F24_efficiency.csv")
+    common.require(VAL_DATA / "F24_efficiency.csv")
+    if SM.TEST:
+        rows = _rows_test()
+    else:
+        rows = _rows_validation()
+    _write(rows)
+
+
+def _rows_validation():
+    tau24 = json.load(open(VAL_DATA / "F24_tau_star.json"))["tau_star"]
+    tau25 = json.load(open(VAL_DATA / "F25_tau.json"))["tau"]
+    common.require(B0_FILE)
     rows, sel_keys = [], None
     # Regression-S / Tiny-S seeds 0-2 (F25 mapping)
     for s, spec in sorted(F25.SEEDS.items()):
@@ -119,9 +184,9 @@ def build():
     if any(r["frames"] != rows[0]["frames"] for r in rows):
         raise RuntimeError("held-out frame counts differ: " + str({(r['model'], r['seed']): r['frames'] for r in rows}))
     # consistency with the published F25 / F24 numbers (same frames, same tau): must agree to rounding
-    f25 = {(r["model"], int(r["seed"])): r for r in csv.DictReader(open(common.DATA / "F25_per_seed.csv"))
+    f25 = {(r["model"], int(r["seed"])): r for r in csv.DictReader(open(VAL_DATA / "F25_per_seed.csv"))
            if r["rule"] == "tau_star_from_val512:heldout"}
-    f24 = {r["model"]: r for r in csv.DictReader(open(common.DATA / "F24_summary.csv"))
+    f24 = {r["model"]: r for r in csv.DictReader(open(VAL_DATA / "F24_summary.csv"))
            if r["split"] == "valfull_heldout" and r["tau_rule"] == "tau_star_from_val512" and r["radar"] == "correct"}
     for r in rows:
         ref = f25.get((r["model"], r["seed"])) or (f24.get(r["model"]) if r["model"] in ("tinyl_ddim1", "tinyl_ddim5", "sd2") else None)
@@ -129,6 +194,10 @@ def build():
             for m in ("OR_CD", "OR_F", "OR_HD95"):
                 if abs(float(ref[m]) - r[m]) > 1e-9:
                     raise RuntimeError(f"{r['model']} s{r['seed']} {m}: {r[m]} != published {ref[m]}")
+    return rows
+
+
+def _write(rows):
     keys = list(rows[0].keys())
     with open(DATA_ROWS, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keys)
@@ -148,9 +217,11 @@ def build():
         w.writeheader()
         w.writerows(agg)
     # Pareto data: measured latency only
-    E = {r["model"]: r for r in csv.DictReader(open(common.DATA / "F24_efficiency.csv"))}
+    E = {r["model"]: r for r in csv.DictReader(open(VAL_DATA / "F24_efficiency.csv"))}
     pts = []
     for key in ("regs", "tiny_ddim1", "tiny_ddim5", "tinyl_ddim1", "tinyl_ddim5", "sd2"):
+        if not any(r["model"] == key for r in rows):  # e.g. Tiny-L not tested (test option C); never filled in
+            continue
         rr = [r for r in rows if r["model"] == key]
         cd = np.array([r["OR_CD"] for r in rr])
         fs = np.array([r["OR_F"] for r in rr])
@@ -220,4 +291,8 @@ def plot():
            f"B0 CFAR (classical, OR-Chamfer {float(b0['OR_CD']):.3f} m) has no TPU latency and is off the plotted range; it is "
            "in F27_final_table.csv. Observed region only (LiDAR-observed directions within 7.59 m); UPF, empty-prediction "
            "rate and the unmasked original-protocol metrics are in the data files.")
+    cap = SM.caption(cap, [("held-out VALIDATION frames (test split locked)", "TEST frames"),
+                           ("Each model at its own tau* chosen on the 512 selection frames.",
+                            "Each model at its own tau* frozen from the 512 validation selection frames."),
+                           ("in F27_final_table.csv", "in F27T_final_table.csv")])
     return common.export(fig, FIG, [DATA_ROWS, DATA_SEEDS, DATA_PARETO], cap)

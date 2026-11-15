@@ -1,0 +1,17 @@
+{
+  "split": "validation",
+  "frames": 4664,
+  "tiny_seeds": [
+    0,
+    1,
+    2
+  ],
+  "clauses": {
+    "A1": "met",
+    "A2": "met",
+    "A3": "met"
+  },
+  "criterion_A": "met",
+  "rule": "met = 95 % CI entirely on the passing side; not met = entirely on the failing side; otherwise undetermined (FINAL_TEST_PROTOCOL.md \u00a75)",
+  "tiny_m": "not trained"
+}

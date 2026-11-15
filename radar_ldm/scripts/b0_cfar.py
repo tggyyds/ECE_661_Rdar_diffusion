@@ -16,6 +16,8 @@ pixel; prob = 1 on detected pixels, range = detected range. range_MAE (needs a r
 meaningful for a sparse detector and is blanked.
 Selection: (alpha, rmin, peak) maximizing mean OR-F on the 512 selection frames (the same rule used for tau);
 evaluation of the selected detector on the complete validation split (held-out = not in the 512).
+Test mode (--split test; refused unless TEST_LOCK.json exists): NO selection - only the frozen validation-selected
+detector (--fixed alpha,rmin,peak from FINAL_TEST_FREEZE.json) on every test frame -> per_frame_test_selected.csv.
 """
 from __future__ import annotations
 
@@ -115,15 +117,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--masks", required=True)
-    ap.add_argument("--latent_cache", required=True)
+    ap.add_argument("--latent_cache", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--procs", type=int, default=64)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
+    ap.add_argument("--fixed", default=None, help="test mode: frozen detector 'alpha,rmin,peak' (no selection)")
     a = ap.parse_args()
     from radar_ldm.data import RadarLidarLatentData  # frame lists exactly as evaluate.py (TEST_LOCK enforced)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
+    if a.split == "test":
+        if not (Path(__file__).resolve().parents[2] / "TEST_LOCK.json").exists():
+            raise SystemExit("test split locked: write TEST_LOCK.json first (FINAL_TEST_PROTOCOL.md §7)")
+        al, rm, pk = a.fixed.split(",")
+        best = (float(al), float(rm), pk)
+        if best not in set(itertools.product(ALPHAS, RMINS, PEAKS)):
+            raise SystemExit(f"--fixed {best} is not a registered grid configuration")
+        frames = RadarLidarLatentData(a.data, a.masks, "test", a.latent_cache, allow_test=True).frames
+        if a.limit:
+            frames = frames[: a.limit]
+        rows = run(frames, [best], a.data, a.masks, a.procs, out / "per_frame_test_selected.csv")
+        (out / "summary.json").write_text(json.dumps({"split": "test", "fixed": list(best), "frames": len(rows),
+                                                      "seconds": time.time() - t0}, indent=2))
+        return
     full = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache).frames
     sel = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, subset=512).frames[:512]
     if a.limit:

@@ -73,7 +73,7 @@
 
 **Controls:**
 - Zero radar and shuffled radar (donor seed 0) at the frozen τ\*.
-- Frames: every 8th test frame, a pre-registered subset (REVISED_RESEARCH_PLAN §6.11).
+- Frames: a fixed subset of 960 test frames, taken with evaluate.py's deterministic `--subset 960` stride (every ⌊N/960⌋-th frame, about every 8th). This is the same mechanism as the 512-frame validation selection subset and follows the every-8th-frame idea of REVISED_RESEARCH_PLAN §6.11. Fixed 2026-11-15, before any test access.
 - Proposal criterion: radar Chamfer ≤ 0.5 × zero and ≤ 0.5 × shuffle.
 
 **Efficiency:** latency is not re-measured on test, because it does not depend on the data. The measured TPU v6e-1 numbers (F24_efficiency.csv) are reported with their provenance; no estimated latency enters any table.
@@ -101,19 +101,25 @@
 - Holm and Bonferroni over the 4 success paths {OR-CD, OR-HD95, BR-MAE δ0.5, uncertainty}.
 - Two-sided bootstrap p-values, floored at 1/2000. The uncertainty arm uses the larger of its two one-sided p-values.
 
-**Criterion A** (REVISED_RESEARCH_PLAN §1, unchanged thresholds), frozen here before test because Tiny-S now has 3 seeds:
-- **(A1) quality clause:** Tiny-S DDIM-1 OR-Chamfer ≤ 1.15 × SD2 **and** OR-F@0.25 ≥ SD2 − 0.05.
-  - Decided on the **3-seed mean** of Tiny-S vs SD2 (the pre-registered rule is a point-estimate rule).
-  - Reported with the pooled CI of the ratio and per seed. If the seeds disagree, the verdict is reported as "mixed".
-  - "Lightweight costs real accuracy" if Chamfer > 1.30 × SD2.
-- **(A2) efficiency clause:** at least 5× fewer GMAC per frame and at least 100× fewer parameters than SD2. These are fixed architecture properties: Tiny-S has 9.1× fewer GMAC and 281× fewer parameters.
-- **(A3) diminishing-returns clause:** Tiny-L improves on Tiny-S by < 10 % Chamfer.
-  - Measured as 1 − Tiny-L / Tiny-S (3-seed mean), using Tiny-L seed 0 and the pooled CI.
-  - "Falsified as a trade-off" if Tiny-L beats Tiny-S by > 20 %.
-  - On validation, the point estimate (9.1 %) is below 10 % but its CI reaches 10.2 %. A CI that straddles 10 % is reported as **undetermined**.
+**Criterion A** (REVISED_RESEARCH_PLAN §1, thresholds unchanged). The decision rule was fixed before any test access and is implemented in `figures/scripts/F28_criterion_a.py`.
+- **Estimation:** every quantity is estimated on the **3-seed mean of Tiny-S**, against SD2 (one seed) and Tiny-L (one seed).
+  - The 95 % CI comes from a two-stage bootstrap: sequences resampled and shared by all models, Tiny-S seeds resampled; 2000 resamples, seed 0.
+  - Per-seed values (paired sequence bootstrap) are reported next to it.
+- **Verdict per clause:**
+  - **met:** the CI lies entirely on the passing side;
+  - **not met:** the CI lies entirely on the failing side;
+  - **undetermined:** otherwise.
+  - The same rule applies to A1 and A3.
+  - *Change of 2026-11-15, before any test access:* the earlier draft used the point estimate for A1. It was made symmetric with A3 and stricter. On validation, A1 is met under either rule.
+- **(A1) quality:** Tiny-S DDIM-1 OR-Chamfer ≤ 1.15 × SD2 **and** OR-F@0.25 ≥ SD2 − 0.05. "Lightweight costs real accuracy" if the Chamfer-ratio CI lies entirely above 1.30.
+- **(A2) efficiency** (calculated architecture properties): at least 5× fewer GMAC per frame and at least 100× fewer parameters than SD2. Tiny-S has 9.1× and 281×.
+- **(A3) diminishing returns:** Tiny-L improves on Tiny-S by < 10 % Chamfer (1 − Tiny-L / mean Tiny-S). "Trade-off" if the CI lies entirely above 20 %.
+  - **Limitation:** Tiny-L has one seed, so its seed variability is not in the CI.
+  - If Tiny-L is not evaluated (option C without its checkpoint), A3 is "not tested" and complete criterion A is "not established".
 - **Complete criterion A:** A1 ∧ A2 ∧ A3.
-  - **Tiny-L does not satisfy the parameter requirement** (27.0 M; 34× fewer than SD2, not ≥ 100×). Tiny-L's better quality can therefore never by itself pass criterion A.
-  - Tiny-M was not trained, so the scaling statement rests on S and L only.
+  - **Tiny-L does not satisfy the ≥ 100× parameter requirement** (27.0 M; 34× fewer than SD2), so it is not a lightweight model under A. Its better quality can never by itself pass criterion A; A3 asks only whether it improves on Tiny-S by less than 10 %.
+  - Tiny-M was not trained.
+- **Validation result** (F28; computed after this rule was written): A1 met (ratio 1.006 [0.968, 1.041]; ΔF −0.016 [−0.030, −0.005]); A2 met; A3 met (improvement 7.7 % [5.4, 9.5 %], without Tiny-L seed variability).
 
 **Claim B:** only DDIM-1 vs DDIM-5 is measured on test. The pre-registered comparison against DDPM-1000 / DDIM-50 cannot be decided and is reported as **not tested**; it is not filled in.
 
@@ -127,20 +133,24 @@
   - Efficiency columns: parameters, GMAC, measured latency at batch 1 and batch 32, peak device memory.
 - **Table 2:** Claim C (per seed, pooled, multiplicity), with the verdict.
 - **Table 3:** Criterion A clauses with their verdicts.
-- **Test figures:** test versions of F25 (seeds), F26 (Claim C), F27 (Pareto: measured latency and calculated GMAC), and F22 / F24 (Tiny-S / Tiny-L vs SD2).
+- **Test figures:** F25T (seeds), F26T (Claim C), F27T (final table and Pareto: measured latency and calculated GMAC) and F28T (criterion A, including Tiny-S / Tiny-L vs SD2). They are produced by `figures/run_final_test_analysis.py`, the same code as validation with `ECE661_SPLIT=test`.
   - Each is labelled **TEST** and kept next to its validation version. Validation figures are never overwritten.
 - **Appendix:** controls, per-sequence and per-scene tables (the longboard sequences exist only in test), range bins, elevation bands, and non-failed-frame metrics.
 
 ## 7. One-time test access procedure
-**Before approval** (CPU, $0, no test access; prepared but not yet done):
-1. **Test-mode code.** These are pure plumbing changes, each verified on validation to reproduce the existing validation outputs exactly:
-   - `claim_c_cpu.py`: accept `--split test` **only if TEST_LOCK.json exists**, as evaluate.py does; run without the 512-selection subset; take τ\* from the freeze file instead of selecting it.
-   - A test data root for the F22/F24/F25/F26/F27 builders.
-   - A launcher, `run_final_test.sh`, that calls `test_freeze.py verify` first and aborts on any mismatch.
-2. **Rebuild the freeze:** `test_freeze.py build`. Its diff against the current freeze may only add these code files. Commit.
+**Before approval** (CPU, $0, no test access): **done 2026-11-15.**
+1. **Test-mode code.** Each part is lock-gated or validation-identical, and verified on validation:
+   - **`claim_c_cpu.py`:** `--split test` is accepted only if TEST_LOCK.json exists (refusal tested). On test there is no 512 selection subset, and the latent cache is optional (it is unused by the metrics). Validation reproduction over 128 frames — Regression-S s0 with and without the cache, and Tiny-S s0 with K = 8 — matches the committed per-frame outputs with a maximum difference of 0.
+   - **`b0_cfar.py`:** `--split test --fixed α,r_min,peak` runs only the frozen detector; it is lock-gated (refusal tested). On 32 frames, the validation selection grid reproduces the committed output exactly.
+   - **Analysis:** `figures/split_mode.py` plus test branches in F25, F26 and F27, and the new F28. Rebuilding the validation F25 / F26 / F27 data after the change gave **byte-identical** data files. Test outputs use the ids F25T…F28T, and their captions are reworded to TEST.
+   - **Launchers:**
+     - `radar_ldm/scripts/run_final_test_vm.sh`: `MODE=vm` is option T and `MODE=local` is option C. Both need a TEST_LOCK.json whose `freeze_sha256` matches the freeze file. Checkpoints are sha-verified against the freeze, and each configuration runs once.
+     - `radar_ldm/scripts/run_final_test_cpu.sh`: freeze verify, lock check, optional CPU evaluations, Claim C, B0, then the one-pass analysis.
+   - **End-to-end dry run** (`MODE=dry`): validation frames, no test access, scratch output. See §11.
+2. **Rebuild the freeze:** `test_freeze.py build` now also hashes the files above (37 local files). Commit.
 
 **After your approval:**
-3. **Write the lock.** Write `TEST_LOCK.json` at the repo root, holding: the freeze-file sha256, the git commit, τ\*, the sampler, the EMA choice and the checkpoint hashes. Commit it **before** any test frame is staged or read. Its existence is what unlocks the loader and evaluate.py.
+3. **Write the lock.** Write `TEST_LOCK.json` at the repo root as `{"freeze_sha256": sha256(review/FINAL_TEST_FREEZE.json), "git_commit", "approved": <date and option>, "tau_star", "sampler", "ema", "checkpoints": {key: sha256}}`. Both launchers refuse to run unless `freeze_sha256` matches the file's current hash. Commit it **before** any test frame is staged or read. Its existence is what unlocks the loader and evaluate.py.
 4. **Verify integrity:** `test_freeze.py verify` locally (0 problems required). On the VM, sha-verify every checkpoint, including Tiny-L, against the freeze before loading.
 5. **Run each configuration once** (§8 order). Outputs go to `results/final_test/`, which is never overwritten.
 6. **Do not inspect early.** Nobody looks at test outputs until every run has finished. Then the analysis scripts run once, in one pass, and write their tables and figures.
@@ -192,3 +202,26 @@
 - **Tiny-S seed 0** used a different optimizer implementation path (non-capturable AdamW) from seeds 1 and 2 (`--opt_device_scalars`). The experiments cannot separate seed effects from this implementation difference.
 - **Memory-guard timing:** E1R/E2 runs used a post-hoc guard timing whose baseline was set early (MEMORY_GUARD_AUDIT.md). It did not affect any training update; no run was stopped by it.
 - **Validation results are validation-level support,** and test results are reported separately. Both are kept.
+
+## 11. End-to-end dry run of the test chain (2026-11-15, CPU, $0, no test access)
+**Command:** `MODE=dry OUT=<scratch> FIG_DIR=<scratch> DRY_N=64 bash radar_ldm/scripts/run_final_test_cpu.sh`
+- **Inputs:** the 64-frame validation subset (evaluate.py `--subset` rule), all frozen local checkpoints, and local SD2 weights.
+- **Not covered:** Tiny-L (bucket-only, so it is skipped and reported as "not tested"), and the TPU path (MODE=vm). The VM path uses the same command lines plus the staging and sha steps of the earlier, proven session launchers.
+
+**Run:**
+- **Integrity:** freeze verify 37/37 files OK.
+- **Evaluations:** 14 runs (7 model evaluations including SD2 on CPU, and 7 control runs), all EVAL_RC 0. Each checkpoint passed its sha check against the freeze.
+- **Claim C:** 9 runs, all RC 0.
+- **B0:** frozen detector 0.08 / 0.5 / az, RC 0.
+- **Analysis:** F25T, F26T, F27T and F28T all built. Captions read "TEST SPLIT …"; the outputs use the T ids and never touched figures/.
+
+**Checks:**
+- **(a) Claim C default path:** validation, 128 frames, identical to the committed outputs (maximum difference 0).
+- **(b) Evaluation without the latent cache** (the test path): matches the committed CPU validation outputs on the same frames to 4e-5. That is the difference between separate CPU runs; the cache is not used by the metrics.
+- **(c) Claim C on the subset:** every metric column equals the committed full-run rows. Only `frame_index` (the position in the list) and the cleared `in_sel512` differ.
+- **(d) F27T table:** its value equals the direct per-frame mean at the frozen τ.
+- **(e) Tiny-L absent:** F28T reports A3 "not tested" instead of failing.
+
+**Defects found and fixed by the dry run:**
+1. Manifest paths assumed every output lies inside the repo. Fixed in `common._rel`; the committed manifests are unchanged.
+2. The dry run used different frame subsets for different tools, which the strict frame-set checks rejected. Fixed with `claim_c_cpu.py --subset` (evaluate.py semantics, default off) and by filtering B0 to the evaluated frames in dry mode only. On test, every tool scores all test frames.

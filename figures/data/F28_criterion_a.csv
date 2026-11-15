@@ -1,0 +1,7 @@
+clause,quantity,point,ci_lo,ci_hi,threshold,verdict,falsified,per_seed
+A1,OR-CD ratio Tiny-S DDIM-1 / SD2,1.0058618002773112,0.9684118652881486,1.0407412887040766,<= 1.15 (falsified if > 1.3),met,False,"s0 1.0217 [0.9853, 1.0547]; s1 1.0072 [0.9771, 1.0318]; s2 0.9887 [0.9524, 1.0170]"
+A1,OR-F difference Tiny-S DDIM-1 - SD2,-0.01583278411206923,-0.030378143258687637,-0.004671744399845798,>= -0.05,met,,"s0 -0.0185 [-0.0351, -0.0049]; s1 -0.0168 [-0.0299, -0.0064]; s2 -0.0122 [-0.0248, -0.0026]"
+A2,GMAC ratio SD2 / Tiny-S DDIM-1 (calculated),9.146506902455942,,,>= 5.0,met,,
+A2,parameter ratio SD2 / Tiny-S (calculated),281.1650138686775,,,>= 100.0,met,,
+info,parameter ratio SD2 / Tiny-L (calculated; Tiny-L is not lightweight by A2),34.26809240818118,,,>= 100.0,not met,,
+A3,Chamfer improvement of Tiny-L DDIM-1 over Tiny-S DDIM-1 (1 - L/S),0.07697052289124995,0.054460209581562564,0.09470592869913265,< 0.1 (trade-off if > 0.2),met,False,"s0 0.0913 [0.0798, 0.1021]; s1 0.0782 [0.0664, 0.0915]; s2 0.0609 [0.0383, 0.0827]"

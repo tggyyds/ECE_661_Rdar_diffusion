@@ -271,5 +271,31 @@
       "figures/data/F25_tau.json"
     ],
     "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F28",
+    "title": "Pre-registered criterion A with three Tiny-S seeds (validation)",
+    "script": "figures/scripts/F28_criterion_a.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F28_criterion_a_validation.pdf",
+      "figures/out/F28_criterion_a_validation.svg",
+      "figures/out/F28_criterion_a_validation.png"
+    ],
+    "data": [
+      "figures/data/F28_criterion_a.csv",
+      "figures/data/F28_criterion_a.json"
+    ],
+    "sources": [
+      "results/batch_d2/tinyl_*",
+      "results/c1/sd2_*",
+      "results/c3/tiny30000_*",
+      "results/batch_e1r/*",
+      "results/batch_e2*/*",
+      "figures/data/F24_tau_star.json",
+      "figures/data/F24_efficiency.csv"
+    ],
+    "validation": "outputs present; data hashed in manifest"
   }
 ]

@@ -1,0 +1,28 @@
+{
+  "id": "F28",
+  "title": "Pre-registered criterion A with three Tiny-S seeds (validation)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "results/batch_d2/tinyl_*",
+    "results/c1/sd2_*",
+    "results/c3/tiny30000_*",
+    "results/batch_e1r/*",
+    "results/batch_e2*/*",
+    "figures/data/F24_tau_star.json",
+    "figures/data/F24_efficiency.csv"
+  ],
+  "data_files": {
+    "figures/data/F28_criterion_a.csv": "c5b1ccea1c9b9955888891c3374289e7b43f014bfb9d8a8902ef6235f7340ee1",
+    "figures/data/F28_criterion_a.json": "8e57ad8b191341709f6b81dc44c754ee590ea0e18a718ec8c73f1ea7da32eb9b"
+  },
+  "outputs": [
+    "figures/out/F28_criterion_a_validation.pdf",
+    "figures/out/F28_criterion_a_validation.svg",
+    "figures/out/F28_criterion_a_validation.png"
+  ],
+  "script": "figures/scripts/F28_criterion_a_validation.py",
+  "plot_params": {},
+  "git_sha": "d5cc348",
+  "created_utc": "2026-11-15T16:32:28Z"
+}

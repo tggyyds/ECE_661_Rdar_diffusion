@@ -12,7 +12,10 @@ draw k ≥ 1: torch.Generator().manual_seed(1_000_003 * k + frame_index)):
   unc_ause, unc_ause_random, unc_ause_ratio   sparsification by std vs oracle (removal fractions 0..0.99)
 Outputs: per_frame_claimc.csv, eval_meta.json (args, checkpoint sha256, frame list, selection-512 flags, timing);
 optional --save_pred: deployed prob (uint8, x255) and range (float16) per frame in npz shards.
-The test split is not accessible (loader TEST_LOCK); this script only accepts --split validation.
+Split: validation (default; unchanged) or test. --split test is refused unless TEST_LOCK.json exists at the repo root
+(same rule as evaluate.py; FINAL_TEST_PROTOCOL.md §7). On test there is no 512-frame selection subset (thresholds come
+frozen from validation), so in_sel512 = 0 for every frame. The latent cache is not used by this script (only radar, GT
+range/occupancy and masks); it is optional, and test frames are never cached.
 """
 from __future__ import annotations
 
@@ -53,17 +56,22 @@ def get_args():
     ap.add_argument("--ae", required=True)
     ap.add_argument("--data", required=True)
     ap.add_argument("--masks", required=True)
-    ap.add_argument("--latent_cache", required=True)
+    ap.add_argument("--latent_cache", default=None, help="unused by the metrics; optional (test frames are never cached)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--split", default="validation", choices=["validation"])
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
     ap.add_argument("--k", type=int, default=8, help="draws per frame for diffusion checkpoints (ignored for regression)")
     ap.add_argument("--steps", type=int, default=1, help="DDIM steps of every draw (1 = deployed sampler; 5 = secondary)")
     ap.add_argument("--limit", type=int, default=None, help="first N frames only (smoke tests)")
+    ap.add_argument("--subset", type=int, default=None,
+                    help="evaluate.py's --subset frames (stride len//N, first N, multiple of --batch); dry runs only")
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--seed", type=int, default=1234, help="deployed-draw noise seed (evaluate.py default)")
     ap.add_argument("--host_procs", type=int, default=24)
     ap.add_argument("--save_pred", default=None, help="directory for deployed-draw prediction shards (npz)")
-    return ap.parse_args()
+    a = ap.parse_args()
+    if a.split == "test" and not (Path(__file__).resolve().parents[2] / "TEST_LOCK.json").exists():
+        raise SystemExit("test split locked: write TEST_LOCK.json first (FINAL_TEST_PROTOCOL.md §7)")
+    return a
 
 
 def discontinuity(gt_occ, gt_r, free, band, delta):
@@ -148,9 +156,15 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    ds = RadarLidarLatentData(a.data, a.masks, a.split, a.latent_cache)
-    sel = RadarLidarLatentData(a.data, a.masks, a.split, a.latent_cache, subset=512)
-    sel_keys = set(map(tuple, sel.frames[:512]))
+    test = a.split == "test"
+    ds = RadarLidarLatentData(a.data, a.masks, a.split, a.latent_cache, allow_test=test, subset=a.subset)
+    if a.subset:  # identical frame list to evaluate.py --subset (dry runs of the final-test chain)
+        ds.frames = ds.frames[: a.subset - a.subset % a.batch]
+    if test:  # no selection subset on test: every frame is evaluated at the frozen validation thresholds
+        sel_keys = set()
+    else:
+        sel = RadarLidarLatentData(a.data, a.masks, a.split, a.latent_cache, subset=512)
+        sel_keys = set(map(tuple, sel.frames[:512]))
     if a.limit:
         ds.frames = ds.frames[: a.limit]
     payload = torch.load(a.ae, map_location="cpu", weights_only=False)

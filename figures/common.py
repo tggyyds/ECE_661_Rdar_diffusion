@@ -46,6 +46,12 @@ def git_sha():
         return "unknown"
 
 
+def _rel(p):
+    """Repo-relative path (unchanged for the committed figure folders); absolute for a redirected dry-run folder."""
+    p = Path(p)
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(p)
+
+
 def export(fig, meta, data_files, caption, params=None):
     """Save PDF/SVG/PNG + manifest + caption for a finished matplotlib figure."""
     stem = f"{meta['id']}_{meta['slug']}"
@@ -57,8 +63,8 @@ def export(fig, meta, data_files, caption, params=None):
     manifest = {
         "id": meta["id"], "title": meta["title"], "kind": meta["kind"], "status": meta.get("status", "final"),
         "sources": meta.get("sources", []),
-        "data_files": {str(Path(p).relative_to(ROOT)): sha256(p) for p in data_files},
-        "outputs": [f"figures/out/{stem}.{e}" for e in ("pdf", "svg", "png")],
+        "data_files": {_rel(p): sha256(p) for p in data_files},
+        "outputs": [_rel(OUT / f"{stem}.{e}") for e in ("pdf", "svg", "png")],
         "script": f"figures/scripts/{stem}.py", "plot_params": params or {},
         "git_sha": git_sha(), "created_utc": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
     }

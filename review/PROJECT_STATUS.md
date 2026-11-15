@@ -24,6 +24,8 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
 - Memory guard: review/MEMORY_GUARD_AUDIT.md (defect recorded; completed runs unaltered; guard v2 opt-in, CPU-tested; no TPU validation authorized).
 - Budget: $37.58 confirmed (our sessions); group balance ~$102.0 ESTIMATE until broker verification; budget/PARALLEL_RESERVATION_AUDIT.md (failed parallel reservations: $0, no overlapping billable session).
 - Report draft: review/REPORT_RESULTS_LIMITATIONS_DRAFT.md.
+- 2026-11-15 (later, $0, no test access): test-mode plumbing finished and dry-run tested (FINAL_TEST_PROTOCOL §7, §11): lock-gated claim_c_cpu.py / b0_cfar.py test modes (validation reproduction exact), figures/split_mode.py + F25T-F28T analysis (validation data byte-identical), launchers run_final_test_vm.sh (MODE vm/local/dry) and run_final_test_cpu.sh, freeze rebuilt (37 files).
+- New F28 (criterion A, 3 Tiny-S seeds, validation): A1 met (ratio 1.006 [0.968, 1.041]; dF -0.016 [-0.030, -0.005]); A2 met; A3 met (Tiny-L improvement 7.7 % [5.4, 9.5 %] vs the 3-seed Tiny-S mean; Tiny-L 1 seed, its seed variability not in the CI). Tiny-L itself fails the >= 100x parameter requirement (34x).
 
 ## Latest results (validation only; test locked)
 - **J4 Tiny-S: complete (30 000 steps).**
@@ -33,7 +35,7 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
   - DDIM-5 is still significantly worse than DDIM-1.
 - **Tiny-S 30k vs SD2-Radar-Large on identical validation frames** (F22; SD2 from C1, Tiny-S 30k from C3):
   - On the 4664 held-out frames at τ\* = 0.70, Tiny-S DDIM-1 has an OR-CD ratio of **1.022 [0.985, 1.055]** and ΔOR-F of **−0.019 [−0.035, −0.005]**.
-  - **Criterion A (Tiny-S vs SD2 part) is met**, with both CIs inside the margins, 9.1× fewer GMAC and 281× fewer parameters. The Tiny-L clause is untested.
+  - **Criterion A (Tiny-S vs SD2 part) is met**, with both CIs inside the margins, 9.1× fewer GMAC and 281× fewer parameters. (Superseded by F28, 2026-11-15: with 3 Tiny-S seeds, A1/A2/A3 are all met on validation; see FINAL_VALIDATION_SUMMARY §3 for the caveats.)
   - DDIM-5 meets it on the point estimate only (ΔF −0.045, CI to −0.065).
   - **Tiny-S is clearly worse on UPF** (0.27 vs 0.15) and on range MAE (×1.07); it is better on OR-IoU and OR-HD95.
 - **TPU latency (valid, C3; fp32, batch 1, end to end):**

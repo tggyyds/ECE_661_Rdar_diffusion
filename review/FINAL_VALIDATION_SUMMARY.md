@@ -42,7 +42,7 @@
 | BR-MAE δ 0.5 | −0.055 [−0.091, −0.023] | Tiny-S better |
 
 - **Claim C: Supported on validation** (CLAIM_C_FINAL_VALIDATION_REPORT.md).
-- **Tiny-L vs Tiny-S s0 (DDIM-1):** OR-CD ratio 0.909 [0.898, 0.920].
+- **Tiny-L vs Tiny-S s0 (DDIM-1):** OR-CD ratio 0.909 [0.898, 0.920]. Against the 3-seed Tiny-S mean, the improvement is 7.7 % [5.4, 9.5 %] (F28).
 - **Tiny-L vs SD2:** OR-CD ratio 0.928 [0.900, 0.953], ΔOR-F +0.012 [+0.004, +0.023].
 - **Tiny-S s0 vs SD2:** OR-CD ratio 1.022 [0.985, 1.055], ΔOR-F −0.019 [−0.035, −0.005].
 
@@ -96,10 +96,10 @@
 ## 3. Pre-registered criteria — status on validation (final status only after test)
 | Criterion | Status on validation |
 |---|---|
-| **A1** Tiny-S quality: OR-CD ≤ 1.15 × SD2 and OR-F ≥ SD2 − 0.05 | **Met.** Seed 0 (paired): ratio 1.022 [0.985, 1.055], ΔF −0.019 [−0.035, −0.005]. 3-seed mean OR-CD 0.2273 vs SD2 0.2260 (ratio ≈ 1.006, point estimate). |
-| **A2** Tiny-S efficiency: ≥ 5× fewer GMAC and ≥ 100× fewer parameters | **Met.** 9.1× fewer GMAC, 281× fewer parameters. |
-| **A3** Tiny-L improves on Tiny-S by < 10 % Chamfer | **Undetermined.** Point estimate 9.1 % (< 10 %), but the CI reaches 10.2 % (ratio CI [0.898, 0.920]). Tiny-L is one seed. |
-| **Complete criterion A (A1 ∧ A2 ∧ A3)** | **Not established.** A3 is undetermined. **Tiny-L does not meet the parameter requirement** (27.0 M; 34× fewer than SD2, not ≥ 100×), so its better quality cannot pass criterion A. Tiny-M was not trained. |
+| **A1** Tiny-S quality: OR-CD ≤ 1.15 × SD2 and OR-F ≥ SD2 − 0.05 | **Met** (F28; 3-seed Tiny-S mean, two-stage CI). Ratio 1.006 [0.968, 1.041]; ΔF −0.016 [−0.030, −0.005]. Per seed: ratio 1.022 / 1.007 / 0.988, all CIs ≤ 1.06. |
+| **A2** Tiny-S efficiency: ≥ 5× fewer GMAC and ≥ 100× fewer parameters | **Met.** 9.1× fewer GMAC, 281× fewer parameters (calculated). |
+| **A3** Tiny-L improves on Tiny-S by < 10 % Chamfer | **Met** (F28): 7.7 % [5.4, 9.5 %] against the 3-seed Tiny-S mean. **Caveats:** (i) Tiny-L has one seed, so its seed variability is not in the CI; Tiny-S's seed SD (1.6 % of Chamfer) suggests the true uncertainty is wider and could reach 10 %. (ii) Against Tiny-S seed 0 alone it is 9.1 % [8.0, 10.2 %], the figure reported earlier as undetermined. |
+| **Complete criterion A (A1 ∧ A2 ∧ A3)** | **All three clauses met on validation** under the rule frozen in FINAL_TEST_PROTOCOL §5 (CI entirely on the passing side). The final status is decided on test. **Tiny-L itself fails the ≥ 100× parameter requirement** (34×); it is not a lightweight model under A, and its better quality is not what passes A. A3 asks only whether scaling up helps by less than 10 %. Tiny-M was not trained. |
 | **B** Efficient sampling: best DDIM ≤ 5 within 5 % of the best budget incl. DDPM-1000, at ≥ 5× lower latency | **Partially tested.** DDIM 1, 2, 5 and 10 on 512 frames (seed 0): quality worsens monotonically with steps, so DDIM-1 is best. DDIM-50 and DDPM-1000 were never run, so the "within 5 % of the best of all budgets" part is **not tested**. |
 | **B′** Few-step diagnostics (noise sensitivity / regression comparison / error correlation) | Partly covered by the Claim C uncertainty arm (K = 8, DDIM-1, all held-out frames). The 1 000-frame subset and the 10× noise probe were not run. |
 | **C** Diffusion is useful | **Supported on validation** (3 seeds): BR-MAE and uncertainty-ranking paths; **no** Chamfer or HD95 advantage. |

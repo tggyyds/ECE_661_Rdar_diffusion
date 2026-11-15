@@ -22,9 +22,16 @@ All models are evaluated on the same 4 664 held-out validation frames from 8 Col
 
 On seed 0's paired comparison, Tiny-S's Chamfer is 1.02× SD2's (95 % CI 0.99–1.05), and its F-score is 0.019 lower. Both are inside the pre-registered margins of 1.15× and −0.05. Tiny-S uses 281× fewer parameters and 9.1× fewer multiply-accumulates. On a TPU v6e-1 it runs in 14.9 ms end to end at batch 1, against 58.6 ms for SD2.
 
-**Scaling up.** Tiny-L (27 M parameters) lowers Chamfer by a further 9.1 % relative to Tiny-S (CI 8.0–10.2 %). It is the most accurate model in our study (0.210 m) and still runs in 14.7 ms. It is also Pareto-optimal in both the latency and the compute view of Figure F27.
+**Scaling up.** Tiny-L (27 M parameters) lowers Chamfer by 7.7 % relative to the three-seed Tiny-S mean (CI 5.4–9.5 %; 9.1 % relative to Tiny-S seed 0 alone). It is the most accurate model in our study (0.210 m), still runs in 14.7 ms, and is Pareto-optimal in both the latency and the compute view of Figure F27.
 
-However, Tiny-L is only 34× smaller than SD2, so it does not satisfy the "≥ 100× fewer parameters" requirement of our pre-registered lightweight criterion. Its improvement over Tiny-S (point estimate 9.1 %) sits at the 10 % "diminishing returns" boundary, so that clause is undetermined. The complete pre-registered criterion A is therefore **not established**.
+Our pre-registered lightweight criterion A has three clauses:
+- Tiny-S is within 15 % of SD2's Chamfer and 0.05 of its F-score;
+- Tiny-S uses at least 5× fewer operations and 100× fewer parameters;
+- scaling up to Tiny-L improves Chamfer by less than 10 %.
+
+On validation, with confidence intervals required to lie entirely on the passing side (Figure F28), all three clauses hold. Two qualifications apply:
+- Tiny-L was trained with a single seed, so its own seed-to-seed variation is not in the interval. With Tiny-S's seed variation as a guide, the true improvement could approach 10 %.
+- Tiny-L itself is only 34× smaller than SD2. It does not meet the 100× parameter requirement and is therefore not a "lightweight" model in the sense of the criterion. The criterion is passed by Tiny-S matching SD2 at a fraction of the cost, not by Tiny-L's higher accuracy.
 
 **Sampling steps.** More DDIM steps made geometry worse, not better. For example, Tiny-S with 5 steps has 0.233 m Chamfer against 0.227 m with 1 step, and three times the latency. One step is the deployed sampler. Longer samplers (DDIM-50, DDPM-1000) were not evaluated.
 

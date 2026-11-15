@@ -37,6 +37,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import common  # noqa: E402
+import split_mode as SM  # noqa: E402  (validation by default; ECE661_SPLIT=test -> frozen-threshold test analysis)
 import style  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("F22", Path(__file__).with_name("F22_tinys_vs_sd2_validation.py"))
@@ -68,15 +69,21 @@ COMPARE = [("regs", "tiny_ddim1"), ("regs", "tiny_ddim5")]  # diff = Tiny-S - Re
 RULES = ["tau_0.5_fixed:val512", "tau_loso:val512", "tau_0.5_fixed:heldout", "tau_star_from_val512:heldout"]
 NB = 2000
 
-FIG = {"id": "F25", "slug": "claim_c_seeds_validation",
-       "title": "Claim C, multi-seed: Regression-S vs Tiny-S on the same validation frames",
+FIG = {"id": SM.fig_id("F25"), "slug": "claim_c_seeds_" + SM.SPLIT,
+       "title": f"Claim C, multi-seed: Regression-S vs Tiny-S on the same {SM.SPLIT} frames",
        "kind": "measured", "status": "final",
-       "sources": ["results/batch_d2/regs_*", "results/c3/tiny30000_*", "results/batch_e1r/*", "results/batch_e2*/*"]}
-DATA_SEED = common.DATA / "F25_per_seed.csv"
-DATA_POOL = common.DATA / "F25_across_seeds.csv"
-DATA_DIFF = common.DATA / "F25_paired_diff.csv"
-DATA_TAU = common.DATA / "F25_tau.json"
-DATA_STAB = common.DATA / "F25_seed_stability.csv"
+       "sources": [str(SM.RT / "eval") + "/*"] if SM.TEST else
+                  ["results/batch_d2/regs_*", "results/c3/tiny30000_*", "results/batch_e1r/*", "results/batch_e2*/*"]}
+DATA_SEED = SM.data("F25_per_seed.csv")
+DATA_POOL = SM.data("F25_across_seeds.csv")
+DATA_DIFF = SM.data("F25_paired_diff.csv")
+DATA_TAU = SM.data("F25_tau.json")
+DATA_STAB = SM.data("F25_seed_stability.csv")
+if SM.TEST:  # one-time test outputs (FINAL_TEST_PROTOCOL.md §7): <RT>/eval/<key>/per_frame_<cfg>_correct.csv
+    SEEDS = {s: {"regs": (SM.RT / "eval", None, f"regs_s{s}", None, "regression"),
+                 "tiny_ddim1": (SM.RT / "eval", None, f"tinys_s{s}", None, "ddim1"),
+                 "tiny_ddim5": (SM.RT / "eval", None, f"tinys_s{s}", None, "ddim5")} for s in (0, 1, 2)}
+    FROZEN_KEY = {"regs": "regs_s{}", "tiny_ddim1": "tinys_s{}", "tiny_ddim5": "tinys_s{}"}
 
 
 def _rows(root, d, cfg, radar="correct"):
@@ -89,8 +96,31 @@ def _rows(root, d, cfg, radar="correct"):
     return by
 
 
+def _select_test(seed_spec):
+    """Test: tau* FROZEN from validation (freeze file), every test frame scored; no selection, no LOSO."""
+    out, taus, keys = {}, {}, None
+    for m, (root, _d512, dfull, _, cfg) in seed_spec.items():
+        full = _rows(root, dfull, cfg)
+        if full is None:
+            return None, None
+        seed = int(dfull.rsplit("_s", 1)[1])
+        t_star = SM.frozen_tau(FROZEN_KEY[m].format(seed), cfg if m != "regs" else "regression")
+        if t_star not in full or 0.5 not in full:
+            raise RuntimeError(f"{root / dfull}: frozen tau {t_star} or 0.5 missing from the test outputs")
+        ks = set(full[0.5])
+        if keys is None:
+            keys = ks
+        elif ks != keys:
+            raise RuntimeError(f"{root / dfull}: test frame set differs from the other model")
+        out[m] = {"tau_0.5_fixed:heldout": full[0.5], "tau_star_from_val512:heldout": full[t_star]}
+        taus[m] = {"tau_star": t_star, "loso": {}}
+    return out, taus
+
+
 def _select(seed_spec):
     """-> {model: {rule: {frame_key: row}}}, tau info; raises if frame sets or tau grid differ (no silent mismatch)."""
+    if SM.TEST:
+        return _select_test(seed_spec)
     out, taus, sel_keys = {}, {}, None
     for m, (root, d512, dfull, _, cfg) in seed_spec.items():
         by = _rows(root, d512, cfg)
@@ -140,7 +170,8 @@ def _two_stage(T, Rg, seq_idx, n_seq, mode, rng):
 
 
 def build():
-    common.require(R / "batch_d2/regs_val512", R / "c3/tiny30000_val512")
+    common.require(*([SM.RT / "eval" / "regs_s0", SM.RT / "eval" / "tinys_s0"] if SM.TEST else
+                     [R / "batch_d2/regs_val512", R / "c3/tiny30000_val512"]))
     per_seed, sel, tau_info = [], {}, {}
     for s, spec in SEEDS.items():
         o, t = _select(spec)
@@ -289,13 +320,15 @@ def plot():
                 a.set_ylabel(("Δ tuned τ*" if row == 1 else "Δ fixed τ 0.5") + "\nTiny-S DDIM-1 − Regr.-S", fontsize=5.5)
     ax[0, 0].set_ylabel("per seed (dots),\nmean (bar)", fontsize=5.5)
     fig.tight_layout()
-    man = common.export(fig, FIG, [DATA_SEED, DATA_POOL, DATA_DIFF, DATA_TAU],
+    man = common.export(fig, FIG, [DATA_SEED, DATA_POOL, DATA_DIFF, DATA_TAU], SM.caption(
                         f"VALIDATION results (not test). Seeds: {', '.join(map(str, seeds))}. Top: each model's value per training "
                         f"seed (dots) and the seed mean (bar), rule {main_rule}. Middle and bottom: paired difference Tiny-S "
                         "DDIM-1 minus Regression-S on identical frames, per seed (95 % paired sequence-level bootstrap CI, 8 "
                         "validation sequences) and pooled (diamond; two-stage bootstrap over sequences and seeds), with the tuned "
                         f"threshold ({main_rule}) and the fixed tau = 0.5 ({fixed_rule}). For lower-is-better metrics a negative "
                         "difference favours Tiny-S. A CI that includes 0 is not evidence of equivalence (no equivalence margin "
-                        "was defined). Claim C also counts boundary-region error and an uncertainty arm, which are not shown.")
+                        "was defined). Claim C also counts boundary-region error and an uncertainty arm, which are not shown.",
+                        [("VALIDATION results (not test). ", ""), ("validation sequences", "test sequences"),
+                         (f"tuned threshold ({main_rule})", f"threshold frozen from validation ({main_rule})")]))
     plt.close(fig)
     return man

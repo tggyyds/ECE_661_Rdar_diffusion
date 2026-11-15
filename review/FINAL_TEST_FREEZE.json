@@ -1,6 +1,6 @@
 {
   "status": "FROZEN for final test (validation-selected); NOT a test lock - TEST_LOCK.json does not exist",
-  "frozen_at_git": "444d6fee92327001f51f276157f35be95bce37ba",
+  "frozen_at_git": "d5cc348291b3742c53c8526120695ad526fbeaed",
   "split": {
     "test_sequences": 8,
     "test_frames_before_duplicate_exclusion": 7882,
@@ -213,8 +213,8 @@
   },
   "code_sha256": {
     "radar_ldm/scripts/evaluate.py": "f58c599a8affe23066365ed068d907aec35a2b90bdf21e92879f03a9e4c750e7",
-    "radar_ldm/scripts/claim_c_cpu.py": "f2f5fd4715e5db6d6226fef44c61fd442ee8ef187480eab46a51791c0cf445ed",
-    "radar_ldm/scripts/b0_cfar.py": "09bdadecc1477cd8b60efe8c62a9598c9b7e676b19c9d6f1e2a801e1ae37306b",
+    "radar_ldm/scripts/claim_c_cpu.py": "a3bd9d7365f33fdc7789d0663f61e5e1ffb8ab7a7a6ca0937dff38858e8e4fed",
+    "radar_ldm/scripts/b0_cfar.py": "5927f7600117876c77c685ad5b5ebb3b4f63643a135684731a8bee5180ca65bb",
     "radar_ldm/radar_ldm/data.py": "303961b9ed1a346e4457e328446d5890ee6e0b4f805aed65a8beca2029f121fe",
     "radar_ldm/radar_ldm/metrics.py": "db92177e07e3376057d0dab5f0a0a12c6a38938d76dc97e48a2507016c42bb69",
     "radar_ldm/radar_ldm/diffusion.py": "a1396d6506dcb092768e89c0db617924b122e205877a772f9516ac86cbafd7a3",
@@ -224,9 +224,14 @@
     "radar_ldm/radar_ldm/obs_mask_io.py": "f895c9f8b27bc57a82f68ce3eb804597e795fdd5accac4f23ac8e95901b0890d",
     "radar_ldm/radar_ldm/sd2_radar_large.py": "2db496d635fd7e77866106fcca1ced91070d8e128e287f33293139fa9896fbab",
     "figures/scripts/F22_tinys_vs_sd2_validation.py": "c96ab4e8bd92cf256efc2facd34b4f45249b52e6c9751a13a5ffdb0f8572835d",
-    "figures/scripts/F25_claim_c_seeds_validation.py": "303da4ddc227f034c939003dcec88c658c43a055b31fa4bab11c23d3a24fce70",
-    "figures/scripts/F26_claim_c_full_validation.py": "7c83c5e74c2c55b3a9080c6a95b3af8a83a9a614e1cdaa346a3e8b917d19f5b8",
-    "figures/scripts/F27_final_validation_pareto.py": "271a9e0e52ee840453bd8857351732de005671c40444210ce2294e37143c85e5",
+    "figures/scripts/F25_claim_c_seeds_validation.py": "e5f7e94f09438aae5a3f8d818a4fcc6477d3f4f978234b084093e299bc6a5e9d",
+    "figures/scripts/F26_claim_c_full_validation.py": "02aba70b2c992bc4af281baabb5602500e631c18015cf4f8b3eb60ca4683db4d",
+    "figures/scripts/F27_final_validation_pareto.py": "7388e9ffd0fae941148e91458ca3de7ffa21ff919a06476cf7bbf7b995c2453f",
+    "figures/scripts/F28_criterion_a.py": "f04d10ce027d0f7bf526a3bdbcc8a5153f1d9bffddd56fe4611f201457d1e421",
+    "figures/split_mode.py": "29fa86084d7dc10e7beb24893a61f47a6f572c9861dc4626abffcd3522ffc44c",
+    "figures/run_final_test_analysis.py": "e406c4bdb8cc8bcb073f8dee89b2530a02648bb4d93ad16229f825c9217a778d",
+    "radar_ldm/scripts/run_final_test_vm.sh": "4d661791d40489b6ea404e5f2b581b0373c07efdce874dc4217b3533c78e8b6e",
+    "radar_ldm/scripts/run_final_test_cpu.sh": "e28c40f4d6626220f1b424388dc803f360c55a292f14effd4f0a3a0006ca5f41",
     "review/CLAIM_C_PROTOCOL_ADDENDUM.md": "ce6ee76d2784c48fe29bd5bc7beb669c061cd38da7dcda89ae5d4f48f899c03d",
     "review/DATA_PROTOCOL.md": "e985870e8f2a50848387d8935be1b8704c43f347f2db70569933c422a90ebae5",
     "review/REVISED_RESEARCH_PLAN.md": "6c14cb923d74d290188c04537aaca8ed7ece2d9c4e4b4b4a809a16223131b864"

@@ -21,24 +21,25 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import common  # noqa: E402
+import split_mode as SM  # noqa: E402  (validation by default; ECE661_SPLIT=test -> frozen-threshold test analysis)
 import style  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("F25", Path(__file__).with_name("F25_claim_c_seeds_validation.py"))
 F25 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(F25)
 
-CC = common.ROOT / "results/claim_c"
+CC = SM.RT / "claim_c" if SM.TEST else common.ROOT / "results/claim_c"
 NB = 2000
 DELTAS = ["0.5", "0.25", "1"]
 PRIMARY_RULE = "tau_star_from_val512:heldout"
 RHO_MIN, RATIO_MAX = 0.3, 0.8
-FIG = {"id": "F26", "slug": "claim_c_full_validation",
+FIG = {"id": SM.fig_id("F26"), "slug": "claim_c_full_" + SM.SPLIT,
        "title": "Claim C (full rule): geometry, boundary-region error and uncertainty — Tiny-S vs Regression-S",
-       "kind": "measured", "status": "final", "sources": ["results/claim_c/*", "figures/data/F25_*"]}
-D_SEED = common.DATA / "F26_per_seed.csv"
-D_SEQ = common.DATA / "F26_per_sequence.csv"
-D_TEST = common.DATA / "F26_tests.csv"
-D_VERDICT = common.DATA / "F26_verdict.json"
+       "kind": "measured", "status": "final", "sources": [str(CC) + "/*", "figures/data/F25T_*"] if SM.TEST else ["results/claim_c/*", "figures/data/F25_*"]}
+D_SEED = SM.data("F26_per_seed.csv")
+D_SEQ = SM.data("F26_per_sequence.csv")
+D_TEST = SM.data("F26_tests.csv")
+D_VERDICT = SM.data("F26_verdict.json")
 
 
 def _load(name, seed):
@@ -99,6 +100,8 @@ def _holm(ps):
 
 def build():
     common.require(CC / "regs_s0/per_frame_claimc.csv", CC / "tinys_ddim1_s0/per_frame_claimc.csv")
+    if SM.TEST and any(r["in_sel512"] != "0" for r in _load("regs", 0).values()):
+        raise RuntimeError("test Claim C outputs flag selection frames; test mode has no selection subset")
     seeds = [s for s in F25.SEEDS if _load("regs", s) is not None and _load("tinys_ddim1", s) is not None]
     data, sel, tau = {}, {}, {}
     for s in seeds:
@@ -257,7 +260,7 @@ def build():
             w.writerows(rows)
     D_VERDICT.write_text(json.dumps(out, indent=2, default=float))
     # per-frame values for the histogram panels (Tiny-S DDIM-1, all seeds)
-    np.savez_compressed(common.DATA / "F26_unc_frames.npz", **{f"{k}_s{s}": mat("tinys_ddim1", k, [s])[0]
+    np.savez_compressed(SM.data("F26_unc_frames.npz"), **{f"{k}_s{s}": mat("tinys_ddim1", k, [s])[0]
                                                                for s in seeds for k in ("unc_rho", "unc_rho_7", "unc_ause_ratio", "unc_ause_ratio_7")})
 
 
@@ -266,7 +269,7 @@ def plot():
     T = list(csv.DictReader(open(D_TEST)))
     V = json.loads(D_VERDICT.read_text())
     Q = list(csv.DictReader(open(D_SEQ)))
-    U = np.load(common.DATA / "F26_unc_frames.npz")
+    U = np.load(SM.data("F26_unc_frames.npz"))
     C = style.OKABE_ITO
     fig, ax = plt.subplots(1, 4, figsize=(style.FULL_W, 2.4), gridspec_kw={"width_ratios": [1.5, 1, 1, 1.1]})
     a = ax[0]
@@ -312,7 +315,7 @@ def plot():
     a.set_ylabel("mean AUSE ratio per sequence", fontsize=5.5)
     a.tick_params(labelsize=5)
     fig.tight_layout()
-    man = common.export(fig, FIG, [D_SEED, D_SEQ, D_TEST, D_VERDICT, common.DATA / "F26_unc_frames.npz"],
+    man = common.export(fig, FIG, [D_SEED, D_SEQ, D_TEST, D_VERDICT, SM.data("F26_unc_frames.npz")], SM.caption(
                         f"VALIDATION, held-out {V['frames_heldout']} frames, seeds {seeds} ({'provisional: fewer than 3 seeds' if V['provisional'] else '3 seeds'}). "
                         "Left: Tiny-S DDIM-1 minus Regression-S per seed (95 % paired sequence-level bootstrap CI, 8 sequences) "
                         "and pooled (diamond; two-stage bootstrap over sequences and seeds); OR-CD and OR-HD95 at tau* selected on "
@@ -321,6 +324,8 @@ def plot():
                         "range std over K = 8 DDIM-1 draws and the deployed draw's absolute range error, and the AUSE ratio "
                         "(1 = random, 0 = oracle); outline: diagnostic using the 7 non-deployed draws. Right: per-sequence means. "
                         "Dashed lines: frozen criteria (rho >= 0.3; AUSE-ratio CI upper bound < 0.8). Verdict per the frozen "
-                        f"protocol (review/CLAIM_C_PROTOCOL_ADDENDUM.md): {V['verdict']}. A CI containing 0 is not evidence of equivalence.")
+                        f"protocol (review/CLAIM_C_PROTOCOL_ADDENDUM.md): {V['verdict']}. A CI containing 0 is not evidence of equivalence.",
+                        [("VALIDATION, held-out ", "all "), (" frames, seeds", " test frames, seeds"),
+                         ("tau* selected on the 512 frames", "tau* frozen from the 512 validation selection frames")]))
     plt.close(fig)
     return man
