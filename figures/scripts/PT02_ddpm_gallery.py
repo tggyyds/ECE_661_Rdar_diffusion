@@ -69,66 +69,92 @@ def build():
 
 
 def plot():
+    """Drawn in the shared paper style (paper_style.py) at the supplement text width (5.5 in)."""
     import matplotlib.pyplot as plt
-    import style
+    import paper_style as S
     import F29_validation_gallery as F29
     import F30_sample_grid as F30
+    S.apply(6.5)
+    C = S.C
+    W = 5.5
+    TAG = "post-test supplementary · validation only · frozen Tiny-S seed 0"
     d = np.load(DATA)
     frames = [str(f) for f in d["frames"]]
-    style.apply()
-    # (a) range images
     n = len(frames)
-    fig, axs = plt.subplots(n, 1 + len(CFGS), figsize=(7.0, 0.42 * n + 0.6), squeeze=False)
+
+    def short(fr):
+        s = F29._scene(fr.split("/")[0]).replace("edgar_classroom", "classroom").replace("ec_hallways", "hallways")
+        return f"{s}\n{fr.split('/')[1]}"
+
+    from matplotlib.colors import ListedColormap
+    CMAP = ListedColormap(plt.get_cmap("magma")(np.linspace(0.0, 0.86, 256)))  # no pale end: far stays visible on the light background
+
+    def rimg(ax, rng, mask):
+        ax.imshow(np.where(mask, rng, np.nan), cmap=CMAP, vmin=0, vmax=RMAX, aspect="auto", origin="lower",
+                  interpolation="nearest")
+        ax.set_facecolor(C["nanbg"])
+        ax.set_xticks([]), ax.set_yticks([]), ax.grid(False)
+        for s in ax.spines.values():
+            s.set_visible(True), s.set_color("#BBBBBB"), s.set_linewidth(0.4)
+
+    # (a) range images
+    fig, axs = plt.subplots(n, 1 + len(CFGS), figsize=(W, 0.36 * n + 0.35), squeeze=False)
     for i, fr in enumerate(frames):
         lab = d[f"gt_label_{i}"]
-        F29._panel(axs[i, 0], d[f"gt_range_{i}"], lab == 1, lab, d["band"], F29._scene(fr.split("/")[0]) + f"\n{fr.split('/')[1]}")
+        rimg(axs[i, 0], d[f"gt_range_{i}"], lab == 1)
+        axs[i, 0].set_ylabel(short(fr), fontsize=5.6, rotation=0, ha="right", va="center", labelpad=3)
         for j, (c, name) in enumerate(CFGS):
-            occ = (d[f"{c}_prob_{i}"] >= TAU) & d["band"]
-            F29._panel(axs[i, j + 1], d[f"{c}_range_{i}"], occ, lab, d["band"], "")
-            v = float(d[f"{c}_orcd_{i}"])
-            axs[i, j + 1].text(0.99, 0.9, f"{v:.2f}", transform=axs[i, j + 1].transAxes, ha="right", va="top", fontsize=5,
-                               bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.4, "alpha": 0.8})
-        if i == 0:
-            for j, t in enumerate(["LiDAR GT"] + [x[1] for x in CFGS]):
-                axs[0, j].set_title(t, fontsize=6.5, pad=2)
-    fig.suptitle("POST-TEST SUPPLEMENTARY, validation only: Tiny-S seed 0 (frozen), range images in the LiDAR band, "
-                 r"$\tau^*$=0.70; label = per-frame OR-Chamfer (m)", fontsize=6.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.97), h_pad=0.1, w_pad=0.2)
-    fig.savefig(OUTF / "supp_pt02a_ddpm_range.pdf", bbox_inches="tight")
-    fig.savefig(OUTF / "supp_pt02a_ddpm_range.png", bbox_inches="tight", dpi=200)
+            a = axs[i, j + 1]
+            rimg(a, d[f"{c}_range_{i}"], (d[f"{c}_prob_{i}"] >= TAU) & d["band"])
+            a.text(0.98, 0.06, f"{float(d[f'{c}_orcd_{i}']):.2f}", transform=a.transAxes, ha="right", va="bottom",
+                   fontsize=5.6, color="#222222", bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6, "alpha": 0.85})
+    for j, t in enumerate(["LiDAR (reference)"] + [x[1] for x in CFGS]):
+        axs[0, j].set_title(t, fontsize=6.8, pad=3)
+    fig.text(0.995, 0.997, TAG, ha="right", va="top", fontsize=5.4, color=C["muted"])
+    fig.tight_layout(rect=(0, 0, 1, 0.975), h_pad=0.15, w_pad=0.25)
+    fig.savefig(OUTF / "supp_pt02a_ddpm_range.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(OUTF / "supp_pt02a_ddpm_range.png", bbox_inches="tight", pad_inches=0.02, dpi=250)
     plt.close(fig)
+
     # (b) top-down point clouds
-    cols = ["radar (BEV)", "LiDAR GT"] + [x[1] for x in CFGS]
-    fig, axs = plt.subplots(n, len(cols), figsize=(7.0, 0.62 * n + 0.5), squeeze=False)
+    cols = ["Radar input", "LiDAR (reference)"] + [x[1] for x in CFGS]
+    fig, axs = plt.subplots(n, len(cols), figsize=(W, 0.5 * n + 0.35), squeeze=False)
     rb = np.arange(129) / 128 * RMAX
     ab = -F30.AZ + np.arange(129) / 128 * 2 * F30.AZ
     Rg, Ag = np.meshgrid(rb, ab, indexing="ij")
+    th = np.linspace(-F30.AZ, F30.AZ, 80)
+    fov = F30._hv(np.r_[0, RMAX * np.cos(th), 0], np.r_[0, RMAX * np.sin(th), 0])
     for i, fr in enumerate(frames):
-        ax = axs[i, 0]
-        ax.pcolormesh(*F30._hv(Rg * np.cos(Ag), Rg * np.sin(Ag)), d[f"radar_bev_{i}"], cmap="magma", shading="flat",
-                      rasterized=True, vmin=0, vmax=1)
+        bev = d[f"radar_bev_{i}"]
+        axs[i, 0].pcolormesh(*F30._hv(Rg * np.cos(Ag), Rg * np.sin(Ag)), bev, cmap="magma", shading="flat", rasterized=True,
+                             vmin=np.percentile(bev, 40), vmax=np.percentile(bev, 99.7))
         p = d[f"gt_xy_{i}"]
-        axs[i, 1].scatter(*F30._hv(p[:, 0], p[:, 1]), s=0.08, c="k", lw=0, rasterized=True)
+        axs[i, 1].scatter(*F30._hv(p[:, 0], p[:, 1]), s=0.06, c="#2F4B7C", lw=0, rasterized=True)
         for j, (c, _) in enumerate(CFGS):
             a = axs[i, j + 2]
             pu, po = d[f"{c}_xy_unk_{i}"], d[f"{c}_xy_obs_{i}"]
-            a.scatter(*F30._hv(pu[:, 0], pu[:, 1]), s=0.08, c="#E08214", lw=0, rasterized=True)
-            a.scatter(*F30._hv(po[:, 0], po[:, 1]), s=0.08, c="k", lw=0, rasterized=True)
+            a.scatter(*F30._hv(pu[:, 0], pu[:, 1]), s=0.06, c="#F0A35E", lw=0, rasterized=True)
+            a.scatter(*F30._hv(po[:, 0], po[:, 1]), s=0.06, c="#2F4B7C", lw=0, rasterized=True)
         for j in range(len(cols)):
-            F30._bev_axes(axs[i, j])
-            axs[i, j].set_xticks([]), axs[i, j].set_yticks([])
-            if i == 0:
-                axs[i, j].set_title(cols[j], fontsize=6.5, pad=2)
-        sc = F29._scene(fr.split("/")[0]).replace("edgar_classroom", "classroom").replace("ec_hallways", "hallways")
-        axs[i, 0].set_ylabel(sc, fontsize=5.5)
-    fig.suptitle("POST-TEST SUPPLEMENTARY, validation only: top-down point clouds (forward = up); black = observed "
-                 "region, orange = UNKNOWN (unverifiable)", fontsize=6.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.97), h_pad=0.1, w_pad=0.1)
-    fig.savefig(OUTF / "supp_pt02b_ddpm_bev.pdf", bbox_inches="tight")
-    fig.savefig(OUTF / "supp_pt02b_ddpm_bev.png", bbox_inches="tight", dpi=200)
+            a = axs[i, j]
+            if j > 0:
+                a.plot(*fov, color="#C8C8C8", lw=0.45)
+            a.set_xlim(-RMAX, RMAX), a.set_ylim(-0.2, RMAX), a.set_aspect("equal")
+            a.set_xticks([]), a.set_yticks([]), a.grid(False)
+            for s in a.spines.values():
+                s.set_visible(False)
+        axs[i, 0].set_ylabel(short(fr), fontsize=5.6, rotation=0, ha="right", va="center", labelpad=3)
+    for j, t in enumerate(cols):
+        axs[0, j].set_title(t, fontsize=6.8, pad=3)
+    fig.text(0.995, 0.997, TAG + " · dark blue: observed region, orange: unobserved (unverifiable)", ha="right", va="top",
+             fontsize=5.4, color=C["muted"])
+    fig.tight_layout(rect=(0, 0, 1, 0.978), h_pad=0.1, w_pad=0.15)
+    fig.savefig(OUTF / "supp_pt02b_ddpm_bev.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(OUTF / "supp_pt02b_ddpm_bev.png", bbox_inches="tight", pad_inches=0.02, dpi=250)
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    build()
+    if "--plot" not in sys.argv:
+        build()
     plot()

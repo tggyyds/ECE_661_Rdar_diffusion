@@ -119,38 +119,46 @@ def build():
 
 
 def plot():
+    """Shared paper style (paper_style.py), supplement width 5.5 in."""
     import matplotlib.pyplot as plt
-    import style
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import paper_style as S
+    S.apply(6.8)
+    C = S.C
     rows = list(csv.DictReader(open(DATA / "PT01_sampling_budgets.csv")))
     meta = json.load(open(DATA / "PT01_sampling_budgets.json"))
-    style.apply()
-    plt.rcParams.update({"font.size": 7.5, "axes.labelsize": 7.5, "xtick.labelsize": 6.8, "ytick.labelsize": 6.8,
-                         "legend.fontsize": 6.5})
     scope = "pooled" if any(r["scope"] == "pooled" for r in rows) else "seed 0"
     steps = {"ddim1": 1, "ddim2": 2, "ddim5": 5, "ddim10": 10, "ddim50": 50, "ddpm1000": 1000}
-    fig, axs = plt.subplots(1, 4, figsize=(7.0, 1.9))
-    for ax, m, lab in zip(axs, ["OR_CD", "OR_F", "range_MAE_m", "OR_HD95"],
-                          [r"$\Delta$OR-Chamfer (m)", r"$\Delta$OR-F@0.25", r"$\Delta$range MAE (m)", r"$\Delta$OR-HD95 (m)"]):
-        for c in ("ddim1", "ddim2", "ddim5", "ddim10", "ddim50", "ddpm1000"):
+    fig, axs = plt.subplots(1, 4, figsize=(5.5, 1.75))
+    panels = [("OR_CD", "OR-Chamfer (m)", -1), ("OR_F", "OR-F@0.25", 1), ("range_MAE_m", "range MAE (m)", -1), ("OR_HD95", "OR-HD95 (m)", -1)]
+    for ax, (m, lab, better) in zip(axs, panels):
+        pts = []
+        for c in steps:
             r = [x for x in rows if x["config"] == c and x["metric"] == m and x["scope"] == scope and float(x["tau"]) == 0.7][0]
-            col = "#D55E00" if c == "ddpm1000" else "#0072B2"
             d, lo, hi = float(r["diff_vs_ddim1"]), float(r["diff_lo"]), float(r["diff_hi"])
-            ax.errorbar(steps[c], d, yerr=[[d - lo], [hi - d]],
-                        marker="s" if c == "ddpm1000" else "o", color=col, ms=3.5, capsize=1.5, lw=0.9)
-        ax.axhline(0, color="0.5", lw=0.6, ls="--")
+            col = C["sd2"] if c == "ddpm1000" else C["tiny_s"]
+            ax.plot([steps[c]] * 2, [lo, hi], color=col, lw=1.3, solid_capstyle="round", zorder=2)
+            ax.plot(steps[c], d, marker="s" if c == "ddpm1000" else "o", ms=3.8, color=col, mec="white", mew=0.5, zorder=3)
+            if c != "ddpm1000":
+                pts.append((steps[c], d))
+        ax.plot(*zip(*pts), color=C["tiny_s"], lw=0.7, alpha=0.6, zorder=1)
+        ax.axhline(0, color="#444444", lw=0.6)
         ax.set_xscale("log")
-        ax.set_xticks([1, 2, 5, 10, 50, 1000])
-        ax.set_xticklabels(["1", "2", "5", "10", "50", "DDPM\n1000"])
-        ax.set_title(lab, fontsize=7.2, pad=2)
-        ax.set_xlabel("network calls")
-    fig.suptitle(f"POST-TEST SUPPLEMENTARY, validation only: frozen Tiny-S ({scope}, {meta['heldout_frames']} held-out frames, "
-                 r"$\tau^*$ = 0.70): paired difference to DDIM-1, 95% CI", fontsize=7)
-    fig.tight_layout(rect=(0, 0, 1, 0.92), w_pad=0.8)
+        ax.set_xticks([1, 2, 5, 10, 50, 1000]), ax.minorticks_off()
+        ax.set_xticklabels(["1", "2", "5", "10", "50", "DDPM"])
+        ax.set_title(f"Δ {lab} {'↑' if better > 0 else '↓'}", fontsize=6.8, pad=3)
+        ax.grid(axis="x", visible=False)
+        ax.set_xlabel("network calls", fontsize=6.3, labelpad=1.5)
+    fig.text(0.995, 0.995, f"post-test supplementary · validation only · {scope} · {meta['heldout_frames']} held-out frames · "
+             "paired Δ vs DDIM-1, 95% CI", ha="right", va="top", fontsize=5.4, color=C["muted"])
+    fig.tight_layout(rect=(0, 0, 1, 0.94), w_pad=0.9)
     OUTF.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUTF / "supp_pt01_sampling_budgets.pdf", bbox_inches="tight")
-    fig.savefig(OUTF / "supp_pt01_sampling_budgets.png", bbox_inches="tight", dpi=200)
+    fig.savefig(OUTF / "supp_pt01_sampling_budgets.pdf", bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(OUTF / "supp_pt01_sampling_budgets.png", bbox_inches="tight", pad_inches=0.02, dpi=250)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
-    print(json.dumps(build(), indent=1)[:3000])
+    if "--plot" not in sys.argv:
+        print(json.dumps(build(), indent=1)[:3000])
     plot()
