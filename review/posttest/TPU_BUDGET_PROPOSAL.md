@@ -45,3 +45,11 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 **APPROVED:** session PT-A (ε + linear) and session PT-B (temporal + latency).
 - **Total cap: $18.91.** Per-session quote caps: PT-A $8.78 (6.5 h), PT-B $10.13 (7.5 h).
 - Flex v6e-1 only, MAX_OPEN = 2, no other jobs, no retries.
+
+## Outcome (2026-11-16): no TPU capacity, nothing trained, $0 spent
+- **Pass 1** (18:26–18:50 UTC): europe-west4-a and southamerica-west1-a. **Pass 2** (18:54–19:49 UTC, user-approved): the same two zones plus us-east5-a, us-east5-b and us-central1-b.
+- **Result:** 14 reservation attempts in total. Every one failed with `ZONE_RESOURCE_POOL_EXHAUSTED` (flex v6e-1).
+- **Cost:** est_cost_usd 0.00 for all 14.
+- **Sessions:** none is open. Both orchestrators exited. The last two refused records never received an `ended_at` from the broker, so the orchestrators logged "no ended_at after 10 min" and exited; the broker state is `failed`, cost 0.
+- **Logs:** `results/posttest/tpu_pt{a,b}/orchestrator_pass1_nocapacity.log` (pass 1) and `orchestrator.log` (pass 2).
+- **Status of the work:** ε-prediction, linear-schedule and temporal training remain implemented and tested but **untrained**. The approval ($18.91 cap) is unused.
