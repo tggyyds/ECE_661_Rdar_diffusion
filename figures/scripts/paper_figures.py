@@ -200,3 +200,59 @@ if __name__ == "__main__":
     pipeline()
     pareto()
     claimc()
+
+
+# ---------------------------------------------------------------- qualitative (validation only; F29 frozen-eval outputs)
+def qualitative():
+    """Top-down point clouds on the first listed validation gallery frame of the first two scenes (rule fixed before
+    results, as F29/F30): radar | LiDAR | Regression-S | Tiny-S (1 step) | SD2-Radar-Large. Black: in the LiDAR-observed
+    region; orange: UNKNOWN (unverifiable). Data: figures/data/F29_validation_gallery.npz (+ radar from the val npz)."""
+    _rc()
+    d = np.load(DATA / "F29_validation_gallery.npz")
+    frames = [str(f) for f in d["frames"]]
+    r0, r1 = d["rows"]
+    seen, idx = [], []
+    for i, f in enumerate(frames):
+        s = f.split("/")[0].split("_", 3)[3].rsplit("_run", 1)[0]
+        if s not in seen:
+            seen.append(s), idx.append(i)
+    idx = idx[:2]
+    AZ, EL, RM = 1.3669834137, 1.27362585068, 7.5896825790464
+    el = (-EL + np.arange(128) / 127 * 2 * EL)[r0:r1]
+    az = -AZ + np.arange(512) / 511 * 2 * AZ
+    E, A = np.meshgrid(el, az, indexing="ij")
+    ds = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
+    cols = [("radar", "radar input"), ("gt", "LiDAR (GT)"), ("regs", "Regression-S"), ("tinys", "Tiny-S (ours)"), ("sd2", "SD2-Radar-Large")]
+    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.62 * len(idx) + 0.22), squeeze=False)
+    rb, ab = np.arange(129) / 128 * RM, -AZ + np.arange(129) / 128 * 2 * AZ
+    Rg, Ag = np.meshgrid(rb, ab, indexing="ij")
+    for row, i in enumerate(idx):
+        seq, fid = frames[i].split("/")
+        lab = d[f"gt_label_{i}"]
+        for j, (k, name) in enumerate(cols):
+            ax = axs[row, j]
+            if k == "radar":
+                bev = np.load(ds / seq / "range_image_pairs" / f"{fid}.npz")["radar_power"].astype(np.float32).max(axis=1)
+                ax.pcolormesh(-Rg * np.sin(Ag), Rg * np.cos(Ag), bev, cmap="magma", shading="flat", rasterized=True, vmin=0, vmax=1)
+            else:
+                if k == "gt":
+                    occ, rg = lab == 1, d[f"gt_range_{i}"]
+                else:
+                    occ, rg = (d[f"{k}_prob_{i}"] >= 0.70) & d["band"], d[f"{k}_range_{i}"]
+                for sel, col in ((occ & (lab == 0), "#E08214"), (occ & (lab > 0), "k")):
+                    r = rg[sel]
+                    ax.scatter(-r * np.cos(E[sel]) * np.sin(A[sel]), r * np.cos(E[sel]) * np.cos(A[sel]), s=0.1, c=col, lw=0, rasterized=True)
+                if k not in ("gt",):
+                    v = float(d[f"{k}_orcd_{i}"])
+                    ax.text(0.02, 0.98, f"OR-CD {v:.2f}", transform=ax.transAxes, fontsize=5.6, va="top")
+            th = np.linspace(-AZ, AZ, 60)
+            ax.plot(-RM * np.sin(th), RM * np.cos(th), color="0.6", lw=0.4)
+            ax.set_xlim(-RM, RM), ax.set_ylim(-0.2, RM), ax.set_aspect("equal"), ax.axis("off")
+            if row == 0:
+                ax.set_title(name, fontsize=6.8, pad=2)
+    fig.tight_layout(pad=0.1, w_pad=0.15, h_pad=0.1)
+    _save(fig, "fig_qualitative")
+
+
+if __name__ == "__main__" and "qualitative" in sys.argv:
+    qualitative()

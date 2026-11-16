@@ -13,7 +13,7 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 
 | # | Check | Result |
 |---|---|---|
-| 1 | Main PDF page count; page on which references begin | 8 pages in total; **References begin on page 6**, below the Conclusion. All substantive content (abstract, text, 3 figures, 2 tables, conclusion) ends on page 6 |
+| 1 | Main PDF page count; page on which references begin | 8 pages in total; all substantive content (abstract, text, **5 figures**, 2 tables, conclusion) ends on page 6; **References begin on page 7** |
 | 2 | ≤ 6 pages of main content | **yes**. No appendix in the main PDF |
 | 3 | LaTeX compilation errors | none (main and supplement) |
 | 4 | Undefined citations or references | none: tectonic log has no undefined warnings; the PDF text contains no "??" |
@@ -24,9 +24,21 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 | 9 | Figure/table references resolve | yes (`\ref`, no "??") |
 | 10 | Separate PDFs | yes: `ECE661_Final_Report.pdf` (8 pages incl. references) and `ECE661_Supplementary.pdf` (12 pages) |
 
+**DEVIATION FROM THE TEMPLATE (user request, 2026-11-16).**
+- The text width is set to **6.0 in instead of 5.5 in** (left/right margins 1.25 in instead of 1.5 in), via `\AtBeginDocument{\newgeometry{...}}` in `main.tex`. The `.sty` file itself is unchanged.
+- This **violates the NeurIPS formatting rule**. Delete that one marked line in `main.tex` to restore the official layout; the paper would then need about 0.5 page of further cuts.
+- The supplement keeps the official layout.
+
+**Figures (main).** All are drawn at their native size of 0.84–0.92 × text width:
+1. Overview (`paper_overview.py`; thumbnails from the first pre-listed validation frame, frozen Tiny-S s0, K = 8 one-step samples on CPU);
+2. Architecture (same script);
+3. Qualitative top-down point clouds on 2 pre-listed validation frames (`paper_figures.py qualitative`, from the frozen F29 gallery data);
+4. Pareto (F27T data);
+5. Claim C (F26T data).
+
 **Template options and restrictions.**
 - **`preprint` option used.** It is author-visible, with the footer "Preprint.", no line numbers and no "Submitted to NeurIPS". Neither the `final` option nor any track option is used, so there is no implication of acceptance.
-- **Style and fonts unchanged.** The `.sty` file is unmodified. There is no font-size, margin or spacing change in the body text.
+- **Style and fonts.** The `.sty` file is unmodified, with no font-size or line-spacing change. The **only layout change is the user-requested margin** above.
 - **Tables.**
   - The two main-text tables use `\small` with `\tabcolsep` 4 pt; this is common NeurIPS practice and does not change the body text.
   - They use `booktabs` with no vertical rules.
