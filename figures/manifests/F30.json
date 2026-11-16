@@ -1,0 +1,26 @@
+{
+  "id": "F30",
+  "title": "Radar / prediction / LiDAR sample grid, DDIM-1 vs DDIM-5 (validation)",
+  "kind": "measured",
+  "status": "final",
+  "sources": [
+    "/home/yt250/ece661/results/c3/tiny30000_val512/gallery_ddim1_correct.npz",
+    "/home/yt250/ece661/results/c3/tiny30000_val512/gallery_ddim5_correct.npz",
+    "/home/yt250/ece661/results/c3/tiny30000_val512/per_frame_ddim1_correct.csv",
+    "/home/yt250/ece661/results/c3/tiny30000_val512/per_frame_ddim5_correct.csv",
+    "coloradar_cascade_full_power_doppler_sync60ms (validation npz)",
+    "coloradar_cascade_obsmask_v1"
+  ],
+  "data_files": {
+    "figures/data/F30_sample_grid.npz": "7ed4ee8f860aea766dce7e1406819225d4fd28c12eaa520ccea75221c7c12d27"
+  },
+  "outputs": [
+    "figures/out/F30_sample_grid.pdf",
+    "figures/out/F30_sample_grid.svg",
+    "figures/out/F30_sample_grid.png"
+  ],
+  "script": "figures/scripts/F30_sample_grid.py",
+  "plot_params": {},
+  "git_sha": "41be9a8",
+  "created_utc": "2026-11-16T05:53:16Z"
+}

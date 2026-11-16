@@ -20,3 +20,17 @@
   - F01, a schematic;
   - F29/F29A, a validation gallery from saved outputs.
 - Every number comes from committed result files (see the manifest).
+
+## Revision of 2026-11-16 (course-requirement alignment)
+| File | Content |
+|---|---|
+| `FINAL_REPORT_REVISED.md` (+ `.tex`, `.pdf`, `_rendered.md`) | Revised report: research question, three evidence-based contributions, requirement coverage (§6), claim→evidence table, ablation table. Build: `./build.sh FINAL_REPORT_REVISED.md` |
+| `REQUIREMENTS_COVERAGE.md` | Basic/Optional Requirement audit (COMPLETE / PARTIAL / MODIFIED / NOT COMPLETED) |
+| `CONTRIBUTIONS_EVIDENCE.md` | Each claim with its exact numbers and source files |
+| `FIGURE_TABLE_PLAN.md` | Figures and tables in the revised report and the poster |
+| `POSTER_CONTENT_PLAN.md` | Poster content and layout plan (official template not found; poster not produced) |
+| `REVISION_OPEN_ISSUES.md` | Unresolved issues requiring human review |
+| `../radar_ldm/README.md` | Hyperparameters and commands (Basic Deliverable 3) |
+| `../figures/scripts/F30_sample_grid.py` | New validation sample grid (radar / GT / DDIM-1 / DDIM-5, saved outputs only) |
+
+The original draft (`ECE661_final_report.*`) is unchanged.

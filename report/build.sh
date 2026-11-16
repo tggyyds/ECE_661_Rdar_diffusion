@@ -10,7 +10,8 @@ cd "$(dirname "$0")"
 ENV=${REPORT_ENV:-$HOME/miniforge3/envs/report/bin}
 PANDOC=$ENV/pandoc
 TECTONIC=$ENV/tectonic
-SRC=ECE661_final_report.md
+SRC=${1:-ECE661_final_report.md}   # e.g. ./build.sh FINAL_REPORT_REVISED.md
+BASE=${SRC%.md}
 
 $PANDOC "$SRC" -s --from markdown --to latex --natbib \
   --default-image-extension=pdf \
@@ -18,21 +19,22 @@ $PANDOC "$SRC" -s --from markdown --to latex --natbib \
   -V natbiboptions=numbers,sort\&compress -V biblio-style=unsrtnat -V biblio-title=References \
   -V colorlinks=true -V linkcolor=blue -V citecolor=blue -V urlcolor=blue \
   --include-in-header=latex_header.tex \
-  -o ECE661_final_report.tex
+  -o $BASE.tex
 # natbib puts \bibliography at the very end; move it to the "References" section (before the appendices)
-python3 - <<'PY'
+BASE=$BASE python3 - <<'PY'
+import os
 from pathlib import Path
-p = Path("ECE661_final_report.tex"); t = p.read_text()
+p = Path(os.environ["BASE"] + ".tex"); t = p.read_text()
 bib = "\\renewcommand\\refname{References}\n\\bibliography{references.bib}"
 assert bib in t, "bibliography block not found"
 t = t.replace(bib, "")
 t = t.replace("\\section{References}\\label{references}", "\\renewcommand\\refname{References}\n\\bibliography{references.bib}\n\\clearpage")
 p.write_text(t)
 PY
-$TECTONIC --keep-logs ECE661_final_report.tex
+$TECTONIC --keep-logs $BASE.tex
 
 CSL=()
 [ -f ieee.csl ] && CSL=(--csl ieee.csl)
 $PANDOC "$SRC" --from markdown --to gfm --citeproc "${CSL[@]}" --default-image-extension=png \
-  --standalone --metadata link-citations=true -o ECE661_final_report_rendered.md
-echo "built: ECE661_final_report.tex, ECE661_final_report.pdf, ECE661_final_report_rendered.md"
+  --standalone --metadata link-citations=true -o ${BASE}_rendered.md
+echo "built: $BASE.tex, $BASE.pdf, ${BASE}_rendered.md"

@@ -343,5 +343,29 @@
       "coloradar_cascade_obsmask_v1"
     ],
     "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F30",
+    "title": "Radar / prediction / LiDAR sample grid, DDIM-1 vs DDIM-5 (validation)",
+    "script": "figures/scripts/F30_sample_grid.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F30_sample_grid.pdf",
+      "figures/out/F30_sample_grid.svg",
+      "figures/out/F30_sample_grid.png"
+    ],
+    "data": [
+      "figures/data/F30_sample_grid.npz"
+    ],
+    "sources": [
+      "results/c3/tiny30000_val512/gallery_ddim1_correct.npz",
+      "results/c3/tiny30000_val512/gallery_ddim5_correct.npz",
+      "results/c3/tiny30000_val512/per_frame_ddim1_correct.csv",
+      "results/c3/tiny30000_val512/per_frame_ddim5_correct.csv",
+      "coloradar_cascade_full_power_doppler_sync60ms (validation npz)",
+      "coloradar_cascade_obsmask_v1"
+    ],
+    "validation": "outputs present; data hashed in manifest"
   }
 ]
