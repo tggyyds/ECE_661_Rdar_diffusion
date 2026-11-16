@@ -53,3 +53,6 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Sessions:** none is open. Both orchestrators exited. The last two refused records never received an `ended_at` from the broker, so the orchestrators logged "no ended_at after 10 min" and exited; the broker state is `failed`, cost 0.
 - **Logs:** `results/posttest/tpu_pt{a,b}/orchestrator_pass1_nocapacity.log` (pass 1) and `orchestrator.log` (pass 2).
 - **Status of the work:** ε-prediction, linear-schedule and temporal training remain implemented and tested but **untrained**. The approval ($18.91 cap) is unused.
+- **Pass 3** (20:32–21:19 UTC, user said "retry"): the same five zones, one attempt each per session. Every attempt was refused again with `ZONE_RESOURCE_POOL_EXHAUSTED`.
+- **Running total:** 24 reservation attempts across three passes, all `failed`, est_cost_usd 0.00, nothing open.
+- **Logs:** `orchestrator_pass2_nocapacity.log` (pass 2) and `orchestrator.log` (pass 3).
