@@ -7,3 +7,9 @@ key.txt
 runs_local/
 results/claim_c_preds/
 results/final_test/claim_c_preds/
+
+# report build intermediates
+report/*.log
+report/*.blg
+report/*.aux
+report/*.bbl

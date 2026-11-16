@@ -1,0 +1,24 @@
+{
+  "id": "F01",
+  "title": "Radar-to-LiDAR latent diffusion pipeline (Tiny-S / Regression-S)",
+  "kind": "conceptual",
+  "status": "final",
+  "sources": [
+    "radar_ldm/radar_ldm/models.py",
+    "radar_ldm/radar_ldm/lidar_ae.py",
+    "radar_ldm/scripts/train_ldm.py",
+    "radar_ldm/scripts/evaluate.py"
+  ],
+  "data_files": {
+    "figures/data/F01_architecture.json": "09d96bec0d78b300ad282c3d2b97b167015705a50b83a2eaee5a8dacbb07382b"
+  },
+  "outputs": [
+    "figures/out/F01_architecture.pdf",
+    "figures/out/F01_architecture.svg",
+    "figures/out/F01_architecture.png"
+  ],
+  "script": "figures/scripts/F01_architecture.py",
+  "plot_params": {},
+  "git_sha": "c4c44ed",
+  "created_utc": "2026-11-16T02:16:20Z"
+}

@@ -1,5 +1,27 @@
 [
   {
+    "id": "F01",
+    "title": "Radar-to-LiDAR latent diffusion pipeline (Tiny-S / Regression-S)",
+    "script": "figures/scripts/F01_architecture.py",
+    "kind": "conceptual",
+    "status": "final",
+    "outputs": [
+      "figures/out/F01_architecture.pdf",
+      "figures/out/F01_architecture.svg",
+      "figures/out/F01_architecture.png"
+    ],
+    "data": [
+      "figures/data/F01_architecture.json"
+    ],
+    "sources": [
+      "radar_ldm/radar_ldm/models.py",
+      "radar_ldm/radar_ldm/lidar_ae.py",
+      "radar_ldm/scripts/train_ldm.py",
+      "radar_ldm/scripts/evaluate.py"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  },
+  {
     "id": "F02",
     "title": "Parameters and GMAC per component",
     "script": "figures/scripts/F02_tiny_vs_large_arch.py",
@@ -295,6 +317,30 @@
       "results/batch_e2*/*",
       "figures/data/F24_tau_star.json",
       "figures/data/F24_efficiency.csv"
+    ],
+    "validation": "outputs present; data hashed in manifest"
+  },
+  {
+    "id": "F29",
+    "title": "Qualitative range images on pre-listed validation frames",
+    "script": "figures/scripts/F29_validation_gallery.py",
+    "kind": "measured",
+    "status": "final",
+    "outputs": [
+      "figures/out/F29_validation_gallery.pdf",
+      "figures/out/F29_validation_gallery.svg",
+      "figures/out/F29_validation_gallery.png"
+    ],
+    "data": [
+      "figures/data/F29_validation_gallery.npz"
+    ],
+    "sources": [
+      "results/c3/tiny30000_val512/gallery_ddim1_correct.npz",
+      "results/batch_d2/regs_val512/gallery_regression_correct.npz",
+      "results/batch_d2/tinyl_val512/gallery_ddim1_correct.npz",
+      "results/c1/sd2_val512/gallery_single_correct.npz",
+      "coloradar_cascade_full_power_doppler_sync60ms (validation npz)",
+      "coloradar_cascade_obsmask_v1"
     ],
     "validation": "outputs present; data hashed in manifest"
   }

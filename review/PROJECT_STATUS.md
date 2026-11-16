@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md
 
-Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the final test; test protocol prepared, NOT executed; test split locked. Claim C: Supported on validation (3 seeds). Guard v2 prepared and CPU-tested for future runs.)
+Last update: 2026-11-15, evening. Training is finished and all results are frozen. The one-time final test was **executed** (c4c44ed): criterion A met, Claim C Supported on test. The test split is used up; there will be no re-test or tuning. Full report draft written: `report/` (see below). No experiments remain.
 
 ## Completed
 - Proposal review, master plan, data protocol (obsmask_v1: generated, validated on 42 710 frames, uploaded).
@@ -23,7 +23,7 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
 - Claim C **Supported on test**: BR-MAE -0.060 [-0.085, -0.034] m (24/24 sequence-seed pairs); rho 0.425 [0.385, 0.457]; AUSE ratio 0.489 [0.446, 0.537]; OR-CD and HD95 no established difference; not boundary-specific; ranking, not calibration.
 - Test is harder than validation for every model (OR-CD +0.06-0.07 m); SD2 still far better under the unmasked protocol (0.30 vs 1.02-1.12 m); UPF 27-38 % vs 17 % for SD2.
 
-## Final-test readiness (2026-11-15)
+## Final-test readiness (2026-11-15; historical, before the test was run)
 - Final validation package: review/FINAL_VALIDATION_SUMMARY.md, review/CLAIM_C_FINAL_VALIDATION_REPORT.md, F27 (final table + quality-latency Pareto), F22-F26.
 - Frozen configuration: review/FINAL_TEST_FREEZE.json (checkpoints, SHA256, DDIM-1, tau*, metrics, code hashes); `python radar_ldm/scripts/test_freeze.py verify` -> 32 local files OK, Tiny-L bucket-only.
 - Protocol: review/FINAL_TEST_PROTOCOL.md, executed once on 2026-11-15 (Option T; orchestration mock-rehearsed in 17 scenarios, protocol §11.2).
@@ -64,10 +64,10 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
   - validation after the first: < 3 GB transient, ~0 retained.
 - **J2 AE-v1** (GATE_A_REPORT.md): accepted with a documented deviation (hole-sensitivity criterion failed, 23.6 % > 5 %).
 
-## Next (each needs approval)
-1. Final test execution per review/FINAL_TEST_PROTOCOL.md (one-time; separate approval; paid session separately approved if Option T).
-2. Before TEST_LOCK (CPU, $0, after approval): test-mode plumbing for claim_c_cpu.py and the figure builders, verified on validation; rebuild FINAL_TEST_FREEZE.json.
-3. Report writing from the frozen validation package (CPU).
+## Next
+1. Review of the report draft (`report/ECE661_final_report.md` → `.tex` / `.pdf`; open points in `report/OPEN_ISSUES.md`).
+2. Verify the course deadline, page limit and template (not documented in the repository; `report/OPEN_ISSUES.md` §A).
+3. No experiments, TPU sessions or test access remain or are authorized. (The final test and its plumbing were completed on 2026-11-15.)
 
 ## Blockers / risks
 - **Flex capacity is uneven:**
@@ -99,9 +99,23 @@ Last update: 2026-11-15 (E2 accepted; training stopped; results FROZEN for the f
 | Final test (option T: 8 evaluations + 8 controls, one-time) | 2.21 |
 | **Total spent (our sessions, ended)** | **39.78**. Broker group balance: $101.12 before the final-test quote (broker-reported at the quote; the earlier ≈ $102.0 estimate was $0.9 high); ≈ $98.9 after it (estimate until the next broker figure); $10.40 of group spend fell in windows without our sessions (probably other group members; budget/RECONCILIATION.md) |
 
-## Proposal coverage (see COURSE_REQUIREMENTS_MATRIX.md)
-Data ✅ · AE ✅ trained (acceptance pending) · schedules/q_sample/t-embedding/DDPM/DDIM ✅ code + tests · radar encoder + tiny U-Net + zero-init ✅ code · losses ✅ · EMA ✅ code · diffusion training: code ready, not run · evaluation suite / temporal / ablations: pending.
+## Proposal coverage (final; details in report/PROPOSAL_COVERAGE_CHECKLIST.md)
+- **Done:**
+  - data and AE (accepted with a documented deviation);
+  - schedules, q_sample, t-embedding, radar encoder, tiny U-Net, zero-init and losses;
+  - EMA, used for every evaluation;
+  - DDIM 1/2/5/10 evaluated;
+  - Tiny-S and Regression-S × 3 seeds, Tiny-L × 1, SD2 and B0;
+  - radar controls, latency and memory;
+  - one-time test.
+- **Code only (unit-tested, never run on a trained model):** DDPM sampling, ε-parameterisation, linear schedule.
+- **Not executed:**
+  - temporal multi-frame (optional requirement);
+  - E-SCHED, E-ELEVCOLLAPSE, Tiny-M, E-LITE, E-LOSS;
+  - EMA vs raw;
+  - DDIM-50 / DDPM-1000 quality;
+  - DDPM sample grids.
 
 ## Decisions needed from you
-1. None for the experiments: training is stopped and the one-time test is done. Remaining work is the written report (draft: review/REPORT_RESULTS_LIMITATIONS_DRAFT.md, now with test results).
+1. None for the experiments: training is stopped and the one-time test is done. Remaining work is the written report: full draft in `report/` (the earlier review/REPORT_RESULTS_LIMITATIONS_DRAFT.md is superseded by it).
 2. TA contact declined; no further training.

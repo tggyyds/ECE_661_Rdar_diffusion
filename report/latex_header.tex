@@ -1,0 +1,35 @@
+% Included by pandoc (build.sh). Latin Modern + unicode-math; Greek letters, sub/superscripts and arrows typed as
+% Unicode in the Markdown source are routed to math so every glyph exists.
+\usepackage{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\usepackage{newunicodechar}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{δ}{\ensuremath{\delta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{η}{\ensuremath{\eta}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{₀}{\ensuremath{_0}}
+\newunicodechar{³}{\ensuremath{^3}}
+\newunicodechar{⁻}{\ensuremath{^-}}
+\newunicodechar{⁴}{\ensuremath{^4}}
+\newunicodechar{↓}{\ensuremath{\downarrow}}
+\newunicodechar{↑}{\ensuremath{\uparrow}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{⌊}{\ensuremath{\lfloor}}
+\newunicodechar{⌋}{\ensuremath{\rfloor}}
+\newunicodechar{∪}{\ensuremath{\cup}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\usepackage{float}
+\floatplacement{figure}{H}
+\usepackage{caption}
+\captionsetup{font=small,labelformat=empty}

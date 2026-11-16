@@ -1,4 +1,6 @@
-# Final test protocol — FROZEN, NOT EXECUTED
+# Final test protocol — FROZEN; EXECUTED ONCE on 2026-11-15
+
+> **Status update (2026-11-15, after the run):** this protocol was executed exactly once (approval "Go: Option T", lock 3883eef, results c4c44ed). Results: review/FINAL_TEST_REPORT.md. The text below is the protocol as frozen before test access and is left unchanged, so its "not executed" wording describes the state at that time. This file is not part of FINAL_TEST_FREEZE.json.
 
 **Status (2026-11-15):** prepared for approval. **The test split is locked.**
 - `TEST_LOCK.json` does not exist.
