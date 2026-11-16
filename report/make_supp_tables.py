@@ -1,0 +1,89 @@
+"""Generate LaTeX tables for the supplementary material directly from the frozen data files (no number typed by hand).
+  T_test_per_seed.tex    : figures/data/F27T_final_table.csv (one-time test, per model and seed, 95 % sequence CIs)
+  T_claimc_per_seed.tex  : figures/data/F26T_tests.csv (Claim C tests per seed / pooled, incl. sensitivity and DDIM-5)
+  T_pt_sampling.tex      : figures/data/PT01_sampling_budgets.csv (POST-TEST, validation only) if present
+Run: python report/make_supp_tables.py
+"""
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+D = ROOT / "figures/data"
+OUT = ROOT / "report/supp_tables"
+OUT.mkdir(exist_ok=True)
+
+
+def f(x, n=3):
+    return f"{float(x):.{n}f}".replace("-", "$-$")
+
+
+def ci(r, k, n=3):
+    return f"{f(r[k], n)} [{f(r[k + '_lo'], n)}, {f(r[k + '_hi'], n)}]"
+
+
+def test_per_seed():
+    rows = [r for r in csv.DictReader(open(D / "F27T_final_table.csv")) if r["tau"] == "" or abs(float(r["tau"]) - 0.7) < 1e-6]
+    lines = [r"\begin{tabular}{llllll}", r"\toprule",
+             r"Model & seed & OR-CD (m) & OR-F@0.25 & OR-HD95 (m) & Range MAE (m) \\", r"\midrule"]
+    for r in rows:
+        mae = ci(r, 'range_MAE_m') if r['range_MAE_m'] else '--'
+        lines.append(f"{r['label']} & {r['seed']} & {ci(r, 'OR_CD')} & {ci(r, 'OR_F')} & {ci(r, 'OR_HD95')} & {mae} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "T_test_per_seed.tex").write_text("\n".join(lines) + "\n")
+    lines = [r"\begin{tabular}{lllllll}", r"\toprule",
+             r"Model & seed & OR-IoU & UPF & empty & Unm.\ CD (m) & Unm.\ F \\", r"\midrule"]
+    for r in rows:
+        oc = f(r["orig_CD"]) if r.get("orig_CD") else "--"
+        of = f(r["orig_F"]) if r.get("orig_F") else "--"
+        lines.append(f"{r['label']} & {r['seed']} & {f(r['OR_IoU'])} & {ci(r, 'UPF') if r['UPF'] else '--'} & {f(r['OR_failure']) if r['OR_failure'] else '--'} & {oc} & {of} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "T_test_per_seed_b.tex").write_text("\n".join(lines) + "\n")
+
+
+def claimc():
+    rows = list(csv.DictReader(open(D / "F26T_tests.csv")))
+    name = {"OR_CD": "OR-CD", "OR_HD95": "OR-HD95", "BR_MAE_d0.5": r"BR-MAE $\delta$=0.5", "BR_MAE_d0.25": r"BR-MAE $\delta$=0.25",
+            "BR_MAE_d1": r"BR-MAE $\delta$=1"}
+    lines = [r"\begin{tabular}{lllll}", r"\toprule", r"Metric & Tiny-S sampler & scope & difference [95\,\% CI] (m) & $p$ \\", r"\midrule"]
+    for r in rows:
+        if r["metric"] in ("OR_CD", "OR_HD95") and r.get("rule") != "tau_star_from_val512:heldout":
+            continue
+        lines.append(f"{name[r['metric']]} & {'DDIM-1' if r['compared'] == 'tinys_ddim1' else 'DDIM-5'} & {r['scope']} & "
+                     f"{f(r['diff'], 4)} [{f(r['lo'], 4)}, {f(r['hi'], 4)}] & {float(r['p_two_sided']):.4g} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "T_claimc_per_seed.tex").write_text("\n".join(lines) + "\n")
+
+
+def pt_sampling():
+    p = D / "PT01_sampling_budgets.csv"
+    if not p.exists():
+        (OUT / "T_pt_sampling.tex").write_text(r"\emph{(post-test sampling run not finished)}" + "\n")
+        (OUT / "T_pt_sampling_meta.tex").write_text("\\newcommand{\\ptmeta}{run not finished}\n")
+        return
+    rows = list(csv.DictReader(open(p)))
+    meta = json.load(open(D / "PT01_sampling_budgets.json"))
+    scope = "pooled" if any(r["scope"] == "pooled" for r in rows) else "seed 0"
+    lat = meta["latency_ms_TPU_batch1"]
+    names = {"ddim1": "DDIM-1", "ddim2": "DDIM-2", "ddim5": "DDIM-5", "ddim10": "DDIM-10", "ddim50": "DDIM-50", "ddpm1000": "DDPM-1000"}
+    lines = [r"\begin{tabular}{lllllll}", r"\toprule",
+             r"Sampler & OR-CD (m) & $\Delta$OR-CD vs DDIM-1 & OR-F & $\Delta$OR-F & Range MAE (m) & Latency\textsuperscript{M} \\", r"\midrule"]
+    for c in names:
+        g = lambda m: [r for r in rows if r["config"] == c and r["metric"] == m and r["scope"] == scope and abs(float(r["tau"]) - 0.7) < 1e-6][0]  # noqa: E731
+        cd, fs, mae = g("OR_CD"), g("OR_F"), g("range_MAE_m")
+        dcd = "--" if c == "ddim1" else f"{f(cd['diff_vs_ddim1'], 4)} [{f(cd['diff_lo'], 4)}, {f(cd['diff_hi'], 4)}]"
+        dfs = "--" if c == "ddim1" else f"{f(fs['diff_vs_ddim1'])} [{f(fs['diff_lo'])}, {f(fs['diff_hi'])}]"
+        la = lat.get(c)
+        lines.append(f"{names[c]} & {f(cd['mean'])} & {dcd} & {f(fs['mean'])} & {dfs} & {f(mae['mean'])} & "
+                     f"{('%.1f ms' % la) if la else 'not measured'} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "T_pt_sampling.tex").write_text("\n".join(lines) + "\n")
+    (OUT / "T_pt_sampling_meta.tex").write_text(
+        "\\newcommand{\\ptmeta}{" + f"{scope}, {meta['heldout_frames']} held-out validation frames, seeds {', '.join(map(str, meta['seeds']))}" + "}\n")
+
+
+if __name__ == "__main__":
+    test_per_seed()
+    claimc()
+    pt_sampling()
+    print(sorted(p.name for p in OUT.iterdir()))

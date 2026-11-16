@@ -13,3 +13,8 @@ report/*.log
 report/*.blg
 report/*.aux
 report/*.bbl
+
+# post-test CPU test runs: keep only summaries
+results/posttest/cpu_tests*/*
+!results/posttest/cpu_tests*/summary.log
+!results/posttest/cpu_tests/bench_smoke_*.json

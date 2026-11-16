@@ -1,0 +1,41 @@
+# TPU budget proposal: post-test supplementary training (awaiting approval; NOTHING LAUNCHED)
+
+**Status.** No paid session has been started for this work.
+- Prices are from `review/COMPUTE_BUDGET.md` [M]: flex v6e-1 **$1.35/h**; at most 2 open sessions; flex only, no on-demand.
+- The broker reserves rate × reserved hours at start. Whether unused hours are refunded on an early stop is **UNVERIFIED**, so the cap below is the reservation quote.
+
+**Spend so far.** **$39.78** [M] for all project TPU sessions, including the one-time test. The TPU cap was $150 [M, 2026-11-06]. The live remaining balance was **not** queried (it will be read from the broker quote at approval time).
+
+## Minimum paid experiment set (recommended)
+| Session | Experiment | Hardware | Steps / frames | Expected runtime | Reserved h → **max cost** | Scientific purpose |
+|---|---|---|---|---|---|---|
+| **PT-A** | (1) Tiny-S **ε-prediction**, cosine, seed 1 | TPU v6e-1 flex | 30 000 steps, batch 32 (built-in 512-frame validation every 2 500 steps) | 2.6 h [M-based: Tiny-S s1/s2 took 2.57 h incl. validation] | | proposal B1 "compare with ε-prediction" |
+| | (2) Tiny-S x₀, **linear** schedule, seed 1 | same session, after (1) | 30 000 steps | 2.6 h | **6.5 h → $8.78** | noise-schedule comparison (project description + success criteria) |
+| **PT-B** | (3) **Temporal** Tiny-S K = 3 (aligned, oracle poses, dropout 0.2), seed 1 | TPU v6e-1 flex, in parallel with PT-A | 30 000 steps | **≈ 5 h [S]**: calculated per-step training compute ≈ 2.0× Tiny-S (encoder ×3), i.e. 55 vs 27 GMAC/sample | | proposal Optional Requirement |
+| | (4) Latency: temporal model (DDIM-1/5, batch 1 and 32); frozen Tiny-S s0 **DDPM-1000** and DDIM-50 | same session, after (3) | 50 timed calls (DDPM: 10) | ≈ 0.3 h | **7.5 h → $10.13** | D2(e) latency for the new configurations; B2 DDPM latency |
+| | **Total** | 2 sessions | | ≈ 6 h wall clock (parallel) | **$18.91 maximum** (expected ≈ $14–17) | |
+
+**Everything else is CPU-only and free.** This covers held-out-validation evaluation of the new checkpoints, DDIM 1/2/5/10/50 and DDPM-1000 quality, the galleries, and the temporal inference ablations. The checkpoints are fetched back sha-verified at the end of each session (`FETCH_CKPTS`).
+
+## Safeguards (all as in earlier batches)
+- **Session rules.** Flex only, zones tried in order with one attempt each, no on-demand, no unrestricted retries. MAX_OPEN = 2. No duplicate purpose. The quote is checked against `QUOTE_MAX` and the session is stopped and refused if above it (`posttest_local.sh`).
+- **Fresh runs only.** The launcher aborts if a run directory already has checkpoints. No retry after a guard stop. Each job runs only if enough time is left (single-frame ≥ 2.5 h; temporal ≥ 4 h), otherwise it is **skipped**, not shortened.
+- **Training bound.** `--max_hours` = remaining session time − margin. If the temporal run is slower than estimated, it stops at the bound with its checkpoint saved (it is not extended), and the shortfall is reported.
+- **Test split.** Never staged (the launcher aborts if a test sequence appears on the VM).
+- **Memory guard v2**, plus code checksums on the VM.
+- **Mock rehearsal.** `posttest_launcher_mock.sh` passes 10/10: normal run, existing-checkpoint abort, guard stop without retry, time skip, temporal + benchmark, test-leak abort, unknown-job abort.
+- **CPU / XLA-CPU pre-checks.** `posttest_cpu_tests.sh`; results are in `results/posttest/cpu_tests/summary.log`.
+
+## Options NOT in the minimum set (each would need separate approval)
+| Option | Max cost | Why not recommended now |
+|---|---|---|
+| ε-prediction with the linear schedule (completes a 2×2) | +$4.73 (3.5 h) | not required by the proposal wording; one-factor comparisons answer both questions |
+| Temporal model trained without alignment | +$10.13 | the inference-only no-alignment ablation gives a partial answer for free |
+| Temporal 5-frame | ≈ +$13 [S] | the proposal allows "3 or 5"; 3 suffices |
+| Second/third seed for ε, linear or temporal | +$4.73 / +$4.73 / +$10.13 each | improves the evidence, but the course discourages incremental sweeps |
+
+## Approval needed
+1. **PT-A** (ε + linear): cap **$8.78**.
+2. **PT-B** (temporal + latency): cap **$10.13**.
+
+PT-A and PT-B can run in parallel, or sequentially if you prefer one open session at a time. Total maximum **$18.91**.

@@ -1,0 +1,15 @@
+train log True 1 | val rows 64 64 diffs 0
+PASS P1
+p2_eps ckpt_step 8 finite_logged_loss+ema True early_check_fail [] val_csvs 2
+PASS P2
+p3_lin ckpt_step 4 finite_logged_loss+ema True early_check_fail [] val_csvs 1
+PASS P3
+p4_tmp ckpt_step 8 finite_logged_loss+ema True early_check_fail [] val_csvs 2
+PASS P4
+p5_eps ckpt_step 4 finite_logged_loss+ema True early_check_fail [] val_csvs 1
+PASS P5_eps
+p5_lin ckpt_step 4 finite_logged_loss+ema True early_check_fail [] val_csvs 1
+PASS P5_lin
+p5_tmp ckpt_step 4 finite_logged_loss+ema True early_check_fail [] val_csvs 1
+PASS P5_tmp
+FAILURES 0

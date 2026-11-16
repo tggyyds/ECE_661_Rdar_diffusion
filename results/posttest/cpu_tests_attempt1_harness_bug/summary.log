@@ -1,0 +1,8 @@
+train log True 1 | val rows 64 64 diffs 0
+PASS P1
+p2_eps steps 1 finite False early_check_fail []
+FAIL P2
+p3_lin steps 1 finite False early_check_fail []
+FAIL P3
+p4_tmp steps 1 finite False early_check_fail []
+FAIL P4

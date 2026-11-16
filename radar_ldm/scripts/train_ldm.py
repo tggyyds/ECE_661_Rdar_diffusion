@@ -39,6 +39,7 @@ from radar_ldm.losses import normal_loss, occupancy_losses, range_huber, truncat
 from radar_ldm.metrics import elevation_bands, frame_metrics  # noqa: E402
 from radar_ldm.models import RadarLatentDenoiser, param_count  # noqa: E402
 from radar_ldm.obs_mask_io import ObsMaskStore  # noqa: E402
+from radar_ldm.temporal import TemporalRadarLatentDenoiser, TemporalRadarLidarLatentData, write_temporal_manifest  # noqa: E402
 from radar_ldm.xla_compat import patch_strided_convs  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mem_guard as MG  # noqa: E402
@@ -103,6 +104,11 @@ def get_args():
                          "as a constant) - each such step changes the graph and forces a mid-run XLA compile "
                          "(steps 6212, 12779, 16628 under this schedule; Batch D guard stop). Added 2026-11-11.")
     ap.add_argument("--limit_train", type=int, default=None)
+    # POST-TEST SUPPLEMENTARY (2026-11-16): temporal multi-frame conditioning (proposal optional requirement).
+    # Default 1 = single-frame model, code path unchanged.
+    ap.add_argument("--temporal_frames", type=int, default=1, help="K causal frames {t, t-1, ..} (radar_ldm/temporal.py)")
+    ap.add_argument("--temporal_mode", default="aligned", choices=["aligned", "noalign", "repeat", "single"])
+    ap.add_argument("--frame_dropout", type=float, default=0.2, help="per past frame, training only (temporal)")
     a = ap.parse_args()
     a.guard_version = MG.resolve_guard_version(a.guard_version, a.guard_baseline_after_ema)
     a.guard_baseline_after_ema = a.guard_version == "v1-ema"  # the v1 / v1-ema code below reads this flag
@@ -201,7 +207,7 @@ def proc_rss_gb():
 CACHE_CODE = ["radar_ldm/models.py", "radar_ldm/diffusion.py", "radar_ldm/losses.py", "radar_ldm/geometry.py",
               "radar_ldm/xla_compat.py", "radar_ldm/lidar_ae.py", "scripts/train_ldm.py"]
 CACHE_ARGS = ["width", "mode", "schedule", "param", "batch", "precision", "elev_collapse", "val_subset", "device",
-              "opt_device_scalars"]
+              "opt_device_scalars", "temporal_frames", "temporal_mode"]
 
 
 def compile_cache_manifest(a):
@@ -308,6 +314,27 @@ def _host_metrics(job):
     return {"config": cfg, "sequence": seq, "frame": fid, **m}
 
 
+# radar input helpers: a tensor (single-frame; identical to the previous inline code) or a temporal dict
+def r_float(r):
+    return {**r, "radar": r["radar"].float()} if isinstance(r, dict) else r.float()
+
+
+def r_zero(r):
+    return {**r, "radar": torch.zeros_like(r["radar"])} if isinstance(r, dict) else torch.zeros_like(r)
+
+
+def r_to(r, dev):
+    return {k: v.to(dev) for k, v in r.items()} if isinstance(r, dict) else r.to(dev)
+
+
+def r_cat(parts):
+    return {k: torch.cat([p[k] for p in parts]) for k in parts[0]} if isinstance(parts[0], dict) else torch.cat(parts)
+
+
+def r_index(r, ix):
+    return {k: v[ix] for k, v in r.items()} if isinstance(r, dict) else r[ix]
+
+
 def main():
     a = get_args()
     torch.manual_seed(a.seed)
@@ -341,7 +368,10 @@ def main():
     sched = D.make_schedule(a.schedule, 1000)
     abar = sched["alpha_bar"].to(dev)
 
-    model = RadarLatentDenoiser(width=a.width, mode=a.mode)
+    if a.temporal_frames > 1:
+        model = TemporalRadarLatentDenoiser(width=a.width, mode=a.mode, K=a.temporal_frames)
+    else:
+        model = RadarLatentDenoiser(width=a.width, mode=a.mode)
     n_patch = patch_strided_convs(model, skip=[model.encoder.enc[0][0]]) if a.device == "xla" else 0
     model = model.to(dev)
     ema = [p.detach().clone() for p in model.parameters()]
@@ -352,10 +382,18 @@ def main():
     else:
         opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
 
-    train = RadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, elev_collapse=a.elev_collapse)
+    if a.temporal_frames > 1:
+        train = TemporalRadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, K=a.temporal_frames,
+                                             mode=a.temporal_mode, frame_dropout=a.frame_dropout)
+    else:
+        train = RadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, elev_collapse=a.elev_collapse)
     if a.limit_train:
         train.frames = train.frames[: a.limit_train]
-    val = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, subset=a.val_subset, elev_collapse=a.elev_collapse)
+    if a.temporal_frames > 1:
+        val = TemporalRadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, K=a.temporal_frames,
+                                           mode=a.temporal_mode, frame_dropout=0.0, subset=a.val_subset)
+    else:
+        val = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, subset=a.val_subset, elev_collapse=a.elev_collapse)
     val.frames = val.frames[: a.val_subset]
     mk = lambda ds, sh: DataLoader(ds, batch_size=a.batch, shuffle=sh, drop_last=True, num_workers=a.workers,  # noqa: E731
                                    persistent_workers=a.workers > 0, prefetch_factor=4 if a.workers > 0 else None,
@@ -375,6 +413,11 @@ def main():
                 "compile_cache": {"manifest": cache_man, "restore": cache_restore}}
     if a.mode == "diffusion":
         run_meta["schedule"] = {"name": a.schedule, "T": 1000, "param": a.param}
+        if a.temporal_frames > 1:  # POST-TEST SUPPLEMENTARY temporal run: past-frame validity statistics
+            run_meta["temporal"] = {"K": a.temporal_frames, "mode": a.temporal_mode, "frame_dropout": a.frame_dropout,
+                                    "poses": "ColoRadar ground-truth (oracle) world_from_radar",
+                                    "train_validity": write_temporal_manifest(train, out / "temporal_train.json"),
+                                    "val_validity": write_temporal_manifest(val, out / "temporal_val.json")}
     step = 0
     ck = out / "ckpt_latest.pt"
     if not ck.exists() and a.sync_dir and (Path(a.sync_dir) / "ckpt_latest.pt").exists():
@@ -450,9 +493,9 @@ def main():
             dl = DataLoader(val, batch_size=a.batch, shuffle=False, drop_last=True, num_workers=0)
             parts = list(dl)
             val_mem["batches"] = parts
-            val_mem["radar_all"] = torch.cat([p[0] for p in parts])  # [N,2,128,32,128] fp16, row i = frame i
+            val_mem["radar_all"] = r_cat([p[0] for p in parts])  # [N,2,128,32,128] fp16 (temporal: dict), row i = frame i
             val_mem["bytes"] = sum(t.numel() * t.element_size() for p in parts for t in p if torch.is_tensor(t))
-            log({"step": step, "event": "val_cache_built", "frames": int(val_mem["radar_all"].shape[0]),
+            log({"step": step, "event": "val_cache_built", "frames": int((val_mem["radar_all"]["radar"] if isinstance(val_mem["radar_all"], dict) else val_mem["radar_all"]).shape[0]),
                  "host_GB": round(val_mem["bytes"] / 1e9, 3)})
         return val_mem["batches"]
 
@@ -473,13 +516,13 @@ def main():
             g = torch.Generator().manual_seed(1234)  # identical initial noise for every config (matched comparison)
             for radar, lat, gr, go, va, idx in batches:
                 if rmode == "zero":
-                    radar = torch.zeros_like(radar)
+                    radar = r_zero(radar)
                 elif rmode == "shuffle":
-                    radar = val_mem["radar_all"][torch.as_tensor([donors[int(i)] for i in idx])]
-                radar, lat, gr, go, va = (x.to(dev) for x in (radar, lat, gr, go, va))
+                    radar = r_index(val_mem["radar_all"], torch.as_tensor([donors[int(i)] for i in idx]))
+                radar, lat, gr, go, va = (r_to(x, dev) for x in (radar, lat, gr, go, va))
                 z0 = target(lat)
                 with autocast():
-                    feats = model.encode_radar(radar.float())
+                    feats = model.encode_radar(r_float(radar))
                     noise = torch.randn(z0.shape, generator=g).to(dev)
                     if a.mode == "regression":
                         z = model.denoise(noise, torch.zeros(z0.shape[0], dtype=torch.long, device=dev), feats)
@@ -574,7 +617,7 @@ def main():
             z0 = target(lat)
             b = z0.shape[0]
             with autocast():
-                feats = model.encode_radar(radar.float())
+                feats = model.encode_radar(r_float(radar))
                 if a.mode == "regression":
                     t = torch.full((b,), 999, device=dev, dtype=torch.long)
                     noise = torch.zeros_like(z0)

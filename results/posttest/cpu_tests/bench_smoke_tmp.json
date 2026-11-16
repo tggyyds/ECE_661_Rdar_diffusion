@@ -1,0 +1,46 @@
+{
+  "POST_TEST_SUPPLEMENTARY": true,
+  "device": "cpu (smoke)",
+  "frame": "12_21_2020_ec_hallways_run0/000136",
+  "ckpt": "results/posttest/cpu_tests/p4_tmp/ckpt_latest.pt",
+  "train_step": 8,
+  "train_args": {
+    "width": 32,
+    "mode": "diffusion",
+    "schedule": "cosine",
+    "param": "x0",
+    "temporal_frames": 3
+  },
+  "params_M": {
+    "encoder": 0.503488,
+    "denoiser": 1.605508,
+    "total_trainable": 2.108999
+  },
+  "temporal_note": "recompute mode: every call encodes all K frames",
+  "radar_encoder": {
+    "median_ms": 101.07742622494698,
+    "p95_ms": 77.16934569180012,
+    "first_call_ms_incl_compile": 114.88097719848156,
+    "reps": 2
+  },
+  "e2e_ddim1": {
+    "median_ms": 164.95321318507195,
+    "p95_ms": 150.3924746066332,
+    "first_call_ms_incl_compile": 162.27861307561398,
+    "reps": 2
+  },
+  "e2e_ddpm1000": {
+    "median_ms": 15405.963275581598,
+    "p95_ms": 16080.665266141295,
+    "first_call_ms_incl_compile": 15454.216819256544,
+    "reps": 10
+  },
+  "e2e_ddim1_batch32": {
+    "median_ms": 7416.73381999135,
+    "p95_ms": 7924.294786527753,
+    "first_call_ms_incl_compile": 7758.609190583229,
+    "reps": 20,
+    "per_frame_ms": 231.7729318747297
+  },
+  "device_memory_after": {}
+}

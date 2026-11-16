@@ -1,0 +1,188 @@
+"""CPU tests for the temporal multi-frame conditioning (POST-TEST SUPPLEMENTARY, radar_ldm/temporal.py).
+
+Run: python -m pytest radar_ldm/tests/test_temporal.py -q
+Real-data tests use TRAIN / VALIDATION frames only (never the test split) and are skipped if the dataset is absent.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import radar_ldm.temporal as T  # noqa: E402
+from radar_ldm.models import RadarLatentDenoiser  # noqa: E402
+
+DS = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
+MK = Path.home() / "datasets/zjufast/coloradar_cascade_obsmask_v1"
+LC = Path.home() / "datasets/zjufast/latent_cache_ae_v1"
+real = pytest.mark.skipif(not DS.exists(), reason="dataset not available")
+
+
+def test_trilinear_gather_matches_grid_sample():
+    torch.manual_seed(0)
+    f = torch.randn(2, 3, 5, 6, 7, dtype=torch.float64)
+    coords = torch.rand(2, 5, 6, 7, 3, dtype=torch.float64) * torch.tensor([6.0, 7.0, 8.0], dtype=torch.float64) - 1
+    out, cov = T.trilinear_gather(f, coords)
+    # grid_sample: grid[...,0]=x (W), [...,1]=y (H), [...,2]=z (D); align_corners=True maps -1..1 to 0..n-1
+    n = torch.tensor([7, 6, 5], dtype=torch.float64)
+    g = torch.stack([coords[..., 2], coords[..., 1], coords[..., 0]], -1) / (n - 1) * 2 - 1
+    ref = F.grid_sample(f, g, mode="bilinear", padding_mode="zeros", align_corners=True)
+    assert torch.allclose(out, ref, atol=1e-10)
+    inside = ((coords >= 0) & (coords <= torch.tensor([4.0, 5.0, 6.0], dtype=torch.float64))).all(-1)
+    assert torch.allclose(cov[:, 0][inside], torch.ones_like(cov[:, 0][inside]))
+
+
+def test_identity_coords_reproduce_input():
+    f = torch.randn(1, 4, *T.FEAT)
+    c = torch.from_numpy(T.identity_coords())[None]
+    out, cov = T.trilinear_gather(f, c)
+    assert torch.allclose(out, f, atol=1e-6) and torch.allclose(cov, torch.ones_like(cov))
+
+
+def test_identity_transform_gives_identity_coords():
+    c = T.warp_coords(np.eye(4))
+    ident = T.identity_coords()
+    ok = np.ones(c.shape[:3], bool)
+    ok[0] = False  # range 0: azimuth/elevation undefined at the origin
+    assert np.abs(c[ok] - ident[ok]).max() < 1e-3
+
+
+def test_pure_yaw_shifts_azimuth_index():
+    """A yaw of +2 azimuth feature bins (left) moves a static point to a smaller azimuth in the new frame."""
+    da = 2 * AZBIN
+    cur_from_world_yaw = np.eye(4)
+    c, s = np.cos(da), np.sin(da)
+    world_from_cur = np.array([[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1.0]])
+    past_from_cur = world_from_cur  # past = world frame
+    coords = T.warp_coords(past_from_cur)
+    ident = T.identity_coords()
+    d = coords[1:, :, 5:-5, 2] - ident[1:, :, 5:-5, 2]
+    assert np.allclose(d, 2.0, atol=1e-3)
+    del cur_from_world_yaw
+
+
+AZBIN = 2 * T.AZ / T.CUBE[2] * T.FEAT_STRIDE[2]
+
+
+def _copy_weights(src, dst):
+    sd = src.state_dict()
+    missing, unexpected = dst.load_state_dict(sd, strict=False)
+    assert unexpected == [] and missing == ["frame_logits"]
+
+
+def test_all_past_invalid_equals_single_frame_model():
+    torch.manual_seed(0)
+    single = RadarLatentDenoiser(width=8).eval()
+    temp = T.TemporalRadarLatentDenoiser(width=8, K=3).eval()
+    _copy_weights(single, temp)
+    with torch.no_grad():
+        temp.frame_logits.copy_(torch.tensor([0.3, -1.0, 2.0]))
+    r = torch.randn(2, 2, 128, 32, 128)
+    inp = {"radar": torch.stack([r, torch.randn_like(r), torch.randn_like(r)], 1),
+           "coords": torch.from_numpy(T.identity_coords())[None, None].expand(2, 3, *T.FEAT, 3).clone(),
+           "valid": torch.tensor([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]])}
+    with torch.no_grad():
+        a = single.encode_radar(r)
+        b = temp.encode_radar(inp)
+    for x, y in zip(a, b):
+        assert torch.allclose(x, y, atol=1e-5)
+
+
+def test_repeated_current_frames_equal_single_frame():
+    torch.manual_seed(1)
+    single = RadarLatentDenoiser(width=8).eval()
+    temp = T.TemporalRadarLatentDenoiser(width=8, K=3).eval()
+    _copy_weights(single, temp)
+    r = torch.randn(1, 2, 128, 32, 128)
+    inp = {"radar": r[:, None].expand(1, 3, *r.shape[1:]).clone(),
+           "coords": torch.from_numpy(T.identity_coords())[None, None].expand(1, 3, *T.FEAT, 3).clone(),
+           "valid": torch.ones(1, 3)}
+    with torch.no_grad():
+        for x, y in zip(single.encode_radar(r), temp.encode_radar(inp)):
+            assert torch.allclose(x, y, atol=1e-5)
+
+
+def test_gradients_reach_fusion_logits_and_past_frames():
+    torch.manual_seed(2)
+    temp = T.TemporalRadarLatentDenoiser(width=8, K=3)
+    r = torch.randn(1, 3, 2, 128, 32, 128, requires_grad=True)
+    c = torch.from_numpy(T.identity_coords())[None, None].expand(1, 3, *T.FEAT, 3).clone()
+    c[:, 1:, ..., 2] += 0.37  # fractional shift
+    feats = temp.encode_radar({"radar": r, "coords": c, "valid": torch.ones(1, 3)})
+    sum(f.pow(2).mean() for f in feats).backward()
+    assert temp.frame_logits.grad is not None and temp.frame_logits.grad.abs().sum() > 0
+    assert r.grad[:, 1:].abs().sum() > 0
+
+
+@real
+def test_dataset_causality_and_validity_rules():
+    ds = T.TemporalRadarLidarLatentData(DS, MK, "validation", LC, K=3)
+    seqs = {s for s, _ in ds.frames}
+    for seq, fid in ds.frames[:: max(1, len(ds.frames) // 400)]:
+        for k, pf, rel, reason in ds.past_info(seq, fid):
+            if pf is not None:
+                assert int(pf) == int(fid) - k  # strictly past, same sequence, exact offset
+                assert (DS / seq / "range_image_pairs" / f"{pf}.npz").exists()
+                assert reason == "ok"
+            if int(fid) - k < 0:
+                assert reason == "sequence_start"
+    assert all(s in json.load(open(DS / "splits.json"))["sequences"]["validation"] for s in seqs)
+    with pytest.raises(PermissionError):
+        T.TemporalRadarLidarLatentData(DS, MK, "test", LC, K=3)
+
+
+@real
+def test_dataset_items_and_modes():
+    ds = T.TemporalRadarLidarLatentData(DS, MK, "validation", LC, K=3)
+    i = 10  # frame 10 of the first validation sequence: two valid past frames
+    inp, lat, gr, go, va, idx = ds[i]
+    assert inp["radar"].shape == (3, 2, 128, 32, 128) and inp["coords"].shape == (3, *T.FEAT, 3)
+    assert inp["valid"].tolist() == [1.0, 1.0, 1.0]
+    assert torch.equal(inp["radar"][0], ds.__class__.__mro__[1].__getitem__(ds, i)[0])
+    assert not torch.equal(inp["radar"][1], inp["radar"][0])
+    ds.mode = "repeat"
+    rep = ds[i][0]
+    assert torch.equal(rep["radar"][1], rep["radar"][0])
+    ds.mode = "single"
+    assert ds[i][0]["valid"].tolist() == [1.0, 0.0, 0.0]
+    ds.mode, ds.p_drop = "aligned", 1.0
+    assert ds[i][0]["valid"].tolist() == [1.0, 0.0, 0.0]
+
+
+@real
+def test_warp_improves_alignment_on_real_pairs():
+    """Pose warping of the past radar cube (input resolution) must increase its correlation with the current cube on
+    turning motion (|yaw| > 8 deg, frames t-2 -> t, TRAIN split). Also fixes the cube azimuth sign (CUBE_SIGN)."""
+    torch.set_num_threads(8)
+    train = json.load(open(DS / "splits.json"))["sequences"]["train"]
+    rng = np.random.default_rng(1)
+    pairs = []
+    for s in sorted(train):
+        z = np.load(DS / s / "radar_poses.npz")
+        W, ok = z["world_from_radar"], z["pose_interpolation_valid"]
+        for i in range(2, len(W)):
+            rel = np.linalg.inv(W[i - 2]) @ W[i]
+            if ok[i] and ok[i - 2] and abs(np.degrees(np.arctan2(rel[1, 0], rel[0, 0]))) > 8:
+                pairs.append((s, i))
+    sel = [pairs[j] for j in rng.choice(len(pairs), 12, replace=False)]
+
+    def corr(a, b, cov):
+        m = (cov[0, 0] > 0.99) & (torch.arange(128).view(128, 1, 1) >= 8)
+        x, y = a[m] - a[m].mean(), b[m] - b[m].mean()
+        return float((x * y).sum() / torch.sqrt((x * x).sum() * (y * y).sum()))
+
+    better = 0
+    for s, i in sel:
+        W = np.load(DS / s / "radar_poses.npz")["world_from_radar"]
+        cur = torch.from_numpy(np.load(DS / s / "range_image_pairs" / f"{i:06d}.npz")["radar_power"].astype(np.float32))
+        past = torch.from_numpy(np.load(DS / s / "range_image_pairs" / f"{i - 2:06d}.npz")["radar_power"].astype(np.float32))
+        c = torch.from_numpy(T.warp_coords(np.linalg.inv(W[i - 2]) @ W[i], stride=(1, 1, 1)))[None]
+        w, cov = T.trilinear_gather(past[None, None], c)
+        i0 = torch.from_numpy(T.identity_coords(stride=(1, 1, 1)))[None]
+        w0, cov0 = T.trilinear_gather(past[None, None], i0)
+        better += corr(cur, w[0, 0], cov) > corr(cur, w0[0, 0], cov0)
+    assert better >= 0.6 * len(sel), better
