@@ -21,7 +21,7 @@ Full evidence:
 | B1 forward noising, noised-latent utility, ≥ 2 schedules *implemented*, sinusoidal t-embedding + MLP | COMPLETE | `diffusion.py`, unit tests |
 | B1 Conv3D radar encoder, learned range collapse, zero-init multi-scale injection | COMPLETE | `models.py`; radar controls |
 | B1 latent + Tversky + Huber + normal + truncated-Chamfer losses; EMA, sampling with EMA | COMPLETE (masked variants, see §4) | `train_ldm.py` |
-| B2 DDPM ancestral sampling on a trained model, decode, back-project, EMA | **COMPLETE (post-test)** | CPU run, frozen Tiny-S seeds 0–2, 4 664 held-out validation frames (supp. §K.1). Reported under **Amendment 1** of the reproduction gate (pending your decision, §5) |
+| B2 DDPM ancestral sampling on a trained model, decode, back-project, EMA | **COMPLETE (post-test)** | CPU run, frozen Tiny-S seeds 0–2, 4 664 held-out validation frames (supp. §K.1). Reported under **Amendment 1** of the reproduction gate (approved by the user 2026-11-16) |
 | B3 DDIM budgets 1, 2, 5, 10, 50 and accuracy–latency trade-off | **COMPLETE (post-test)** for DDIM-50 quality; latency 1–50 measured before the test | supp. §K.1 table + figure |
 | D1 training logs and loss curves | COMPLETE | supp. Fig. S2 |
 | D2(a) range-image + point-cloud grids with DDPM, full budget, EMA | **COMPLETE (post-test)** | supp. Figs (PT02a/b): all 8 pre-listed validation frames, radar / GT / DDIM-1/5/50 / DDPM-1000 |

@@ -40,3 +40,8 @@
 2. **PT-B** (temporal + latency): cap **$10.13**.
 
 PT-A and PT-B can run in parallel, or sequentially if you prefer one open session at a time. Total maximum **$18.91**.
+
+## Decision (2026-11-16, user)
+**APPROVED:** session PT-A (ε + linear) and session PT-B (temporal + latency).
+- **Total cap: $18.91.** Per-session quote caps: PT-A $8.78 (6.5 h), PT-B $10.13 (7.5 h).
+- Flex v6e-1 only, MAX_OPEN = 2, no other jobs, no retries.

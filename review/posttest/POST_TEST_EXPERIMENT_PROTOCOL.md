@@ -141,3 +141,5 @@
 **Proposed amended gate.** The mean \|ΔOR-CD\| < 1 mm **and** ≥ 99.9 % of frames within 2 cm.
 - The failed original gate is reported, not hidden.
 - Under the original rule, the B2/B3 numbers would not be reported. They are therefore labelled "reported under Amendment 1 (pending approval)" until you decide.
+
+**Decision (2026-11-16, user): Amendment 1 APPROVED.** The B2/B3 results (supp. §K.1) are reported under the amended reproduction gate. The failure of the original gate stays documented above.
