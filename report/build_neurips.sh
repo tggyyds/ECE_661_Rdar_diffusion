@@ -11,4 +11,4 @@ $TECTONIC --keep-logs supplementary.tex
 cp main.pdf ECE661_Final_Report.pdf
 cp supplementary.pdf ECE661_Supplementary.pdf
 grep -E "Overfull|Undefined|undefined" main.log supplementary.log || echo "no overfull boxes / undefined references"
-echo "references start on page: $(for p in $(seq 1 12); do pdftotext -f $p -l $p main.pdf - 2>/dev/null | grep -q '^References$' && { echo $p; break; }; done)"
+echo "references start on page: $(for p in $(seq 1 12); do pdftotext -f $p -l $p main.pdf - 2>/dev/null | grep '^References' >/dev/null && { echo $p; break; }; done)"

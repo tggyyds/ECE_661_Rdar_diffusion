@@ -20,6 +20,8 @@
 \renewcommand{\thesection}{\Alph{section}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHtable}{S\arabic{table}}
+\renewcommand{\theHfigure}{S\arabic{figure}}
 
 \title{Supplementary Material:\\Lightweight Radar-Conditioned Latent Diffusion for\\LiDAR-like Reconstruction from Cascaded mmWave Radar}
 \author{[Author 1], [Author 2], [Author 3] \\ ECE 661 Final Project Report \\ Project 7: Lightweight Diffusion Models for Radar Point Cloud Enhancement}
@@ -143,8 +145,8 @@ DDIM-50 and DDPM-1000 \emph{quality} were not part of the frozen study; they are
 B1 data pairing, AE, forward process, $t$-embedding, radar encoder, zero-init injection, losses, EMA & complete (supervision/evaluation \textbf{modified} to the observed region; no recorded course approval) \\
 B1 ``compare with $\epsilon$-prediction'' & implemented and tested; \textbf{training pending approval} (\S K.2) \\
 B1 schedules / project description ``experiments on noise schedules'' & both implemented; linear-schedule \textbf{training pending approval} (\S K.2) \\
-B2 DDPM sampling on a trained model & \textbf{completed post-test} on validation (\S K.1) \\
-B3 DDIM budgets 1--50 & \textbf{DDIM-50 quality completed post-test} (\S K.1); latency 1--50 measured before \\
+B2 DDPM sampling on a trained model & \textbf{completed post-test} on validation, under Amendment~1 (\S K.1) \\
+B3 DDIM budgets 1--50 & \textbf{DDIM-50 quality completed post-test}, under Amendment~1 (\S K.1); latency 1--50 measured before \\
 D1 logs and curves; D2 metrics, radar ablation, params, latency; D3 documentation & complete \\
 D2(a) DDPM sample grids; D2(b) DDIM grids & \textbf{completed post-test} (\S K.1) \\
 Optional: temporal multi-frame conditioning & implemented and CPU-tested; \textbf{training pending approval} (\S K.2) \\
@@ -160,12 +162,12 @@ Success criterion ``table \dots on the test split'' for schedules/parameterisati
 Protocol: \texttt{review/posttest/POST\_TEST\_EXPERIMENT\_PROTOCOL.md}, written before any of these results was inspected. These experiments do not change any frozen result or verdict and are not test-confirmed.
 
 \subsection{DDPM-1000 and DDIM through 50 steps with the frozen Tiny-S (B2, B3, D2)}
-CPU run (\texttt{posttest\_sampling\_eval.py}); all 5\,176 validation frames in the frozen order, frozen initial noise (every sampler of a model starts from the same $z_T$), DDPM step noise from a separate seeded generator; EMA weights; frozen metric code; reported on the 4\,664 held-out frames at $\tau^*$. Reproduction gate: DDIM-1/5 reproduce the frozen TPU per-frame results within float arithmetic (\texttt{figures/data/PT01\_sampling\_budgets.json}).
+CPU run (\texttt{posttest\_sampling\_eval.py}); all 5\,176 validation frames in the frozen order, frozen initial noise (every sampler of a model starts from the same $z_T$), DDPM step noise from a separate seeded generator; EMA weights; frozen metric code; reported on the 4\,664 held-out frames at $\tau^*$. \textbf{Reproduction gate.} The pre-declared gate (DDIM-1/5 rows must match the frozen TPU per-frame values with every frame within 2\,cm and mean $|\Delta\text{OR-CD}|<1$\,mm) \textbf{failed on its per-frame maximum} in 11 of 12 seed$\times$sampler$\times\tau$ cells: at most 0.06\,\% of frames (sparse frames of one outdoor sequence, where a one-pixel threshold flip from CPU-vs-TPU float arithmetic moves the Chamfer distance) exceed 2\,cm, while mean $|\Delta\text{OR-CD}|$ is 0.45--0.70\,mm and $\geq$99.94\,\% of frames agree within 2\,cm. All 12 cells pass the proposed Amendment~1 (mean $<1$\,mm and $\geq$99.9\,\% of frames within 2\,cm), written before any DDIM-2/10/50 or DDPM-1000 result was inspected. \textbf{All numbers in this subsection are reported under Amendment~1, which is pending the authors' approval}; under the original rule they would not be reported (\texttt{figures/data/PT01\_sampling\_budgets.json}).
 \begin{table}[H]\caption{Sampling budgets for the frozen Tiny-S (\ptmeta); mean with 95\,\% CI of the paired difference to DDIM-1 (sequence bootstrap; two-stage when pooled). Latency: TPU v6e, batch 1\Mmeas; CPU wall time is not reported as latency.}\centering\scriptsize
 \input{supp_tables/T_pt_sampling.tex}\end{table}
-\IfFileExists{figures/supp_pt01_sampling_budgets.pdf}{\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_pt01_sampling_budgets.pdf}\caption{Post-test, validation only: metrics vs number of network calls for the frozen Tiny-S.}\end{figure}}{}
-\IfFileExists{figures/supp_pt02a_ddpm_range.pdf}{\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_pt02a_ddpm_range.pdf}\caption{Post-test, validation only (deliverable 2a/2b): range images of all 8 pre-listed gallery frames with DDIM-1/5/50 and DDPM-1000 (Tiny-S seed 0, EMA, same $z_T$).}\end{figure}}{}
-\IfFileExists{figures/supp_pt02b_ddpm_bev.pdf}{\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_pt02b_ddpm_bev.pdf}\caption{Post-test, validation only: radar, GT and top-down point clouds for the same frames and samplers.}\end{figure}}{}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_pt01_sampling_budgets.pdf}\caption{Post-test, validation only: paired change of each metric relative to DDIM-1 (same frames, same initial noise) vs number of network calls for the frozen Tiny-S (3 seeds pooled; two-stage sequence $\times$ seed bootstrap, 95\,\% CI).}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_pt02a_ddpm_range.pdf}\caption{Post-test, validation only (deliverable 2a/2b): range images of all 8 pre-listed gallery frames with DDIM-1/5/50 and DDPM-1000 (Tiny-S seed 0, EMA, same $z_T$).}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_pt02b_ddpm_bev.pdf}\caption{Post-test, validation only: radar, GT and top-down point clouds for the same frames and samplers.}\end{figure}
 
 \subsection{$\epsilon$-prediction, linear schedule and temporal conditioning: implemented, training pending}
 \textbf{Status: no results.} Implementations and CPU/XLA-CPU tests are complete; the TPU training runs await approval (\texttt{review/posttest/TPU\_BUDGET\_PROPOSAL.md}). Planned runs change one factor relative to the frozen Tiny-S seed~1 (same initialisation, data order and noise draws): (i) $\epsilon$-prediction (cosine); (ii) linear schedule ($x_0$); (iii) temporal $K$=3. \textbf{Temporal design:} causal frames $\{t,t{-}1,t{-}2\}$ of the same sequence; the unchanged Conv3D encoder computes each frame's $64{\times}16{\times}16{\times}64$ volume; past volumes are warped into the current radar frame with the ColoRadar ground-truth (oracle) poses by trilinear interpolation; fusion by a softmax over three learned per-offset logits, masked per voxel by validity and warp coverage; frame dropout 0.2; +3 parameters. On real training pairs with $|\text{yaw}|>8^\circ$, the warp raises past-to-current radar correlation from 0.613 to 0.662 (improved in 79\,\% of 24 pairs); the opposite azimuth sign lowers it to 0.513.

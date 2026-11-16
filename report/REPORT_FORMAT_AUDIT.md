@@ -22,7 +22,7 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 | 7 | Title / author information | title as in the paper; authors are **placeholders "[Author 1], [Author 2], [Author 3]"** (no real names in any project file); PDF metadata set |
 | 8 | Numerical consistency | every frozen headline number required by the brief was found verbatim in the PDF text (automated check: 18/18). Supplement tables are generated from the frozen CSVs, not typed by hand |
 | 9 | Figure/table references resolve | yes (`\ref`, no "??") |
-| 10 | Separate PDFs | yes: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf` (11 pages) |
+| 10 | Separate PDFs | yes: `ECE661_Final_Report.pdf` (8 pages incl. references) and `ECE661_Supplementary.pdf` (12 pages) |
 
 **Template options and restrictions.**
 - **`preprint` option used.** It is author-visible, with the footer "Preprint.", no line numbers and no "Submitted to NeurIPS". Neither the `final` option nor any track option is used, so there is no implication of acceptance.

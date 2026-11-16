@@ -1,0 +1,50 @@
+{
+ "ddim1": {
+  "frames": 864,
+  "wall_s": 182.46823620796204,
+  "network_s": 93.69292998313904,
+  "network_s_per_frame": 0.1084408911841887,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ },
+ "ddim2": {
+  "frames": 864,
+  "wall_s": 166.7629816532135,
+  "network_s": 85.68477296829224,
+  "network_s_per_frame": 0.09917219093552342,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ },
+ "ddim5": {
+  "frames": 864,
+  "wall_s": 164.71402168273926,
+  "network_s": 87.08012676239014,
+  "network_s_per_frame": 0.10078718375276637,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ },
+ "ddim10": {
+  "frames": 864,
+  "wall_s": 168.8439269065857,
+  "network_s": 94.3739001750946,
+  "network_s_per_frame": 0.10922905112858172,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ },
+ "ddim50": {
+  "frames": 864,
+  "wall_s": 208.59213638305664,
+  "network_s": 135.40199041366577,
+  "network_s_per_frame": 0.15671526668248353,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ },
+ "ddpm1000": {
+  "frames": 864,
+  "wall_s": 1441.3930127620697,
+  "network_s": 1369.6939189434052,
+  "network_s_per_frame": 1.5852938876659781,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ }
+}

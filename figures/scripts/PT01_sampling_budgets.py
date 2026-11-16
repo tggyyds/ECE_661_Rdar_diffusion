@@ -83,7 +83,9 @@ def build():
                 dd = np.array([abs(per[s][c][k]["OR_CD"] - fz[k]["OR_CD"]) for k in ks]) if ks else np.array([np.nan])
                 gate[f"s{s}|{c}|tau{tau}"] = {"frames": len(ks), "max_abs_dOR_CD_m": float(np.nanmax(dd)),
                                               "mean_abs_dOR_CD_m": float(np.nanmean(dd)),
-                                              "pass": bool(len(ks) > 0 and np.nanmax(dd) < 0.02 and np.nanmean(dd) < 1e-3)}
+                                              "frac_frames_within_2cm": float(np.mean(dd <= 0.02)),
+                                              "pass_original_gate": bool(len(ks) > 0 and np.nanmax(dd) < 0.02 and np.nanmean(dd) < 1e-3),
+                                              "pass_amendment1_gate": bool(len(ks) > 0 and np.nanmean(dd) < 1e-3 and np.mean(dd <= 0.02) >= 0.999)}
         keys = sorted(set.intersection(*[set(per[s][c]) for s in seeds for c in CFGS]) - held_out_excl)
         seqs = sorted({k[0] for k in keys})
         for c in CFGS:
@@ -128,19 +130,21 @@ def plot():
     steps = {"ddim1": 1, "ddim2": 2, "ddim5": 5, "ddim10": 10, "ddim50": 50, "ddpm1000": 1000}
     fig, axs = plt.subplots(1, 4, figsize=(7.0, 1.9))
     for ax, m, lab in zip(axs, ["OR_CD", "OR_F", "range_MAE_m", "OR_HD95"],
-                          ["OR-Chamfer (m)", "OR-F@0.25", "range MAE (m)", "OR-HD95 (m)"]):
+                          [r"$\Delta$OR-Chamfer (m)", r"$\Delta$OR-F@0.25", r"$\Delta$range MAE (m)", r"$\Delta$OR-HD95 (m)"]):
         for c in ("ddim1", "ddim2", "ddim5", "ddim10", "ddim50", "ddpm1000"):
             r = [x for x in rows if x["config"] == c and x["metric"] == m and x["scope"] == scope and float(x["tau"]) == 0.7][0]
             col = "#D55E00" if c == "ddpm1000" else "#0072B2"
-            ax.errorbar(steps[c], float(r["mean"]), yerr=[[float(r["mean"]) - float(r["lo"])], [float(r["hi"]) - float(r["mean"])]],
+            d, lo, hi = float(r["diff_vs_ddim1"]), float(r["diff_lo"]), float(r["diff_hi"])
+            ax.errorbar(steps[c], d, yerr=[[d - lo], [hi - d]],
                         marker="s" if c == "ddpm1000" else "o", color=col, ms=3.5, capsize=1.5, lw=0.9)
+        ax.axhline(0, color="0.5", lw=0.6, ls="--")
         ax.set_xscale("log")
         ax.set_xticks([1, 2, 5, 10, 50, 1000])
         ax.set_xticklabels(["1", "2", "5", "10", "50", "DDPM\n1000"])
         ax.set_title(lab, fontsize=7.2, pad=2)
         ax.set_xlabel("network calls")
     fig.suptitle(f"POST-TEST SUPPLEMENTARY, validation only: frozen Tiny-S ({scope}, {meta['heldout_frames']} held-out frames, "
-                 r"$\tau^*$ = 0.70); 95% CI", fontsize=7)
+                 r"$\tau^*$ = 0.70): paired difference to DDIM-1, 95% CI", fontsize=7)
     fig.tight_layout(rect=(0, 0, 1, 0.92), w_pad=0.8)
     OUTF.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUTF / "supp_pt01_sampling_budgets.pdf", bbox_inches="tight")

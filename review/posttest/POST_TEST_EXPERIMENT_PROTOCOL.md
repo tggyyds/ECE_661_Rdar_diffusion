@@ -123,3 +123,21 @@
   - Failed or incomplete runs (guard stops, skips) are reported.
   - Negative results are reported.
   - CPU wall time is never reported as latency.
+
+## Amendment 1 (2026-11-16, written BEFORE any DDIM-2/10/50 or DDPM-1000 result was inspected) — requires the user's decision
+**What happened.** The reproduction gate of §1, as pre-declared ("|ΔOR-CD| < 0.02 m per frame, mean < 1 mm"), **failed on its per-frame maximum** for the full seed-0 run:
+
+| Config, τ | Max \|ΔOR-CD\| | Frames > 2 cm | Mean \|ΔOR-CD\| | Mean OR-CD (CPU / TPU) |
+|---|---|---|---|---|
+| DDIM-1, τ 0.70 | 0.062 m | 2 of 5 176 (0.04 %) | 0.48 mm | 0.23033 / 0.23023 m |
+| DDIM-5, τ 0.70 | 0.044 m | 2 of 5 176 | 0.57 mm | 0.24126 / 0.24132 m |
+| DDIM-5, τ 0.50 | 0.625 m | 2 of 5 176 | 0.70 mm | 0.24141 / 0.24138 m |
+
+- **Outliers.** Every outlier is in the sparse outdoor sequence `outdoors_run7` (110–1 300 true positives). A one- or two-pixel threshold flip from CPU-vs-TPU float arithmetic changes the Chamfer distance of such a frame strongly. The same effect is in the frozen CPU-vs-TPU check `figures/data/F23_cpu_tpu_consistency.csv` (per-frame max up to 0.055 m).
+- **The 99th percentile** of \|ΔOR-CD\| is 2.7–3.2 mm.
+
+**All three seeds (final).** The original gate fails in 11 of 12 seed × sampler × τ cells: per-cell max |ΔOR-CD| is 0.014–0.625 m, mean |ΔOR-CD| is 0.45–0.70 mm, and 99.94–100 % of frames are within 2 cm. All 12 cells pass Amendment 1.
+
+**Proposed amended gate.** The mean \|ΔOR-CD\| < 1 mm **and** ≥ 99.9 % of frames within 2 cm.
+- The failed original gate is reported, not hidden.
+- Under the original rule, the B2/B3 numbers would not be reported. They are therefore labelled "reported under Amendment 1 (pending approval)" until you decide.

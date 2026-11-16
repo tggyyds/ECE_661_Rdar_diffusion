@@ -24,6 +24,7 @@
 - **Test split.** Never staged (the launcher aborts if a test sequence appears on the VM).
 - **Memory guard v2**, plus code checksums on the VM.
 - **Mock rehearsal.** `posttest_launcher_mock.sh` passes 10/10: normal run, existing-checkpoint abort, guard stop without retry, time skip, temporal + benchmark, test-leak abort, unknown-job abort.
+- **Orchestrator quote-cap mock: NOT yet run.** `posttest_local.sh` = `batch_e_local.sh` + a configurable `QUOTE_MAX` and required settings. A mock with a fake `ece661` CLI was blocked by a tool safety check. Run it (or review the 2-line diff) before the first paid session.
 - **CPU / XLA-CPU pre-checks.** `posttest_cpu_tests.sh`; results are in `results/posttest/cpu_tests/summary.log`.
 
 ## Options NOT in the minimum set (each would need separate approval)

@@ -66,8 +66,8 @@ def pt_sampling():
     scope = "pooled" if any(r["scope"] == "pooled" for r in rows) else "seed 0"
     lat = meta["latency_ms_TPU_batch1"]
     names = {"ddim1": "DDIM-1", "ddim2": "DDIM-2", "ddim5": "DDIM-5", "ddim10": "DDIM-10", "ddim50": "DDIM-50", "ddpm1000": "DDPM-1000"}
-    lines = [r"\begin{tabular}{lllllll}", r"\toprule",
-             r"Sampler & OR-CD (m) & $\Delta$OR-CD vs DDIM-1 & OR-F & $\Delta$OR-F & Range MAE (m) & Latency\textsuperscript{M} \\", r"\midrule"]
+    lines = [r"\setlength{\tabcolsep}{3pt}\begin{tabular}{lllllll}", r"\toprule",
+             r"Sampler & OR-CD (m) & $\Delta$OR-CD & OR-F & $\Delta$OR-F & MAE (m) & Lat.\textsuperscript{M} \\", r"\midrule"]
     for c in names:
         g = lambda m: [r for r in rows if r["config"] == c and r["metric"] == m and r["scope"] == scope and abs(float(r["tau"]) - 0.7) < 1e-6][0]  # noqa: E731
         cd, fs, mae = g("OR_CD"), g("OR_F"), g("range_MAE_m")

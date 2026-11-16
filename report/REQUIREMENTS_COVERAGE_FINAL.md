@@ -1,0 +1,65 @@
+# Requirements coverage: final status and compliance risks (2026-11-16, end of Stage 1)
+
+**Status legend.**
+- **COMPLETE**: done as proposed.
+- **COMPLETE (post-test)**: done after the one-time test, on validation only.
+- **PARTIAL**: started or implemented, but not fully done.
+- **MODIFIED**: done differently from the proposal.
+- **PENDING APPROVAL**: implemented and CPU-tested; the paid TPU training is waiting for your approval.
+- **NOT COMPLETED**.
+
+Full evidence:
+- `report/REQUIREMENTS_COVERAGE.md` (pre-Stage-1 audit);
+- `review/posttest/MISSING_REQUIREMENTS_AUDIT.md`;
+- supplement §I and §K.
+
+## 1. Completed original requirements
+| Requirement | Status | Evidence |
+|---|---|---|
+| B1 paired data (128×32×128 cube; 1×128×512 range image; synchronisation; duplicate exclusion) | COMPLETE | supp. §A; `data.py` |
+| B1 LiDAR AE → 4×16×64 latent | COMPLETE | AE-v1, GATE_A_REPORT; supp. Fig. S2 |
+| B1 forward noising, noised-latent utility, ≥ 2 schedules *implemented*, sinusoidal t-embedding + MLP | COMPLETE | `diffusion.py`, unit tests |
+| B1 Conv3D radar encoder, learned range collapse, zero-init multi-scale injection | COMPLETE | `models.py`; radar controls |
+| B1 latent + Tversky + Huber + normal + truncated-Chamfer losses; EMA, sampling with EMA | COMPLETE (masked variants, see §4) | `train_ldm.py` |
+| B2 DDPM ancestral sampling on a trained model, decode, back-project, EMA | **COMPLETE (post-test)** | CPU run, frozen Tiny-S seeds 0–2, 4 664 held-out validation frames (supp. §K.1). Reported under **Amendment 1** of the reproduction gate (pending your decision, §5) |
+| B3 DDIM budgets 1, 2, 5, 10, 50 and accuracy–latency trade-off | **COMPLETE (post-test)** for DDIM-50 quality; latency 1–50 measured before the test | supp. §K.1 table + figure |
+| D1 training logs and loss curves | COMPLETE | supp. Fig. S2 |
+| D2(a) range-image + point-cloud grids with DDPM, full budget, EMA | **COMPLETE (post-test)** | supp. Figs (PT02a/b): all 8 pre-listed validation frames, radar / GT / DDIM-1/5/50 / DDPM-1000 |
+| D2(b) grids with DDIM at several budgets | **COMPLETE (post-test)** | same figures; F30 |
+| D2(c) IoU, Chamfer, Hausdorff, F@0.25 | COMPLETE / MODIFIED (observed-region versions + unmasked diagnostics; HD95 reported, max-HD in the per-frame files) | main Table 1; supp. §C |
+| D2(d) radar vs zero/shuffled radar | COMPLETE | supp. Table S5 |
+| D2(e) parameters and latency | COMPLETE (DDPM-1000 latency: **not measured**; it is in the PT-B plan) | supp. Table S6 |
+| D3 hyperparameters and commands | COMPLETE | `radar_ldm/README.md`, supp. §B |
+
+## 2. Partially completed / pending
+| Requirement | Status | What is missing |
+|---|---|---|
+| B1 "compare with ε-prediction" | **PENDING APPROVAL** | ε path implemented before the test; CPU and XLA-CPU tested (P2, P5_eps). Missing: one TPU training run (PT-A) + CPU evaluation |
+| Noise-schedule experiment (project description; Heilmeier "table comparing noise schedules") | **PENDING APPROVAL** | linear schedule tested (P3, P5_lin). Missing: one TPU training run (PT-A) |
+| Heilmeier success criterion: comparison table **"on the test split"** | **NOT COMPLETED, and cannot be** | the test split was used once; every new comparison is validation-only. This must be stated as a deviation |
+| DDPM-1000 latency | PENDING APPROVAL | inside PT-B (≈ 2 min of TPU time) |
+
+## 3. Optional requirement: temporal multi-frame conditioning (original proposal)
+| Item | Status |
+|---|---|
+| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **IMPLEMENTED + CPU/XLA-CPU-TESTED** (`radar_ldm/temporal.py`; 10/10 unit tests incl. a real-data warp-alignment test; P4, P5_tmp) |
+| "measure the gain over single-frame radar" | **PENDING APPROVAL** (PT-B training run + CPU evaluation with ablations) |
+
+If PT-B is approved and completed, the original Optional Requirement is completed **as proposed**, with a validation-only (post-test) evaluation. A negative result would still count as a completed investigation.
+
+**Separate from the Optional Requirement:** the three-seed diffusion-vs-regression study (boundary error, uncertainty) is complete and test-confirmed. It is presented as an *additional exploration*, **not** as a substitute for the Optional Requirement.
+
+## 4. Changes that may require course-staff approval (none obtained; the team decided not to contact the TA)
+1. **Observed-region supervision and evaluation.** This modifies B1-1.2 / 1.13 / D2(c). It is reported transparently, with unmasked diagnostics.
+2. **Validation-only evaluation of every post-test experiment**, instead of the proposal's test-split comparison table.
+3. **Oracle (ground-truth) poses for temporal alignment.** The proposal says "aligned … by ego-pose" without specifying the source; this is stated as oracle.
+
+## 5. Compliance-risk summary (for your review)
+| Risk | Severity | Mitigation / decision needed |
+|---|---|---|
+| Optional Requirement not yet completed | **high** until PT-B runs | approve PT-B (≤ $10.13) or accept the gap |
+| ε comparison and schedule experiment not yet run (Basic Requirement 1 wording) | **high** until PT-A runs | approve PT-A (≤ $8.78) |
+| Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | medium (process) | **decide on Amendment 1** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`). Under the original rule the B2/B3 numbers would not be reported |
+| Test-split comparison table impossible for new experiments | medium | state the deviation (supp. §I) |
+| Observed-region change not approved | medium | already disclosed in the paper and the supplement |
+| Poster template still missing | high (mandatory deliverable) | provide the template |

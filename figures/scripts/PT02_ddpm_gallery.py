@@ -119,7 +119,8 @@ def plot():
             axs[i, j].set_xticks([]), axs[i, j].set_yticks([])
             if i == 0:
                 axs[i, j].set_title(cols[j], fontsize=6.5, pad=2)
-        axs[i, 0].set_ylabel(F29._scene(fr.split("/")[0]), fontsize=5.5)
+        sc = F29._scene(fr.split("/")[0]).replace("edgar_classroom", "classroom").replace("ec_hallways", "hallways")
+        axs[i, 0].set_ylabel(sc, fontsize=5.5)
     fig.suptitle("POST-TEST SUPPLEMENTARY, validation only: top-down point clouds (forward = up); black = observed "
                  "region, orange = UNKNOWN (unverifiable)", fontsize=6.5)
     fig.tight_layout(rect=(0, 0, 1, 0.97), h_pad=0.1, w_pad=0.1)
