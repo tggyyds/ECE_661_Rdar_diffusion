@@ -29,12 +29,9 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 - This **violates the NeurIPS formatting rule**. Delete that one marked line in `main.tex` to restore the official layout; the paper would then need about 0.5 page of further cuts.
 - The supplement keeps the official layout.
 
-**Figures (main).** All are drawn at their native size of 0.84–0.92 × text width:
-1. Overview (`paper_overview.py`; thumbnails from the first pre-listed validation frame, frozen Tiny-S s0, K = 8 one-step samples on CPU);
-2. Architecture (same script);
-3. Qualitative top-down point clouds on 2 pre-listed validation frames (`paper_figures.py qualitative`, from the frozen F29 gallery data);
-4. Pareto (F27T data);
-5. Claim C (F26T data).
+**Figures (main).** All five are redrawn in one style (`figures/scripts/paper_style.py`: Liberation Sans, one model palette) at the final 6.0 in width and included at `width=\textwidth`, so nothing is rescaled.
+1. Overview and 2. architecture: `paper_diagrams.py`, with thumbnails from the first pre-listed validation frame (frozen Tiny-S s0; K = 8 one-step samples on CPU).
+3. Qualitative top-down point clouds, 4. Pareto (F27T data) and 5. Claim C (F26T data): `paper_plots.py`, from frozen data files only.
 
 **Template options and restrictions.**
 - **`preprint` option used.** It is author-visible, with the footer "Preprint.", no line numbers and no "Submitted to NeurIPS". Neither the `final` option nor any track option is used, so there is no implication of acceptance.

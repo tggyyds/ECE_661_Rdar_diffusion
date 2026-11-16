@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 TECTONIC=${REPORT_ENV:-$HOME/miniforge3/envs/report/bin}/tectonic
-python3 ../figures/scripts/paper_figures.py
+$HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/paper_plots.py
+$HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/paper_diagrams.py
 python3 make_supp_tables.py
 $TECTONIC --keep-logs main.tex
 $TECTONIC --keep-logs supplementary.tex

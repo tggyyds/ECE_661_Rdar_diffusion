@@ -46,7 +46,7 @@ Millimetre-wave radar works in smoke and darkness but is coarse; recent radar-to
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig_overview.pdf}
+  \includegraphics[width=\textwidth]{figures/fig_overview.pdf}
   \caption{Overview. (a) A cascaded mmWave radar measures a coarse power/Doppler cube (top-down view of the power). (b) A 3.3\,M-parameter latent diffusion model maps Gaussian noise to a LiDAR-autoencoder latent in one DDIM step, conditioned on Conv3D radar features through zero-initialised branches. (c) The frozen AE decoder yields a LiDAR-like range image and 3-D points; repeating the single step with different noise gives a per-pixel spread that ranks errors. Thumbnails: model outputs on the first pre-listed \emph{validation} frame (Tiny-S seed 0, frozen checkpoint; no test data).}
   \label{fig:overview}
 \end{figure}
@@ -75,7 +75,7 @@ All quality claims are restricted to LiDAR-observed directions (\S\ref{sec:disc}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/fig_pipeline2.pdf}
+  \includegraphics[width=\textwidth]{figures/fig_pipeline2.pdf}
   \caption{Architecture. Bottom: the radar encoder turns the 3-D cube into a three-level 2-D feature pyramid $c_\ell$ (once per frame). Top: the tiny U-Net predicts the clean latent $\hat z_0$ from $z_T$ at $t{=}999$; each encoder level receives $c_\ell$ through a zero-initialised $1{\times}1$ convolution ($\oplus$). Right: the frozen AE decoder gives occupancy and range in the LiDAR band; $K$ repeated single steps give the uncertainty map. Regression-S is the same network with $z_t\equiv0$ and fixed $t$. Thumbnails: validation frame of Fig.~\ref{fig:overview}.}
   \label{fig:pipeline}
 \end{figure}
@@ -136,15 +136,15 @@ where $M_{\text{static}}$ is the calibration-derived LiDAR band (identical for e
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.88\textwidth]{figures/fig_qualitative.pdf}
-  \caption{Top-down 3-D points on two pre-listed \emph{validation} frames (first listed frame of the first two scenes; frozen checkpoints, seed 0; no test data). Black: points in the LiDAR-observed region (scored); orange: points in directions the LiDAR never observed (unverifiable, counted in UPF). Labels: per-frame OR-Chamfer (m) at $\tau^*$. More examples, including DDIM-5/50 and DDPM-1000 samples, are in \supp{H} and \supp{K}.}
+  \includegraphics[width=\textwidth]{figures/fig_qualitative.pdf}
+  \caption{Top-down 3-D points on two pre-listed \emph{validation} frames (first listed frame of the first two scenes; frozen checkpoints, seed 0; no test data). Dark blue: points in the LiDAR-observed region (scored); orange: points in directions the LiDAR never observed (unverifiable, counted in UPF). Labels: per-frame OR-Chamfer (m) at $\tau^*$. More examples, including DDIM-5/50 and DDPM-1000 samples, are in \supp{H} and \supp{K}.}
   \label{fig:qual}
 \end{figure}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.84\textwidth]{figures/fig_pareto.pdf}
-  \caption{Test OR-Chamfer versus measured TPU latency (left) and calculated GMAC (right). Filled markers are Pareto-optimal; bars span the three seeds. SD2-Radar-Large is dominated in both views; five DDIM steps cost $3\times$ the latency and lower quality. Latency differences among the 14.1--14.9\,ms models are within per-call overhead.}
+  \includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
+  \caption{Test OR-Chamfer versus measured TPU latency (left) and calculated GMAC (right). The dashed line joins the Pareto-optimal models; open markers are 5-step samplers; bars span the three seeds. SD2-Radar-Large is dominated in both views, and five DDIM steps cost $3\times$ the latency for lower quality. Latency differences among the 14.1--14.9\,ms models are within per-call overhead.}
   \label{fig:pareto}
 \end{figure}
 
@@ -184,8 +184,8 @@ Claim C is ``supported'' if a pooled CI of OR-CD, OR-HD95 or a boundary range MA
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.86\textwidth]{figures/fig_claimc.pdf}
-  \caption{Claim C on the test split. Left three panels: Tiny-S $-$ Regression-S per seed and pooled with 95\,\% CIs (blue: CI below 0; red: above 0; grey: includes 0). Right: per sequence$\times$seed mean $\rho$ and AUSE ratio of the 8-sample spread, with the pooled estimate; dashed lines are the frozen criteria.}
+  \includegraphics[width=\textwidth]{figures/fig_claimc.pdf}
+  \caption{Claim C on the test split. Left three panels: Tiny-S $-$ Regression-S per seed and pooled with 95\,\% CIs (shaded side: diffusion better; blue: CI below 0, red: above 0, grey: includes 0). Right: per sequence$\times$seed Spearman $\rho$ and AUSE ratio of the 8-sample spread with the pooled estimate; the shaded box is the pre-registered pass region.}
   \label{fig:claimc}
 \end{figure}
 

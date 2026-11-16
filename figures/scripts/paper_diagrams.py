@@ -1,0 +1,288 @@
+"""Overview (Fig. 1) and architecture (Fig. 2) for the report, drawn at the final print width (6.0 in) with real
+VALIDATION thumbnails (first pre-listed gallery frame; frozen Tiny-S seed 0; data from paper_overview.npz built by
+paper_overview.py build()). No test data. Output: report/figures/fig_overview.pdf, fig_pipeline2.pdf (+png).
+"""
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paper_style as S  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "figures/data/paper_overview.npz"
+OUT = ROOT / "report/figures"
+DS = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
+RMAX, AZ, EL = 7.5896825790464, 1.3669834137, 1.27362585068
+C = S.C
+
+
+class Canvas:
+    """Figure whose data coordinates are inches; helpers place images / 3-D renders by inch boxes."""
+
+    def __init__(self, w, h):
+        self.fig = plt.figure(figsize=(w, h))
+        self.ax = self.fig.add_axes([0, 0, 1, 1])
+        self.ax.set_xlim(0, w), self.ax.set_ylim(0, h), self.ax.axis("off")
+        self.w, self.h = w, h
+
+    def rect(self, x, y, w, h):
+        return [x / self.w, y / self.h, w / self.w, h / self.h]
+
+    def panel(self, x, y, w, h, fc, ec, label=None):
+        self.ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.07", fc=fc, ec=ec, lw=0.8, zorder=0))
+        if label:
+            self.ax.text(x + 0.06, y + 0.06, label, fontsize=7, ha="left", va="bottom", color=C["ink"], zorder=9)
+
+    def text(self, x, y, s, size=7, **kw):
+        kw.setdefault("ha", "center"), kw.setdefault("va", "center"), kw.setdefault("color", C["ink"])
+        self.ax.text(x, y, s, fontsize=size, zorder=9, **kw)
+
+    def image(self, x, y, w, h, arr, cmap, vmin=None, vmax=None, bg=None, label=None, label_color="white"):
+        a = self.fig.add_axes(self.rect(x, y, w, h))
+        a.imshow(arr, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto", origin="lower", interpolation="nearest")
+        a.set_xticks([]), a.set_yticks([])
+        if bg:
+            a.set_facecolor(bg)
+        for s in a.spines.values():
+            s.set_visible(True), s.set_color("#777777"), s.set_linewidth(0.5)
+        if label:
+            a.text(0.02, 0.06, label, transform=a.transAxes, fontsize=6.5, color=label_color, ha="left", va="bottom",
+                   bbox={"facecolor": "black" if label_color == "white" else "white", "alpha": 0.35, "pad": 1.2, "edgecolor": "none"})
+        return a
+
+    def cloud3d(self, x, y, w, h, pts, c, cmap, vmin, vmax, s=0.3, elev=18, azim=-165, zoom=1.3):
+        a = self.fig.add_axes(self.rect(x, y, w, h), projection="3d")
+        a.scatter(pts[:, 0], pts[:, 1], pts[:, 2], c=c, cmap=cmap, vmin=vmin, vmax=vmax, s=s, lw=0, depthshade=False, rasterized=True)
+        a.view_init(elev=elev, azim=azim)
+        a.set_box_aspect((1.0, 1.6, 0.5), zoom=zoom)
+        a.set_axis_off()
+        a.set_xlim(0, 7.6), a.set_ylim(-7.6, 7.6), a.set_zlim(-1.5, 2.0)
+        a.patch.set_alpha(0)
+        return a
+
+    def fan(self, x, y, w, h, bev):
+        a = self.fig.add_axes(self.rect(x, y, w, h))
+        rb, ab = np.arange(129) / 128 * RMAX, -AZ + np.arange(129) / 128 * 2 * AZ
+        R, Aa = np.meshgrid(rb, ab, indexing="ij")
+        a.pcolormesh(-R * np.sin(Aa), R * np.cos(Aa), bev, cmap="magma", vmin=np.percentile(bev, 40),
+                     vmax=np.percentile(bev, 99.7), shading="flat", rasterized=True)
+        a.set_xlim(-RMAX, RMAX), a.set_ylim(-0.1, RMAX), a.set_aspect("equal"), a.axis("off")
+        return a
+
+    def oplus(self, x, y, r=0.045, color=None):
+        from matplotlib.patches import Circle
+        col = color or C["cond"]
+        self.ax.add_patch(Circle((x, y), r, fc="white", ec=col, lw=0.8, zorder=9))
+        self.ax.plot([x - r * 0.65, x + r * 0.65], [y, y], color=col, lw=0.8, zorder=10)
+        self.ax.plot([x, x], [y - r * 0.65, y + r * 0.65], color=col, lw=0.8, zorder=10)
+
+    def arrow(self, p, q, color=None, lw=0.9, ms=7, ls="-", **kw):
+        self.ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=ms, lw=lw, color=color or C["ink"],
+                                          linestyle=ls, zorder=8, **kw))
+
+    def fat(self, p, q, color=None):
+        self.ax.add_patch(FancyArrowPatch(p, q, arrowstyle="simple,head_width=1.0,head_length=0.8,tail_width=0.42",
+                                          mutation_scale=11, color=color or "#BDBDBD", lw=0, zorder=2))
+
+    def plate(self, cx, cy, h1, h2, w=0.075):
+        self.ax.add_patch(Polygon([(cx - w / 2, cy - h1 / 2), (cx + w / 2, cy - h2 / 2), (cx + w / 2, cy + h2 / 2), (cx - w / 2, cy + h1 / 2)],
+                                  closed=True, fc=C["net"], ec=C["net_e"], lw=0.7, zorder=4))
+
+    def grid_prism(self, x, y, w, h, d, nx, ny, fc="#EAF0FA", ec="#5B7FBF"):
+        dx, dy = d, d * 0.55
+        for poly, col in (([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fc),
+                          ([(x, y + h), (x + w, y + h), (x + w + dx, y + h + dy), (x + dx, y + h + dy)], "#DCE6F6"),
+                          ([(x + w, y), (x + w + dx, y + dy), (x + w + dx, y + h + dy), (x + w, y + h)], "#CBD9F0")):
+            self.ax.add_patch(Polygon(poly, closed=True, fc=col, ec=ec, lw=0.6, zorder=4))
+        nd = 3
+        for i in range(1, nx):
+            t = x + i * w / nx
+            self.ax.plot([t, t], [y, y + h], color=ec, lw=0.3, zorder=5)
+            self.ax.plot([t, t + dx], [y + h, y + h + dy], color=ec, lw=0.3, zorder=5)
+        for j in range(1, ny):
+            t = y + j * h / ny
+            self.ax.plot([x, x + w], [t, t], color=ec, lw=0.3, zorder=5)
+            self.ax.plot([x + w, x + w + dx], [t, t + dy], color=ec, lw=0.3, zorder=5)
+        for k in range(1, nd):
+            f = k / nd
+            self.ax.plot([x + f * dx, x + w + f * dx], [y + h + f * dy, y + h + f * dy], color=ec, lw=0.3, zorder=5)
+            self.ax.plot([x + w + f * dx, x + w + f * dx], [y + f * dy, y + h + f * dy], color=ec, lw=0.3, zorder=5)
+
+    def save(self, name):
+        OUT.mkdir(parents=True, exist_ok=True)
+        self.fig.savefig(OUT / f"{name}.pdf")
+        self.fig.savefig(OUT / f"{name}.png", dpi=250)
+        plt.close(self.fig)
+
+
+def assets():
+    d = np.load(DATA)
+    fr = str(d["frame"])
+    seq, fid = fr.split("/")
+    z = np.load(DS / seq / "range_image_pairs" / f"{fid}.npz")
+    pw = z["radar_power"].astype(np.float32)  # [R, E, A]
+    r = np.arange(128) * RMAX / 128
+    e = -EL + (np.arange(32) + 0.5) / 32 * 2 * EL
+    a = -AZ + (np.arange(128) + 0.5) / 128 * 2 * AZ
+    R, E, A = np.meshgrid(r, e, a, indexing="ij")
+    m = (R > 0.6) & (np.abs(E) < np.radians(40))
+    thr = np.quantile(pw[m], 0.985)
+    sel = m & (pw >= thr)
+    radar_pts = np.stack([R[sel] * np.cos(E[sel]) * np.cos(A[sel]), R[sel] * np.cos(E[sel]) * np.sin(A[sel]), R[sel] * np.sin(E[sel])], 1)
+    radar_c = pw[sel]
+    r0, r1 = d["rows"]
+    band, lab = d["band"], d["label"]
+    prob, rng = d["prob"][0], d["rng"][0]
+    occ = (prob >= 0.70) & band
+    std = d["rng"].std(0)
+    H, W = rng.shape
+    el = -EL + np.arange(H) / (H - 1) * 2 * EL
+    az = -AZ + np.arange(W) / (W - 1) * 2 * AZ
+    EE, AA = np.meshgrid(el, az, indexing="ij")
+
+    def pts(rr, mask):
+        q = rr[mask]
+        return np.stack([q * np.cos(EE[mask]) * np.cos(AA[mask]), q * np.cos(EE[mask]) * np.sin(AA[mask]), q * np.sin(EE[mask])], 1)
+    # crop the band to the rows that contain any prediction / GT, keep the full azimuth
+    rows = np.where((occ | (lab == 1)).any(1))[0]
+    a0, a1 = rows.min(), rows.max() + 1
+    bev = pw.max(axis=1)
+    return {"radar_bev": bev, "radar_pts": radar_pts, "radar_c": radar_c, "zt": d["zt"][0, 0], "z0": d["z0"][0, 0],
+            "pred_img": np.where(occ, rng, np.nan)[a0:a1], "gt_img": np.where(lab == 1, d["gt_range"], np.nan)[a0:a1],
+            "std_img": np.where(occ, std, np.nan)[a0:a1], "pred_pts": pts(rng, occ), "gt_pts": pts(d["gt_range"], lab == 1),
+            "frame": fr}
+
+
+def _imgs(A):
+    rng = np.where(np.isnan(A["pred_img"]), RMAX, A["pred_img"])  # empty pixel = no return within 7.59 m (far)
+    gt = np.where(np.isnan(A["gt_img"]), RMAX, A["gt_img"])
+    std = np.nan_to_num(A["std_img"], nan=0.0)
+    return rng, gt, std, float(np.nanpercentile(A["std_img"], 98))
+
+
+def overview():
+    S.apply(7)
+    A = assets()
+    rng, gt, std, smax = _imgs(A)
+    cv = Canvas(S.TEXTWIDTH, 2.25)
+    # (a) input
+    cv.panel(0.03, 0.03, 1.5, 2.19, C["p_in"], C["p_in_e"], "(a)")
+    cv.text(0.78, 2.05, "mmWave radar frame", 7.5)
+    cv.fan(0.08, 0.9, 1.4, 1.0, A["radar_bev"])
+    cv.text(0.78, 0.82, "power + Doppler cube\n128 range × 32 elev. × 128 azim.", 6.2, color=C["muted"], va="top")
+    cv.text(0.78, 0.3, "robust to smoke and dark,\nbut coarse and cluttered", 6.2, color="#8A5A2B", style="italic")
+    cv.fat((1.55, 1.15), (1.73, 1.15))
+    # (b) method
+    cv.panel(1.75, 0.03, 2.38, 2.19, C["p_mid"], C["p_mid_e"], "(b)")
+    cv.text(2.94, 2.05, "Lightweight latent diffusion (3.3 M)", 7.5)
+    cv.ax.add_patch(FancyBboxPatch((2.42, 1.66), 1.04, 0.2, boxstyle="round,pad=0.01,rounding_size=0.05", fc="white", ec=C["cond"], lw=0.7, zorder=4))
+    cv.text(2.94, 1.76, "Conv3D radar encoder", 6.3, color=C["cond"])
+    cy = 1.12
+    cv.image(1.86, cy - 0.17, 0.34, 0.34, A["zt"][:, :16], "gray")
+    cv.text(2.03, cy - 0.24, r"noise $z_T$", 6.3, va="top")
+    cv.arrow((2.22, cy), (2.34, cy), lw=0.8, ms=6)
+    for x, (h1, h2) in zip([2.43, 2.55, 2.69, 2.8], [(0.62, 0.52), (0.52, 0.44), (0.42, 0.34), (0.34, 0.28)]):
+        cv.plate(x, cy, h1, h2)
+    cv.ax.add_patch(Rectangle((2.9, cy - 0.11), 0.08, 0.22, fc="#B7AEE0", ec=C["net_e"], lw=0.7, zorder=4))
+    for x, (h1, h2) in zip([3.08, 3.19, 3.33, 3.45], [(0.28, 0.34), (0.34, 0.42), (0.44, 0.52), (0.52, 0.62)]):
+        cv.plate(x, cy, h1, h2)
+    for x0, x1 in ((2.8, 3.08), (2.55, 3.33)):
+        cv.ax.plot([x0 + 0.04, x1 - 0.04], [cy, cy], color=C["net_e"], lw=0.6, zorder=3)
+    cv.arrow((2.94, 1.65), (2.94, cy + 0.13), color=C["cond"], ls=(0, (2, 1.5)), lw=0.8, ms=6)
+    cv.text(2.99, 1.47, "zero-init conditioning", 5.9, color=C["cond"], ha="left")
+    cv.arrow((3.52, cy), (3.64, cy), lw=0.8, ms=6)
+    cv.image(3.66, cy - 0.17, 0.34, 0.34, A["z0"][:, :16], "gray")
+    cv.text(3.83, cy - 0.24, r"latent $\hat z_0$", 6.3, va="top")
+    cv.text(2.94, 0.68, "tiny U-Net, one DDIM step", 6.5)
+    # one-step strip
+    cv.image(1.88, 0.16, 0.46, 0.34, A["zt"], "gray")
+    cv.arrow((2.37, 0.33), (2.49, 0.33), color=C["muted"], lw=0.7, ms=5)
+    cv.image(2.52, 0.16, 0.46, 0.34, A["z0"], "gray")
+    cv.arrow((3.01, 0.33), (3.13, 0.33), color=C["muted"], lw=0.7, ms=5)
+    cv.image(3.16, 0.16, 0.86, 0.34, rng, "magma", 0, RMAX)
+    cv.fat((4.15, 1.15), (4.33, 1.15))
+    cv.text(4.24, 1.36, "decode", 5.9, color=C["muted"])
+    # (c) outputs
+    cv.panel(4.35, 0.03, 1.62, 2.19, C["p_out"], C["p_out_e"], "(c)")
+    cv.image(4.43, 1.58, 1.46, 0.5, rng, "magma", 0, RMAX, label="Range image")
+    cv.image(4.43, 1.0, 1.46, 0.5, std, "turbo", 0, smax, label="Uncertainty")
+    pts = A["pred_pts"]
+    cv.cloud3d(4.36, 0.02, 1.6, 1.0, pts, np.linalg.norm(pts, axis=1), "viridis", 0, 7, s=0.3, zoom=1.7)
+    cv.text(5.9, 0.13, "3-D points", 6.5, ha="right")
+    cv.save("fig_overview")
+
+
+def pipeline():
+    S.apply(7)
+    A = assets()
+    rng, gt, std, smax = _imgs(A)
+    cv = Canvas(S.TEXTWIDTH, 2.4)
+    # top-left: input
+    cv.panel(0.03, 1.26, 1.22, 1.11, C["p_in"], C["p_in_e"])
+    cv.text(0.64, 2.25, "Radar input", 7.2)
+    cv.fan(0.1, 1.42, 1.08, 0.72, A["radar_bev"])
+    cv.text(0.64, 1.34, r"$r=(P,\ P\cdot D)$, 2×128×32×128", 5.9, color=C["muted"])
+    # bottom-left: radar encoder (blue)
+    cv.panel(0.03, 0.03, 3.85, 1.16, C["p_mid"], C["p_mid_e"])
+    cv.text(1.1, 1.04, "Radar encoder (0.50 M; once per frame)", 7.0, ha="left")
+    cv.grid_prism(0.22, 0.24, 0.5, 0.5, 0.22, 6, 6)
+    cv.text(0.57, 0.12, "3-D cube", 6.1, color=C["muted"])
+    cv.fat((0.98, 0.5), (1.13, 0.5))
+    for x, tx in ((1.15, "3× Conv3D\n16 / 32 / 64 ch"), (2.07, "learned range\ncollapse (16,1,1)")):
+        cv.ax.add_patch(FancyBboxPatch((x, 0.28), 0.78, 0.44, boxstyle="round,pad=0.01,rounding_size=0.06", fc="white", ec="#5AA9B5", lw=0.8, zorder=4))
+        cv.text(x + 0.39, 0.5, tx, 6.3)
+    cv.fat((1.95, 0.5), (2.05, 0.5))
+    cv.fat((2.87, 0.5), (2.99, 0.5))
+    for i, (w, h) in enumerate([(0.12, 0.5), (0.1, 0.36), (0.08, 0.24)]):
+        cv.grid_prism(3.03 + i * 0.25, 0.5 - h / 2, w, h, 0.06, 1, 4)
+    cv.text(3.33, 0.12, r"pyramid $c_\ell$", 6.1, color=C["muted"])
+    cv.arrow((0.5, 1.3), (0.5, 0.84), color=C["arrow"], lw=0.9, ms=7)
+    # top-middle: denoiser (red)
+    cv.panel(1.33, 1.26, 2.55, 1.11, C["p_red"], C["p_red_e"])
+    cv.text(2.6, 2.25, r"Tiny U-Net $f_\theta(z_t,t,c)$ (1.61 M), FiLM($t$)", 7.0)
+    cy = 1.78
+    cv.image(1.42, cy - 0.16, 0.32, 0.32, A["zt"][:, :16], "gray")
+    cv.text(1.58, cy - 0.23, r"$z_T$", 6.5, va="top")
+    xs = [2.0, 2.13, 2.3, 2.43]
+    for x, (h1, h2) in zip(xs, [(0.6, 0.5), (0.5, 0.42), (0.4, 0.33), (0.33, 0.26)]):
+        cv.plate(x, cy, h1, h2, w=0.09)
+    cv.ax.add_patch(Rectangle((2.56, cy - 0.1), 0.1, 0.2, fc="#B7AEE0", ec=C["net_e"], lw=0.7, zorder=4))
+    cv.text(2.61, cy + 0.19, "attn", 5.6, color=C["net_e"])
+    for x, (h1, h2) in zip([2.79, 2.92, 3.09, 3.22], [(0.26, 0.33), (0.33, 0.4), (0.42, 0.5), (0.5, 0.6)]):
+        cv.plate(x, cy, h1, h2, w=0.09)
+    for x0, x1 in ((2.43, 2.79), (2.13, 3.09)):
+        cv.ax.plot([x0 + 0.05, x1 - 0.05], [cy, cy], color=C["net_e"], lw=0.6, zorder=3)
+    cv.arrow((1.77, cy), (1.92, cy), lw=0.8, ms=6)
+    cv.arrow((3.29, cy), (3.43, cy), lw=0.8, ms=6)
+    cv.image(3.46, cy - 0.16, 0.32, 0.32, A["z0"][:, :16], "gray")
+    cv.text(3.62, cy - 0.23, r"$\hat z_0$", 6.5, va="top")
+    # radar injection
+    yb = 1.34
+    cv.ax.plot([3.34, 3.34], [0.83, yb], color=C["cond"], lw=0.8, ls=(0, (2, 1.5)), zorder=6)
+    cv.ax.plot([2.0, 3.34], [yb, yb], color=C["cond"], lw=0.8, ls=(0, (2, 1.5)), zorder=6)
+    for x, h in ((2.0, 0.55), (2.3, 0.37), (2.61, 0.2)):
+        cv.arrow((x, yb + 0.05), (x, cy - h / 2 - 0.02), color=C["cond"], lw=0.8, ms=6)
+        cv.oplus(x, yb)
+    cv.text(3.4, 1.0, "zero-init\n1×1 conv", 5.9, color=C["cond"], ha="left")
+    # right: outputs (green)
+    cv.panel(3.96, 0.03, 2.01, 2.34, C["p_out"], C["p_out_e"])
+    cv.text(4.96, 2.25, "Frozen AE decoder → outputs", 7.0)
+    cv.arrow((3.8, 1.97), (4.05, 1.95), connectionstyle="arc3,rad=-0.3", lw=0.9)
+    cv.image(4.05, 1.58, 1.83, 0.52, rng, "magma", 0, RMAX, label=r"range image, $\hat p\geq\tau^*$")
+    cv.text(4.96, 1.43, "K = 8 noise draws", 6.2)
+    cv.fat((4.96, 1.35), (4.96, 1.2), color="#7CB342")
+    cv.text(5.06, 1.27, "variance", 6.2, ha="left")
+    cv.image(4.05, 0.67, 1.83, 0.52, std, "turbo", 0, smax, label="uncertainty map")
+    pts = A["pred_pts"]
+    cv.cloud3d(3.97, 0.02, 1.45, 0.66, pts, np.linalg.norm(pts, axis=1), "viridis", 0, 7, s=0.2, zoom=1.7)
+    cv.text(5.55, 0.34, "back-project\n→ 3-D points", 6.2)
+    cv.save("fig_pipeline2")
+
+
+if __name__ == "__main__":
+    overview()
+    pipeline()
