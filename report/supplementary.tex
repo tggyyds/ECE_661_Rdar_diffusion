@@ -50,7 +50,7 @@ SD2-Radar-Large & SD2-base U-Net 867.6\,M + 55.4\,M Conv3D range-token condition
 \bottomrule
 \end{tabular}
 \end{table}
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{figures/F02_tiny_vs_large_arch.pdf}
+\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{figures/supp_F02.pdf}
 \caption{Parameters and GMAC per component (calculated). Tiny-M is shown for reference only; it was never trained.}\end{figure}
 
 \section{Training hyperparameters and reproducibility}
@@ -72,8 +72,8 @@ Statistics & 95\,\% percentile sequence-cluster bootstrap, 2\,000 resamples; two
 \end{table}
 \textbf{Seeds and implementation.} Tiny-S and Regression-S seeds 0--2, Tiny-L seed 0. Tiny-S seed~0 used a non-capturable AdamW implementation; all later runs (including Regression-S seed~0 from its step-6\,300 resume) used the capturable path (\texttt{--opt\_device\_scalars}); same update rule, float rounding differs. \textbf{Code and commands:} \texttt{radar\_ldm/README.md} (training, sampling, evaluation, latency, GMAC, Claim C, B0, figures, freeze check). \textbf{Compute:} all TPU sessions of the frozen study, including failed attempts, cost \$39.78\Mmeas.
 \begin{figure}[H]\centering
-\includegraphics[width=0.49\textwidth]{figures/F06_ae_training.pdf}\hfill
-\includegraphics[width=0.49\textwidth]{figures/F09_tinys_learning_curve.pdf}
+\includegraphics[width=0.49\textwidth]{figures/supp_F06.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/supp_F09.pdf}
 \caption{Training logs (proposal deliverable 1). Left: AE-v1 training terms and validation OR-IoU/UPF. Right: Tiny-S seed~0 training terms and validation OR-Chamfer/OR-F/UPF every 2\,500 steps (512 frames, EMA, $\tau$=0.5) with zero/shuffled-radar controls.}\end{figure}
 
 \section{Complete test results (one-time test, 7\,368 frames)}
@@ -94,7 +94,7 @@ Tiny-S DDIM-5 & 3.29\,M & 12.31 & 47.5 / 47.7\,ms & -- / 0.92\,GB \\
 Tiny-L DDIM-1 & 27.0\,M & 15.67 & 14.7 / 14.8\,ms & 2.26\,ms / 1.63\,GB \\
 Tiny-L DDIM-5 & 27.0\,M & 35.42 & 47.2 / 47.4\,ms & -- / 1.63\,GB \\
 SD2-Radar-Large & 925.5\,M & 101.07 & 58.6 / 58.8\,ms & 7.65\,ms / $\leq$5.86\,GB* \\ \bottomrule\end{tabular}\end{table}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/F28T_criterion_a_test.pdf}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F28T.pdf}
 \caption{Criterion A on test: A1 per seed (paired sequence bootstrap) and pooled (two-stage), A3. Dashed: pass and falsification thresholds.}\end{figure}
 
 \section{Validation results (frozen before the test)}
@@ -111,9 +111,9 @@ Criterion A on validation: ratio 1.006 [0.968, 1.041], F difference $-0.016$ [$-
 \section{Per-seed and per-sequence statistics (test)}
 \begin{table}[H]\caption{Claim C tests on test (Tiny-S $-$ Regression-S; per seed: paired sequence bootstrap; pooled: two-stage), including $\delta$ sensitivity and DDIM-5. Bootstrap $p$ floor 1/2000.}\centering\scriptsize
 \input{supp_tables/T_claimc_per_seed.tex}\end{table}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/F26T_claim_c_full_test.pdf}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F26T.pdf}
 \caption{Claim C on test (registered figure): per seed and pooled differences, uncertainty $\rho$ and AUSE (filled $K$=8; outline: 7 non-deployed draws), per-sequence means.}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/F25T_claim_c_seeds_test.pdf}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F25T.pdf}
 \caption{Regression-S vs Tiny-S on test for every metric, per seed and pooled, at $\tau^*$ (middle) and $\tau$=0.5 (bottom). Only range MAE and UPF favour Tiny-S with CIs excluding 0.}\end{figure}
 \textbf{Multiplicity.} Holm over the three geometry tests rejects only BR-MAE (adjusted $p$=0.0015); Holm and Bonferroni over the four success paths reject BR-MAE and the uncertainty path (adjusted $p$=0.002). Only 3 of 22\,104 frame--seed pairs were invalid for the uncertainty statistics.
 
@@ -126,7 +126,7 @@ DDIM-5 (val) & 0.236 & +0.012 [+0.004, +0.023] & $-$0.027 [$-$0.051, $-$0.011] &
 DDIM-10 (val) & 0.244 & +0.020 [+0.010, +0.035] & $-$0.039 [$-$0.068, $-$0.021] & +0.144 [+0.107, +0.192] & +0.003 [$-$0.038, +0.038] & 90.8\,ms \\
 DDIM-5 (test, 3 seeds) & 0.314 & +0.016 & $-$0.022 & +0.13 & +0.05 & 47.5\,ms \\
 Tiny-L DDIM-1 (test) & 0.284 & $-$0.015 ($-$5.0\,\% [3.3, 6.7]) & +0.019 & $-$0.017 & $-$0.050 & 14.7\,ms \\ \bottomrule\end{tabular}\end{table}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/F23_ddim_step_diagnostic.pdf}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F23.pdf}
 \caption{DDIM step diagnostic (validation): $x_0$ error by step over all 16 latent rows and split into the 6 supervised and 10 unsupervised rows (the supervised-row error rises with every step: 0.546$\to$0.743$\to$0.802 at 1/5/10 steps), and metric changes relative to DDIM-1; $\eta$=1 does not recover quality.}\end{figure}
 DDIM-50 and DDPM-1000 \emph{quality} were not part of the frozen study; they are reported as post-test experiments in \S K.1.
 
@@ -134,9 +134,9 @@ DDIM-50 and DDPM-1000 \emph{quality} were not part of the frozen study; they are
 \textbf{Boundary region} (frozen addendum): GT-\textsc{Occupied} pixels within a $5{\times}5$ dilation of (i) range jumps $|\Delta\rho|>\delta$ between 4-neighbouring occupied pixels or (ii) \textsc{Occupied}/\textsc{Free} edges; $\delta$=0.5\,m primary, 0.25 and 1\,m sensitivity; identical masks for every model; frames without boundary pixels are excluded (7\,360 of 7\,368 test frames at $\delta$=0.5). \textbf{BR-MAE} is the mean absolute range error over these pixels, using the predicted range regardless of predicted occupancy ($\tau$-free). \textbf{Uncertainty}: $K$=8 DDIM-1 draws per frame with different $z_T$; per-pixel standard deviation $s$ of predicted range over GT-occupied pixels; error $e$ = absolute range error of the deployed draw. Spearman $\rho(s,e)$ per frame; sparsification: remove pixels in order of decreasing $s$ and of decreasing $e$ (oracle) and of random order; AUSE ratio = area between the $s$- and oracle-curves divided by that between the random and oracle curves. Degenerate frames (constant $s$ or $e$) are invalid. The operational definitions were written after the seed-0 validation Chamfer/HD95 comparison was known, but before any boundary or uncertainty result and before test access.
 
 \section{Qualitative reconstructions (validation only)}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/F30_sample_grid.pdf}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F30.pdf}
 \caption{Radar input (power, max over elevation), LiDAR GT and Tiny-S seed-0 point clouds with 1 and 5 DDIM steps (top-down, forward up). Black: observed region; orange: \textsc{Unknown} (unverifiable). Frames: first listed frame per scene of a gallery list fixed before any result. Saved validation outputs; no test data. The radar azimuth axis has the same orientation as the LiDAR columns (verified with the pose-warp alignment test of \S K.2).}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/F29A_validation_gallery.pdf}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F29A.pdf}
 \caption{Range images (LiDAR band, $\tau^*$) for all 8 pre-listed validation frames: GT, Regression-S, Tiny-S DDIM-1, Tiny-L, SD2-Radar-Large. Light grey: never observed by the LiDAR. SD2 leaves unobserved directions mostly empty; our models fill them.}\end{figure}
 
 \section{Project requirements: coverage and deviations}
