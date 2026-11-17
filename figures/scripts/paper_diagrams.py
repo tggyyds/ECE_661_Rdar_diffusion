@@ -283,6 +283,44 @@ def pipeline():
     cv.save("fig_pipeline2")
 
 
+
+
+def labels():
+    """Observed-region labels on the Fig. 1 validation frame: full 128x512 range-image grid (left: LiDAR band inside
+    the radar field of view) with OCCUPIED / FREE / UNKNOWN / outside-band. Poster + optional paper figure."""
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+    S.apply(7)
+    d = np.load(DATA)
+    lab, band = d["label"].astype(int), d["band"]
+    img = np.where(band, lab, 3)  # 0 UNKNOWN, 1 OCCUPIED, 2 FREE, 3 outside the static LiDAR band
+    cols = ["#E4E1DA", "#D9534F", "#5BA05B", "#5E5E5E"]
+    names = ["UNKNOWN (never measured)", "OCCUPIED (return < 7.59 m)", "FREE (return beyond 7.59 m)", "outside the LiDAR's vertical FOV"]
+    frac = [np.mean(img == k) for k in range(4)]
+    fig = plt.figure(figsize=(S.TEXTWIDTH, 1.55))
+    ax = fig.add_axes([0.075, 0.2, 0.53, 0.68])
+    ax.imshow(img, cmap=ListedColormap(cols), vmin=-0.5, vmax=3.5, aspect="auto", origin="lower", interpolation="nearest")
+    ax.set_xticks([0, 255.5, 511]), ax.set_xticklabels(["−78°", "0°", "+78°"])
+    ax.set_yticks([0, 63.5, 127]), ax.set_yticklabels(["−73°", "0°", "+73°"])
+    ax.tick_params(length=2, labelsize=6.2, pad=1.5)
+    ax.grid(False)
+    for s in ax.spines.values():
+        s.set_visible(True), s.set_color("#888888"), s.set_linewidth(0.5)
+    ax.set_xlabel("azimuth", fontsize=6.5, labelpad=1), ax.set_ylabel("elevation", fontsize=6.5, labelpad=1)
+    ax.set_title("LiDAR target on the radar's 128 × 512 grid (validation frame)", fontsize=7, pad=3)
+    lg = fig.add_axes([0.63, 0.12, 0.36, 0.8])
+    lg.axis("off")
+    order = [1, 2, 0, 3]
+    lg.legend(handles=[Patch(fc=cols[k], ec="#888888", lw=0.4, label=f"{names[k]}  {100 * frac[k]:.0f} %") for k in order],
+              loc="upper left", fontsize=6.5, frameon=False, handlelength=1.4, handleheight=1.1, borderaxespad=0.2)
+    lg.text(0.02, 0.22, "Supervised and scored: OCCUPIED and FREE only.\nUNKNOWN pixels are neither trained on\nnor counted as errors.",
+            fontsize=6.5, va="top", color=C["ink"])
+    fig.savefig(OUT / "fig_labels.pdf")
+    fig.savefig(OUT / "fig_labels.png", dpi=250)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     overview()
     pipeline()
+    labels()

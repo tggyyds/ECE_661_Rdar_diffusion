@@ -98,7 +98,7 @@ ColoRadar [Kramer 2022], DDPM [Ho 2020], DDIM [Song 2021], LDM [Rombach 2022], L
 +-----------------------------+---------------------------------+-----------------------+
 ```
 
-## Asset list (all exist except the label graphic)
+## Asset list (all exist)
 | Asset | File | Notes |
 |---|---|---|
 | Overview | `report/figures/fig_overview.pdf` | vector; validation thumbnails |
@@ -108,7 +108,7 @@ ColoRadar [Kramer 2022], DDPM [Ho 2020], DDIM [Song 2021], LDM [Rombach 2022], L
 | Claim C | `report/figures/fig_claimc.pdf` | 4 panels; for the poster the left three can be cropped |
 | Sample grid | `report/figures/fig_qualitative.pdf` | validation |
 | Sampler gallery | `report/figures/supp_pt02b_ddpm_bev.pdf` | post-test, validation |
-| Label graphic | to be drawn | conceptual; train/validation example only |
+| Label graphic | `report/figures/fig_labels.pdf` | validation frame of Fig. 1; OCCUPIED / FREE / UNKNOWN / outside FOV |
 
 ## Open items before finalising
 1. Get the official template; check size, orientation, mandatory logos, font sizes and section boxes.
