@@ -21,8 +21,10 @@ case ${SESSION:?} in
 esac
 L=$RESULTS/retry_loop.log
 for n in $(seq 1 $MAX_PASSES); do
-  echo "$(date -u +%FT%TZ) LOOP pass $n/$MAX_PASSES: waiting $GAP_MIN min" >> $L
-  sleep $((GAP_MIN * 60))
+  if [ $n -gt 1 ]; then
+    echo "$(date -u +%FT%TZ) LOOP pass $n/$MAX_PASSES: waiting $GAP_MIN min" >> $L
+    sleep $((GAP_MIN * 60))
+  fi
   OUT=$RESULTS/orchestrator_loop$n.log
   echo "$(date -u +%FT%TZ) LOOP pass $n start -> $OUT" >> $L
   bash posttest_local.sh > $OUT 2>&1; rc=$?
