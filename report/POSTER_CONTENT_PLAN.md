@@ -28,7 +28,7 @@ Below, the content is organised by the six sections the course requires. Sizes a
 3. **Diffusion vs regression (3 seeds):** no Chamfer gain; lower range and boundary error; uncertainty that ranks errors.
 
 ## 2. Methodology (≈ 25 %, central)
-- **Large figure:** F01 pipeline (`figures/out/F01_architecture.pdf`), at least 40 % of the poster width.
+- **Large figure:** architecture `report/figures/fig_pipeline2.pdf` (vector, paper style), at least 40 % of the poster width. The overview `report/figures/fig_overview.pdf` can open the poster (Introduction band).
 - **Side panel "What is supervised":** a small graphic of the three labels (OCCUPIED / FREE / UNKNOWN) with the sentence "65 % of the target is never observable, so we train and score only where the LiDAR measured". This needs a simple re-drawn graphic, or a crop of `review/fov_audit/out/V1_obs_mask_samples.pdf` (train/validation data only).
 - **Key equations (2):**
   - the one-step inference $\hat x=\mathcal D(\sigma f_\theta(z_T,999,r)+\mu)$;
@@ -46,24 +46,25 @@ Below, the content is organised by the six sections the course requires. Sizes a
   | Tiny-L | 0.284 | 0.692 | 0.28 | 1.06 | 27.0 M | 14.7 ms |
   | SD2-Radar-Large | 0.289 | 0.695 | 0.17 | 0.30 | 925.5 M | 58.6 ms |
 
-- **Figure:** F27T Pareto (quality vs latency and vs GMAC).
+- **Figure:** Pareto `report/figures/fig_pareto.pdf` (quality vs latency and vs GMAC; test data, frozen).
 - **Criterion A call-out:**
   - ratio 1.033 [0.992, 1.061] ≤ 1.15 ✓;
   - F difference −0.022 [−0.039, −0.005] ≥ −0.05 ✓;
   - 281× fewer parameters ✓, 9.1× fewer GMAC ✓;
   - Tiny-L gain 5.0 % < 10 % ✓.
   - Note: "Tiny-L is not lightweight: only 34× smaller than SD2."
-- **Claim C panel** (reduced Table 6 or a crop of F26T, left and middle panels):
+- **Claim C panel** (`report/figures/fig_claimc.pdf`, or a reduced Table 2):
   - CD and HD95: no established difference (CI includes 0);
   - boundary MAE −0.060 [−0.085, −0.034] m;
   - ρ 0.425, AUSE 0.49 of random.
 - **Radar controls:** one line, "zero/shuffled radar → OR-CD 1.0–4.2 m (vs 0.28–0.30 m)".
 
 ## 4. Discussion and ablations (optional section, ≈ 15 %)
-- **Sample grid:** F30 (radar / GT / DDIM-1 / DDIM-5, top-down), labelled **VALIDATION**.
+- **Sample grid:** `report/figures/fig_qualitative.pdf` (radar / LiDAR / Regression-S / Tiny-S / SD2, top-down), labelled **VALIDATION**. For sampler comparisons, use `supp_pt02b_ddpm_bev.pdf` (DDIM-1/5/50, DDPM-1000), labelled **POST-TEST, VALIDATION**.
 - **Ablation bullets:**
   - More DDIM steps hurt (test DDIM-5: +0.016 m OR-CD).
-  - 8× capacity → +5 %.
+  - 8× parameters (Tiny-L, 4× width) → +5 %.
+  - Post-test, validation only: DDIM-50 and DDPM-1000 are also worse than one step (OR-CD +0.021 and +0.043 m, 3 seeds).
   - Diffusion's gain is in range error, not boundary-specific.
 - **Honest limits** (red-bordered box):
   - SD2 is far better unmasked (0.30 vs ≈ 1.06 m).
@@ -100,11 +101,13 @@ ColoRadar [Kramer 2022], DDPM [Ho 2020], DDIM [Song 2021], LDM [Rombach 2022], L
 ## Asset list (all exist except the label graphic)
 | Asset | File | Notes |
 |---|---|---|
-| Pipeline | `figures/out/F01_architecture.pdf` / `.svg` | vector |
-| Pareto | `figures/out/F27T_final_test_pareto.pdf` | enlarge fonts for poster distance (check readability at 1 m) |
-| Criterion A | `figures/out/F28T_criterion_a_test.pdf` | optional |
-| Claim C | `figures/out/F26T_claim_c_full_test.pdf` | small fonts; consider a 2-panel crop |
-| Sample grid | `figures/out/F30_sample_grid.pdf` | validation |
+| Overview | `report/figures/fig_overview.pdf` | vector; validation thumbnails |
+| Architecture | `report/figures/fig_pipeline2.pdf` | vector; validation thumbnails |
+| Pareto | `report/figures/fig_pareto.pdf` | drawn at 6 in; scale ×2–3 for the poster, then check readability at 1 m |
+| Criterion A | `report/figures/supp_F28T.pdf` | optional |
+| Claim C | `report/figures/fig_claimc.pdf` | 4 panels; for the poster the left three can be cropped |
+| Sample grid | `report/figures/fig_qualitative.pdf` | validation |
+| Sampler gallery | `report/figures/supp_pt02b_ddpm_bev.pdf` | post-test, validation |
 | Label graphic | to be drawn | conceptual; train/validation example only |
 
 ## Open items before finalising
