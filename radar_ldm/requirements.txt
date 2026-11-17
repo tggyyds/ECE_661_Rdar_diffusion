@@ -1,0 +1,21 @@
+# radar_ldm - Python dependencies (Python 3.10+).
+# Versions are the ones the reported results were produced with:
+#   TPU training/evaluation: results/runs/j2_ae_v1_s0/pip_freeze.txt (TPU v6e VM)
+#   CPU evaluation, post-test sampling and tests: local conda environment (versions below)
+#
+# Core (CPU training/evaluation, all scripts)
+torch==2.9.0          # TPU VM; CPU runs used torch 2.5.1 with identical results (reproduction gate, Supp. K)
+numpy==2.2.6
+scipy==1.15.3
+
+# TPU only (training on a Cloud TPU v6e VM; install with the libtpu wheel index)
+# torch-xla==2.9.0
+# libtpu==0.0.21
+
+# Tests (pytest radar_ldm/tests); diffusers is the reference implementation the schedulers are checked against
+pytest==9.2.0
+diffusers==0.32.2
+
+# Figures (figures/scripts, report build)
+matplotlib==3.10.0
+Pillow==11.3.0
