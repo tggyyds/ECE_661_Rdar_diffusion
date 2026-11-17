@@ -32,3 +32,4 @@
     Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation window. Retry later or choose another allowed zone with --zone.
 2026-11-16T21:19:09Z REFUSED 409 us-central1-b (new record(s): 7fe445567643d621)
       "detail": "The request is already closed."
+2026-11-16T21:29:26Z ABORT: 7fe445567643d621 has no ended_at after 10 min

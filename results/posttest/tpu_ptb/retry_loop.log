@@ -1,0 +1,12 @@
+2026-11-17T00:45:33Z LOOP pass 1 start -> /home/yt250/ece661/results/posttest/tpu_ptb/orchestrator_loop1.log
+2026-11-17T01:39:25Z LOOP pass 1 rc=2
+2026-11-17T01:39:25Z LOOP pass 2/4: waiting 90 min
+2026-11-17T03:09:25Z LOOP pass 2 start -> /home/yt250/ece661/results/posttest/tpu_ptb/orchestrator_loop2.log
+2026-11-17T04:03:36Z LOOP pass 2 rc=2
+2026-11-17T04:03:36Z LOOP pass 3/4: waiting 90 min
+2026-11-17T05:33:36Z LOOP pass 3 start -> /home/yt250/ece661/results/posttest/tpu_ptb/orchestrator_loop3.log
+2026-11-17T06:28:25Z LOOP pass 3 rc=2
+2026-11-17T06:28:25Z LOOP pass 4/4: waiting 90 min
+2026-11-17T07:58:25Z LOOP pass 4 start -> /home/yt250/ece661/results/posttest/tpu_ptb/orchestrator_loop4.log
+2026-11-17T08:53:18Z LOOP pass 4 rc=2
+2026-11-17T08:53:18Z LOOP_END no capacity in 4 passes

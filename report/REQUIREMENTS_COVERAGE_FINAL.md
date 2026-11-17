@@ -34,15 +34,15 @@ Full evidence:
 ## 2. Partially completed / pending
 | Requirement | Status | What is missing |
 |---|---|---|
-| B1 "compare with ε-prediction" | **PENDING APPROVAL** | ε path implemented before the test; CPU and XLA-CPU tested (P2, P5_eps). Missing: one TPU training run (PT-A) + CPU evaluation |
-| Noise-schedule experiment (project description; Heilmeier "table comparing noise schedules") | **PENDING APPROVAL** | linear schedule tested (P3, P5_lin). Missing: one TPU training run (PT-A) |
+| B1 "compare with ε-prediction" | **NOT EXECUTED: no TPU capacity** | ε path implemented before the test and tested on CPU and XLA-CPU (P2, P5_eps). The approved TPU run (PT-A) never got a machine: 64 refused attempts, $0 spent. |
+| Noise-schedule experiment (project description; Heilmeier "table comparing noise schedules") | **NOT EXECUTED: no TPU capacity** | linear schedule tested (P3, P5_lin). The approved TPU run (PT-A) was not obtained. |
 | Heilmeier success criterion: comparison table **"on the test split"** | **NOT COMPLETED, and cannot be** | the test split was used once; every new comparison is validation-only. This must be stated as a deviation |
 | DDPM-1000 latency | PENDING APPROVAL | inside PT-B (≈ 2 min of TPU time) |
 
 ## 3. Optional requirement: temporal multi-frame conditioning (original proposal)
 | Item | Status |
 |---|---|
-| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **IMPLEMENTED + CPU/XLA-CPU-TESTED** (`radar_ldm/temporal.py`; 10/10 unit tests incl. a real-data warp-alignment test; P4, P5_tmp) |
+| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **IMPLEMENTED + CPU/XLA-CPU-TESTED; NOT TRAINED (no TPU capacity for the approved PT-B run)** (`radar_ldm/temporal.py`; 10/10 unit tests incl. a real-data warp-alignment test; P4, P5_tmp) |
 | "measure the gain over single-frame radar" | **PENDING APPROVAL** (PT-B training run + CPU evaluation with ablations) |
 
 If PT-B is approved and completed, the original Optional Requirement is completed **as proposed**, with a validation-only (post-test) evaluation. A negative result would still count as a completed investigation.
@@ -58,7 +58,7 @@ If PT-B is approved and completed, the original Optional Requirement is complete
 | Risk | Severity | Mitigation / decision needed |
 |---|---|---|
 | Optional Requirement not yet completed | **high** until PT-B runs | approve PT-B (≤ $10.13) or accept the gap |
-| ε comparison and schedule experiment not yet run (Basic Requirement 1 wording) | **high** until PT-A runs | approve PT-A (≤ $8.78) |
+| ε comparison and schedule experiment not run (Basic Requirement 1 wording) | **high** | Approved and retried 7 times with no TPU capacity. It stays open unless capacity appears before the deadline; report it honestly as implemented, tested and not trained |
 | Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | medium (process) | **decide on Amendment 1** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`). Under the original rule the B2/B3 numbers would not be reported |
 | Test-split comparison table impossible for new experiments | medium | state the deviation (supp. §I) |
 | Observed-region change not approved | medium | already disclosed in the paper and the supplement |

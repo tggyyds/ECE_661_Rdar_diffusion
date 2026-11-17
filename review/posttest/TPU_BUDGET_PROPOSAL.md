@@ -56,3 +56,12 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Pass 3** (20:32–21:19 UTC, user said "retry"): the same five zones, one attempt each per session. Every attempt was refused again with `ZONE_RESOURCE_POOL_EXHAUSTED`.
 - **Running total:** 24 reservation attempts across three passes, all `failed`, est_cost_usd 0.00, nothing open.
 - **Logs:** `orchestrator_pass2_nocapacity.log` (pass 2) and `orchestrator.log` (pass 3).
+
+## Bounded retry loop (user-approved 2026-11-16 "approve the retry loop"): no capacity, $0
+- `radar_ldm/scripts/posttest_retry_loop.sh` ran once per session.
+  - Up to 4 passes, 90 min apart, over the same five zones and the same caps.
+  - Each session would stop for good after its first launch.
+- The passes ran 2026-11-17 00:44–08:53 UTC. Every attempt failed with `ZONE_RESOURCE_POOL_EXHAUSTED`.
+- **Overall:** 64 reservation attempts across 7 passes over 2026-11-16/17. All `failed`, est_cost_usd 0.00 in total, nothing open.
+- **Logs:** `results/posttest/tpu_pt{a,b}/retry_loop.log` and `orchestrator_loop{1..4}.log`.
+- **Final status:** ε-prediction, linear-schedule and temporal training were **not executed for lack of TPU capacity**. They are implemented and CPU/XLA-CPU tested. The approved $18.91 is unspent.

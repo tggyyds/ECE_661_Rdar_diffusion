@@ -1,0 +1,33 @@
+2026-11-17T07:58:26Z ZONE europe-west4-a: request
+    Reserves $10.12: ct6e-standard-1t (flex-start) at $1.35/h for 7.5 h. Your group has $81.78 left after this, of $150.
+    Id:       e21bc140a4953212
+    State:    pending
+2026-11-17T08:09:00Z FAILED e21bc140a4953212 europe-west4-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-17T08:09:54Z CLOSED e21bc140a4953212 -> failed 2026-11-17T08:09:51.444576+00:00
+2026-11-17T08:09:55Z ZONE southamerica-west1-a: request
+    Reserves $10.12: ct6e-standard-1t (flex-start) at $1.35/h for 7.5 h. Your group has $81.78 left after this, of $150.
+    Id:       049a2530db0d8e3c
+    State:    pending
+2026-11-17T08:20:47Z FAILED 049a2530db0d8e3c southamerica-west1-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-17T08:20:58Z CLOSED 049a2530db0d8e3c -> failed 2026-11-17T08:20:51.446440+00:00
+2026-11-17T08:20:59Z OPEN (other purpose, allowed by MAX_OPEN=2): 81f22c9cd3a6e675
+2026-11-17T08:20:59Z ZONE us-east5-a: request
+    Reserves $10.12: ct6e-standard-1t (flex-start) at $1.35/h for 7.5 h. Your group has $73.00 left after this, of $150.
+    Id:       ca5bc17081e0c276
+    State:    pending
+2026-11-17T08:31:29Z FAILED ca5bc17081e0c276 us-east5-a: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-17T08:32:01Z CLOSED ca5bc17081e0c276 -> failed 2026-11-17T08:31:51.448336+00:00
+2026-11-17T08:32:01Z ZONE us-east5-b: request
+    Reserves $10.12: ct6e-standard-1t (flex-start) at $1.35/h for 7.5 h. Your group has $73.00 left after this, of $150.
+    Id:       2cfc490f848340a6
+    State:    pending
+2026-11-17T08:42:33Z FAILED 2cfc490f848340a6 us-east5-b: failed ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in 
+      "detail": "The request is already closed."
+2026-11-17T08:42:54Z CLOSED 2cfc490f848340a6 -> failed 2026-11-17T08:42:51.450083+00:00
+2026-11-17T08:42:55Z ZONE us-central1-b: request
+    Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation window. Retry later or choose another allowed zone with --zone.
+2026-11-17T08:43:01Z REFUSED 409 us-central1-b (new record(s): 49b525a6b3ee7d8b 164cbc78139280bc)
+2026-11-17T08:53:18Z ABORT: 49b525a6b3ee7d8b has no ended_at after 10 min
