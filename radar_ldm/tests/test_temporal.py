@@ -36,6 +36,37 @@ def test_trilinear_gather_matches_grid_sample():
     assert torch.allclose(cov[:, 0][inside], torch.ones_like(cov[:, 0][inside]))
 
 
+def test_row_gather_equals_elementwise_gather_values_and_grads():
+    """trilinear_gather_rows (TPU-friendly, 2026-11-18) must give the same values and gradients as trilinear_gather."""
+    torch.manual_seed(1)
+    for dt, tol in ((torch.float64, 1e-12), (torch.float32, 1e-6)):
+        f = torch.randn(2, 5, 6, 7, 9, dtype=dt, requires_grad=True)
+        coords = torch.rand(2, 6, 7, 9, 3, dtype=dt) * torch.tensor([8.0, 9.0, 11.0], dtype=dt) - 1.5
+        a, ca = T.trilinear_gather(f, coords)
+        g = torch.randn_like(a)
+        (ga,) = torch.autograd.grad((a * g).sum() + ca.sum(), f)
+        b, cb = T.trilinear_gather_rows(f, coords)
+        (gb,) = torch.autograd.grad((b * g).sum() + cb.sum(), f)
+        assert torch.allclose(a, b, atol=tol, rtol=0) and torch.allclose(ca, cb, atol=tol, rtol=0)
+        assert torch.allclose(ga, gb, atol=tol * 10, rtol=0)
+
+
+def test_model_gather_options_agree():
+    torch.manual_seed(2)
+    m1 = T.TemporalRadarLatentDenoiser(width=8, K=3, gather="elem")
+    m2 = T.TemporalRadarLatentDenoiser(width=8, K=3, gather="rows")
+    m2.load_state_dict(m1.state_dict())
+    with torch.no_grad():
+        m1.frame_logits.copy_(torch.tensor([0.3, -0.1, 0.2]))
+        m2.frame_logits.copy_(torch.tensor([0.3, -0.1, 0.2]))
+    T_ = np.eye(4); T_[:3, :3] = [[np.cos(0.2), -np.sin(0.2), 0], [np.sin(0.2), np.cos(0.2), 0], [0, 0, 1]]; T_[0, 3] = 0.3
+    c = torch.from_numpy(np.stack([T.identity_coords(), T.warp_coords(T_), T.warp_coords(T_ @ T_)])).float()[None]
+    inp = {"radar": torch.randn(1, 3, 2, 128, 32, 128), "coords": c, "valid": torch.tensor([[True, True, True]])}
+    a, b = m1.encode_radar(inp), m2.encode_radar(inp)
+    for x, y in zip(a if isinstance(a, (list, tuple)) else [a], b if isinstance(b, (list, tuple)) else [b]):
+        assert torch.allclose(x, y, atol=1e-5)
+
+
 def test_identity_coords_reproduce_input():
     f = torch.randn(1, 4, *T.FEAT)
     c = torch.from_numpy(T.identity_coords())[None]

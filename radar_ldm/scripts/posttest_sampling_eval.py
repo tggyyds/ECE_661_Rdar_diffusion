@@ -106,7 +106,7 @@ def main():
     sd = torch.tensor(payload["latent_stats"]["std"]).view(1, 4, 1, 1)
     if targs["mode"] != "diffusion":
         raise SystemExit("diffusion checkpoint required")
-    model = (TemporalRadarLatentDenoiser(width=targs["width"], mode=targs["mode"], K=K) if K > 1
+    model = (TemporalRadarLatentDenoiser(width=targs["width"], mode=targs["mode"], K=K, gather=targs.get("temporal_gather") or "elem") if K > 1
              else RadarLatentDenoiser(width=targs["width"], mode=targs["mode"]))
     for p, e in zip(model.parameters(), st["ema"]):
         p.data.copy_(e.cpu())

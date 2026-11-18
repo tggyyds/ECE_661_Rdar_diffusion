@@ -109,6 +109,8 @@ def get_args():
     ap.add_argument("--temporal_frames", type=int, default=1, help="K causal frames {t, t-1, ..} (radar_ldm/temporal.py)")
     ap.add_argument("--temporal_mode", default="aligned", choices=["aligned", "noalign", "repeat", "single"])
     ap.add_argument("--frame_dropout", type=float, default=0.2, help="per past frame, training only (temporal)")
+    ap.add_argument("--temporal_gather", default="elem", choices=["elem", "rows"],
+                    help="past-frame warp kernel (identical values): elem = 2026-11-18 run, rows = row gather for TPU")
     a = ap.parse_args()
     a.guard_version = MG.resolve_guard_version(a.guard_version, a.guard_baseline_after_ema)
     a.guard_baseline_after_ema = a.guard_version == "v1-ema"  # the v1 / v1-ema code below reads this flag
@@ -205,9 +207,9 @@ def proc_rss_gb():
 
 
 CACHE_CODE = ["radar_ldm/models.py", "radar_ldm/diffusion.py", "radar_ldm/losses.py", "radar_ldm/geometry.py",
-              "radar_ldm/xla_compat.py", "radar_ldm/lidar_ae.py", "scripts/train_ldm.py"]
+              "radar_ldm/xla_compat.py", "radar_ldm/lidar_ae.py", "scripts/train_ldm.py", "radar_ldm/temporal.py"]
 CACHE_ARGS = ["width", "mode", "schedule", "param", "batch", "precision", "elev_collapse", "val_subset", "device",
-              "opt_device_scalars", "temporal_frames", "temporal_mode"]
+              "opt_device_scalars", "temporal_frames", "temporal_mode", "temporal_gather"]
 
 
 def compile_cache_manifest(a):
@@ -369,7 +371,7 @@ def main():
     abar = sched["alpha_bar"].to(dev)
 
     if a.temporal_frames > 1:
-        model = TemporalRadarLatentDenoiser(width=a.width, mode=a.mode, K=a.temporal_frames)
+        model = TemporalRadarLatentDenoiser(width=a.width, mode=a.mode, K=a.temporal_frames, gather=a.temporal_gather)
     else:
         model = RadarLatentDenoiser(width=a.width, mode=a.mode)
     n_patch = patch_strided_convs(model, skip=[model.encoder.enc[0][0]]) if a.device == "xla" else 0

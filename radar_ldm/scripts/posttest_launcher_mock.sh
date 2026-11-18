@@ -7,6 +7,8 @@
 #   M5 tmp + bench             -> temporal trained, bench for temporal and Tiny-S s0 DDPM-1000
 #   M6 test sequence staged    -> ABORT (test split must never be on the VM)
 #   M7 unknown job             -> ABORT
+#   M8 tmpr + speed gate pass  -> trained with --temporal_gather rows, bench uses the tmpr checkpoint
+#   M9 tmpr + speed gate fail  -> SPEED_ABORT, run stopped, no temporal bench
 # Usage: OUT=<dir> bash posttest_launcher_mock.sh   (exit code = number of failed scenarios)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:?}; mkdir -p "$OUT"; FAIL=0
@@ -30,6 +32,8 @@ case "$*" in
                   mkdir -p $HOME/runs/$run $sd; echo "ARGS $*" >> $HOME/train_calls.log
                   rcvar=MOCK_RC_$(echo $run | tr -c 'a-zA-Z0-9_\n' '_'); rc=${!rcvar:-0}
                   echo '{"step": 100, "loss": 1.0}' > $HOME/runs/$run/train_log.jsonl
+                  spsvar=MOCK_SPS_$(echo $run | tr -c 'a-zA-Z0-9_\n' '_')
+                  if [ -n "${!spsvar:-}" ]; then echo "{\"step\": 300, \"loss\": 1.0, \"s_per_step\": ${!spsvar}}" >> $HOME/runs/$run/train_log.jsonl; sleep 6; fi
                   if [ "$rc" = 0 ]; then echo f > $sd/ckpt_final.pt; echo s > $sd/ckpt_step30000.pt; else echo l > $sd/ckpt_latest.pt; fi
                   exit $rc;;
   *posttest_bench.py*) o=$(echo "$*" | grep -oE -- '--out [^ ]+' | cut -d' ' -f2); echo '{}' > $o; echo "BENCH $*" >> $HOME/bench_calls.log; exit 0;;
@@ -75,4 +79,10 @@ d=$(scenario M6 P_JOBS="eps" P_HOURS=6.5 MOCK_STAGE_TEST=1)
 expect M6 $d "ABORT test sequences staged" "!PT_eps_START"
 d=$(scenario M7 P_JOBS="eps foo" P_HOURS=6.5)
 expect M7 $d "ABORT unknown job foo" "!STAGED"
+d=$(scenario M8 P_JOBS="tmpr" P_HOURS=7 P_BENCH=1 P_MAX_SPS=0.8 GATE_POLL=1 MOCK_SPS_pt_tinys_tmp3r_s1=0.55)
+expect M8 $d "PT_tmpr_SPEED_OK step=300 s_per_step=0.55" "PT_tmpr_TRAIN_RC=0" "KEPT pt_tinys_tmp3r_s1 ckpt_final.pt" "BENCH_RC tmp=0" "BD_DONE" "!SPEED_ABORT"
+grep -q -- "--temporal_gather rows" $d/home/train_calls.log && grep -q "pt_tinys_tmp3r_s1/ckpt_final.pt" $d/home/bench_calls.log \
+  && echo "PASS M8_args" || { echo "FAIL M8_args"; FAIL=$((FAIL+1)); }
+d=$(scenario M9 P_JOBS="tmpr" P_HOURS=7 P_BENCH=1 P_MAX_SPS=0.8 GATE_POLL=1 MOCK_SPS_pt_tinys_tmp3r_s1=16.7)
+expect M9 $d "PT_tmpr_SPEED_ABORT step=300 s_per_step=16.7 > 0.8" "PT_tmpr_STOPPED" "!KEPT pt_tinys_tmp3r_s1 ckpt_final.pt" "!BENCH_RC tmp" "BENCH_RC tinys_s0=0" "BD_DONE"
 echo "MOCK_FAILURES $FAIL"; exit $FAIL

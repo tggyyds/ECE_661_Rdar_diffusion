@@ -70,7 +70,7 @@ def main():
     st = torch.load(a.ckpt, map_location="cpu", weights_only=False)
     targs = st["args"]
     K = int(targs.get("temporal_frames", 1) or 1)
-    model = (TemporalRadarLatentDenoiser(width=targs["width"], mode=targs["mode"], K=K) if K > 1
+    model = (TemporalRadarLatentDenoiser(width=targs["width"], mode=targs["mode"], K=K, gather=targs.get("temporal_gather") or "elem") if K > 1
              else RadarLatentDenoiser(width=targs["width"], mode=targs["mode"]))
     for p, e in zip(model.parameters(), st["ema"]):
         p.data.copy_(e.cpu())

@@ -110,13 +110,50 @@ def trilinear_gather(f, coords):
     return out.reshape(B, C, Dd, Hh, Ww), cov.reshape(B, 1, Dd, Hh, Ww)
 
 
+def trilinear_gather_rows(f, coords):
+    """Same result as trilinear_gather (same products, same corner order), but gathers whole C-channel ROWS of a
+    channels-last view with index_select instead of an element-wise gather whose index is expanded over C.
+    Added post-test (2026-11-18) after the temporal TPU run trained at 16.7 s/step (65x the single-frame model):
+    an element-wise gather with B*C*M indices (and its scatter-add backward) is slow on XLA/TPU, whereas a row
+    gather (embedding-style; backward = row index_add) is the access pattern XLA handles efficiently."""
+    B, C, Dd, Hh, Ww = f.shape
+    N = Dd * Hh * Ww
+    rows = f.permute(0, 2, 3, 4, 1).reshape(B * N, C)
+    c = coords.reshape(B, -1, 3)
+    M = c.shape[1]
+    i0 = torch.floor(c)
+    fr = c - i0
+    i0 = i0.long()
+    base = (torch.arange(B, device=f.device) * N).view(B, 1)
+    out = torch.zeros(B, M, C, dtype=f.dtype, device=f.device)
+    cov = torch.zeros(B, M, 1, dtype=f.dtype, device=f.device)
+    dims = (Dd, Hh, Ww)
+    for corner in range(8):
+        off = [(corner >> k) & 1 for k in (2, 1, 0)]
+        idx, w, ok = [], torch.ones_like(fr[..., 0]), torch.ones_like(fr[..., 0], dtype=torch.bool)
+        for k in range(3):
+            ik = i0[..., k] + off[k]
+            ok = ok & (ik >= 0) & (ik < dims[k])
+            w = w * (fr[..., k] if off[k] else (1 - fr[..., k]))
+            idx.append(ik.clamp(0, dims[k] - 1))
+        lin = (idx[0] * Hh + idx[1]) * Ww + idx[2] + base
+        w = (w * ok.to(w.dtype)).to(f.dtype)
+        out = out + rows.index_select(0, lin.reshape(-1)).view(B, M, C) * w[..., None]
+        cov = cov + w[..., None]
+    return (out.permute(0, 2, 1).reshape(B, C, Dd, Hh, Ww), cov.permute(0, 2, 1).reshape(B, 1, Dd, Hh, Ww))
+
+
+GATHERS = {"elem": trilinear_gather, "rows": trilinear_gather_rows}
+
+
 class TemporalRadarLatentDenoiser(RadarLatentDenoiser):
     """RadarLatentDenoiser whose encode_radar takes a dict {radar [B,K,2,R,E,A], coords [B,K,16,16,64,3],
     valid [B,K]} (frame 0 = current). Single-frame behaviour is recovered when every past frame is invalid."""
 
-    def __init__(self, width=32, mode="diffusion", K=3, **kw):
+    def __init__(self, width=32, mode="diffusion", K=3, gather="elem", **kw):
         super().__init__(width=width, mode=mode, **kw)
         self.K = K
+        self.gather = GATHERS[gather]  # "elem": as in the 2026-11-18 run; "rows": same values, TPU-friendly
         self.frame_logits = nn.Parameter(torch.zeros(K))  # learned per-frame-offset fusion weights
 
     def encode_radar(self, inp):
@@ -131,7 +168,7 @@ class TemporalRadarLatentDenoiser(RadarLatentDenoiser):
             if k == 0:
                 fk, cov = f[:, 0], torch.ones_like(f[:, 0, :1])
             else:
-                fk, cov = trilinear_gather(f[:, k], coords[:, k])
+                fk, cov = self.gather(f[:, k], coords[:, k])
             m = wts[k] * cov * valid[:, k].view(B, 1, 1, 1, 1).to(f.dtype)
             num = num + m * fk
             den = den + m

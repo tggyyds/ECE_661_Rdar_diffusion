@@ -4,6 +4,10 @@
 #   eps : Tiny-S, eps-prediction, cosine          run pt_tinys_eps_cos_s1   (proposal B1: x0 vs eps)
 #   lin : Tiny-S, x0-prediction, LINEAR schedule  run pt_tinys_x0_lin_s1    (proposal: noise-schedule comparison)
 #   tmp : Tiny-S temporal K=3 (aligned, oracle poses, frame dropout 0.2), x0, cosine  run pt_tinys_tmp3_s1  (optional req.)
+#   tmpr: as tmp, but the past-frame warp uses the row gather (--temporal_gather rows; identical values, added
+#         2026-11-18 after tmp trained at 16.7 s/step)                                run pt_tinys_tmp3r_s1
+# P_MAX_SPS=<s>: speed gate. The first training record at step >= GATE_STEP (100; the 2026-11-18 run was already at its steady 16.7 s/step by step 50) must show s_per_step <= P_MAX_SPS,
+#   otherwise the run is stopped at once (PT_<job>_SPEED_ABORT) so a too-slow run does not use the whole session.
 # Every run uses the training arguments of the frozen Tiny-S seed-1 run (j4_tinys_x0cos_s1: width 32, batch 32, fp32,
 # 30 000 steps, AdamW 2e-4, EMA 0.999, --opt_device_scalars, seed 1) and changes ONE factor. Memory guard v2.
 # Only train/validation are staged; the test split is never staged or read. Nothing is evaluated here except the
@@ -28,9 +32,30 @@ left() { echo $(( DEADLINE - $(date +%s) )); }
 persist() { mkdir -p "$BD"; cp "$LOG" "$BD/bd_stdout.log" 2>/dev/null; cp ~/bd_mem.csv "$BD/" 2>/dev/null; true; }
 D=~/data/coloradar_cascade_full_power_doppler_sync60ms; M=~/data/coloradar_cascade_obsmask_v1
 DATA="--data $D --masks $M --ae $HOME/data/ae_v1_frozen.pt --latent_cache $HOME/data/latent_cache_ae_v1"
-declare -A RUN=( [eps]=pt_tinys_eps_cos_s1 [lin]=pt_tinys_x0_lin_s1 [tmp]=pt_tinys_tmp3_s1 )
+declare -A RUN=( [eps]=pt_tinys_eps_cos_s1 [lin]=pt_tinys_x0_lin_s1 [tmp]=pt_tinys_tmp3_s1 [tmpr]=pt_tinys_tmp3r_s1 )
 declare -A FLAGS=( [eps]="--schedule cosine --param eps" [lin]="--schedule linear --param x0"
-                   [tmp]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2" )
+                   [tmp]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2"
+                   [tmpr]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather rows" )
+P_MAX_SPS=${P_MAX_SPS:-}; GATE_STEP=${GATE_STEP:-100}; GATE_POLL=${GATE_POLL:-60}
+speed_gate() {  # job, trainer subshell pid: stop the run if the first record at step >= GATE_STEP is too slow
+  local j=$1 tp=$2 rec st sps
+  while kill -0 $tp 2>/dev/null; do
+    rec=$(grep -v '"event"' ~/runs/${RUN[$j]}/train_log.jsonl 2>/dev/null | grep '"s_per_step"' | \
+          python3 -c "import json,sys
+for l in sys.stdin:
+    d=json.loads(l)
+    if d.get('step',0)>=$GATE_STEP: print(d['step'],d['s_per_step']); break" 2>/dev/null)
+    if [ -n "$rec" ]; then
+      st=${rec% *}; sps=${rec#* }
+      if python3 -c "import sys;sys.exit(0 if $sps>$P_MAX_SPS else 1)"; then
+        echo "PT_${j}_SPEED_ABORT step=$st s_per_step=$sps > $P_MAX_SPS"
+        pkill -TERM -f -- "--run_id ${RUN[$j]} " ; sleep 5; pkill -KILL -f -- "--run_id ${RUN[$j]} "; kill $tp 2>/dev/null
+      else echo "PT_${j}_SPEED_OK step=$st s_per_step=$sps <= $P_MAX_SPS"; fi
+      return
+    fi
+    sleep $GATE_POLL
+  done
+}
 train() {  # job, max_hours
   $PYV ~/radar_ldm/scripts/train_ldm.py $DATA \
      --out ~/runs/${RUN[$1]} --sync_dir $G/runs/${RUN[$1]} --run_id "${RUN[$1]}" --job "PT_$1" --git_sha "${GIT_SHA:-unknown}" \
@@ -48,7 +73,7 @@ finish_run() {
 {
   echo "BD_START $(date -u +%FT%TZ) git=${GIT_SHA:-unknown} jobs='$P_JOBS' hours=$P_HOURS deadline_in_s=$(left) POST_TEST_SUPPLEMENTARY"
   touch /tmp/ece661-busy
-  for j in $P_JOBS; do case "$j" in eps|lin|tmp) ;; *) echo "ABORT unknown job $j"; persist; exit 2;; esac; done
+  for j in $P_JOBS; do case "$j" in eps|lin|tmp|tmpr) ;; *) echo "ABORT unknown job $j"; persist; exit 2;; esac; done
   (cd ~/radar_ldm && sha256sum -c --quiet CODE_SHA256SUMS) || { echo "ABORT code checksum mismatch"; persist; exit 2; }
   echo "CODE_SHA256SUMS ok"
   for marker in opt_device_scalars guard_version temporal_frames r_float HOST_MEMORY_LOW NON_FINITE; do
@@ -73,24 +98,30 @@ finish_run() {
   echo "$AE_SHA  $HOME/data/ae_v1_frozen.pt" | sha256sum -c - || { echo "ABORT AE sha mismatch"; persist; exit 3; }
   $PYV -m pip freeze > "$BD/pip_freeze.txt" 2>/dev/null
   echo "STAGED $(date -u +%FT%TZ) left_s=$(left)"; persist
-  TMP_OK=0
+  TMP_OK=0; TMP_RUN=
   for j in $P_JOBS; do
-    need=$MIN_S_SINGLE; [ "$j" = tmp ] && need=$MIN_S_TMP
+    need=$MIN_S_SINGLE; case $j in tmp|tmpr) need=$MIN_S_TMP;; esac
     AVAIL=$(( $(left) - 600 )); [ "$P_BENCH" = 1 ] && AVAIL=$(( AVAIL - 1500 ))
     if [ $AVAIL -lt $need ]; then echo "PT_${j}_SKIPPED reason=time avail_s=$AVAIL < $need"; persist; continue; fi
     MAXH=$(python3 -c "print(round($AVAIL / 3600, 3))")
     mkdir -p $G/runs/${RUN[$j]}
     echo "PT_${j}_START $(date -u +%FT%TZ) run=${RUN[$j]} max_hours=$MAXH"
-    train $j "$MAXH"; RC=$?
+    if [ -n "$P_MAX_SPS" ]; then
+      train $j "$MAXH" & TP=$!
+      speed_gate $j $TP
+      wait $TP; RC=$?
+    else
+      train $j "$MAXH"; RC=$?
+    fi
     echo "PT_${j}_TRAIN_RC=$RC $(date -u +%FT%TZ) left_s=$(left)"
     finish_run ${RUN[$j]}; persist
     [ $RC -ne 0 ] && echo "PT_${j}_STOPPED rc=$RC (guard or error): no retry"
-    [ $RC -eq 0 ] && [ "$j" = tmp ] && TMP_OK=1
+    [ $RC -eq 0 ] && case $j in tmp|tmpr) TMP_OK=1; TMP_RUN=${RUN[$j]};; esac
   done
   if [ "$P_BENCH" = 1 ] && [ "$(left)" -gt 900 ]; then
     FR=12_21_2020_ec_hallways_run0/000136   # second gallery frame; first gallery frame is a sequence start (no past)
     if [ $TMP_OK = 1 ]; then
-      timeout $(( $(left) - 300 )) $PYV ~/radar_ldm/scripts/posttest_bench.py --ckpt $G/runs/${RUN[tmp]}/ckpt_final.pt \
+      timeout $(( $(left) - 300 )) $PYV ~/radar_ldm/scripts/posttest_bench.py --ckpt $G/runs/$TMP_RUN/ckpt_final.pt \
         --ae ~/data/ae_v1_frozen.pt --data $D --frame $FR --samplers ddim1,ddim5 --batch32 --out ~/eval/latency_tmp3.json
       echo "BENCH_RC tmp=$?"; cp ~/eval/latency_tmp3.json $BD/ 2>/dev/null
     fi
