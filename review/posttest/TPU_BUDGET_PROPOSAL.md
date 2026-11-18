@@ -126,3 +126,11 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - s/step by step: 227.6 (1, compile), 21.1 (10), **0.704 (50), 0.753 (100)**. The gate is 0.7, so `TRAIN_RC=143`, stopped at step 100. That is 22× faster than PT-B (16.7) and 2.9× faster than tmpr (2.2), but 2.9× the single-frame run (0.26). The cost is now on the device (3 encoder passes on full-resolution cubes); the loader has about 0.3 s/step of capacity.
 - **The frozen Tiny-S s0 latency benchmark ran** (the orchestrator fix worked). Batch 1, TPU v6e: DDIM-1 **14.1 ms**, DDIM-50 **432 ms**, DDPM-1000 **9 300 ms**. File: `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`.
 - **Charged: 0.43 h, $0.585.** PT-C total so far: $1.035 of $10.81. All post-test TPU sessions: **$17.98**. Nothing is open.
+
+### PT-E (user-approved 2026-11-18: "Run it, $9.72 max"): full input-space temporal run
+- **Job.** `tmpif`, run `pt_tinys_tmp3i_full_s1`. Same model and settings as `tmpi` (input-space alignment, 24 loader workers).
+- **Training-time validation** every 5 000 steps instead of 2 500. It is monitoring only; the reported evaluation is the CPU held-out run.
+- **Benchmark.** No latency benchmark (P_BENCH=0). The speed gate is 0.8 s/step at step 100.
+- **Session.** 7.2 h, quote $9.72, cap $9.72. PT-C family total ≤ $1.035 + $9.72 = **$10.76 ≤ $10.81**.
+- **Timing.** About 6.66 h is available for training. 30 000 × 0.753 s = 6.27 h plus 6 validations. If the bound is hit, the run stops with its checkpoint (pre-specified) and the shortfall is reported.
+- **Retries.** `SESSION=pte`, bounded loop (≤ 4 passes); it refuses to start unless `PTE_APPROVED` is set. Launcher mock 21/21.

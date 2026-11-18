@@ -28,7 +28,11 @@ case ${SESSION:?} in
        [ -n "${PTC_APPROVED:-}" ] || { echo "PT-C not approved: set PTC_APPROVED only after the user approves it"; exit 2; }
        export QUOTE_MAX=10.13 HOURS=7.5 PURPOSE=posttest-temporal-input VM_ENV='P_JOBS="tmpi" P_HOURS=7.5 P_BENCH=1 P_MAX_SPS=0.7' \
          RUNS="pt_tinys_tmp3i_s1" FETCH_CKPTS="runs/pt_tinys_tmp3i_s1/ckpt_final.pt" RESULTS=$R/tpu_ptd ;;
-  *) echo "SESSION must be pta, ptb, ptc or ptd"; exit 2 ;;
+  pte) # full input-space temporal run (user 2026-11-18: "Run it, $9.72 max"); PT-C total <= $1.035 + $9.72 = $10.76
+       [ -n "${PTE_APPROVED:-}" ] || { echo "PT-E not approved: set PTE_APPROVED only after the user approves it"; exit 2; }
+       export QUOTE_MAX=9.72 HOURS=7.2 PURPOSE=posttest-temporal-input-full VM_ENV='P_JOBS="tmpif" P_HOURS=7.2 P_BENCH=0 P_MAX_SPS=0.8' \
+         RUNS="pt_tinys_tmp3i_full_s1" FETCH_CKPTS="runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt" RESULTS=$R/tpu_pte ;;
+  *) echo "SESSION must be pta, ptb, ptc, ptd or pte"; exit 2 ;;
 esac
 L=$RESULTS/retry_loop.log
 for n in $(seq 1 $MAX_PASSES); do
