@@ -126,5 +126,43 @@ def main():
     print(json.dumps({k: v for k, v in meta.items() if "selected" in k or "train:" in k or "motion" in k}, indent=1, default=float)[:3000])
 
 
+def plot():
+    """supp_pt03_eps_lin: mean metric vs network calls for x0/cosine (frozen s1), eps/cosine and x0/linear (paper style)."""
+    import matplotlib.pyplot as plt
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import paper_style as S
+    S.apply(6.8)
+    C = S.C
+    rows = list(csv.DictReader(open(DATA / "PT03_new_models.csv")))
+    steps = {"ddim1": 1, "ddim2": 2, "ddim5": 5, "ddim10": 10, "ddim50": 50, "ddpm1000": 1000}
+    lines = [("ref", "x$_0$, cosine (frozen)", C["tiny_s"], "o"), ("eps_cos", "ε, cosine", C["sd2"], "s"),
+             ("x0_lin", "x$_0$, linear", C["tiny_l"], "^")]
+    fig, axs = plt.subplots(1, 3, figsize=(5.5, 1.8))
+    for ax, (m, lab, better) in zip(axs, [("OR_CD", "OR-Chamfer (m)", -1), ("OR_F", "OR-F@0.25", 1), ("range_MAE_m", "range MAE (m)", -1)]):
+        for key, name, col, mk in lines:
+            src = "eps_cos" if key == "ref" else key
+            ys = []
+            for c in steps:
+                r = [x for x in rows if x["config"] == c and x["metric"] == m and x["comparison"] == f"{src} - x0_cos (s1)"][0]
+                ys.append(float(r["ref_mean" if key == "ref" else "new_mean"]))
+            ax.plot(list(steps.values()), ys, color=col, lw=1.0, marker=mk, ms=3.4, mec="white", mew=0.4, label=name)
+        ax.set_xscale("log")
+        ax.set_xticks(list(steps.values())), ax.minorticks_off()
+        ax.set_xticklabels(["1", "2", "5", "10", "50", "DDPM"])
+        ax.set_title(f"{lab} {'↑' if better > 0 else '↓'}", fontsize=6.8, pad=3)
+        ax.grid(axis="x", visible=False)
+        ax.set_xlabel("network calls", fontsize=6.3, labelpad=1.5)
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.2, frameon=False, handlelength=1.8, bbox_to_anchor=(0.5, -0.01))
+    fig.text(0.995, 0.995, "post-test supplementary · validation only · Tiny-S training seed 1 · 4 664 held-out frames · same z$_T$ · "
+             "paired CIs in Table", ha="right", va="top", fontsize=5.4, color=C["muted"])
+    fig.tight_layout(rect=(0, 0.07, 1, 0.94), w_pad=0.9)
+    for ext, kw in (("pdf", {}), ("png", {"dpi": 250})):
+        fig.savefig(OUTF / f"supp_pt03_eps_lin.{ext}", bbox_inches="tight", pad_inches=0.02, **kw)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    main()
+    if "--plot" not in sys.argv:
+        main()
+    plot()

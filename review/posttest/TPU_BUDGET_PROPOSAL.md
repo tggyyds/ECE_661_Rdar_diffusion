@@ -65,3 +65,11 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Overall:** 64 reservation attempts across 7 passes over 2026-11-16/17. All `failed`, est_cost_usd 0.00 in total, nothing open.
 - **Logs:** `results/posttest/tpu_pt{a,b}/retry_loop.log` and `orchestrator_loop{1..4}.log`.
 - **Final status:** ε-prediction, linear-schedule and temporal training were **not executed for lack of TPU capacity**. They are implemented and CPU/XLA-CPU tested. The approved $18.91 is unspent.
+
+## Second retry round (user-approved 2026-11-17 "Retry TPU, 4 passes"; same zones, same caps)
+- `posttest_retry_loop.sh` with `TAG=r2` (round-1 logs kept), both sessions, started 2026-11-18 02:56 UTC.
+- Passes 1 and 2 (02:56, 05:21 UTC): all 20 attempts refused (`ZONE_RESOURCE_POOL_EXHAUSTED`), $0.
+- **Pass 3 (07:46 UTC): both sessions obtained europe-west4-a on the first request.**
+- **PT-A (ε + linear):** session 2dc7419c58271052, SSH_READY 07:48 UTC, both runs completed 30 000 steps (ε 2.55 h, linear 2.58 h, 0.26 s/step), checkpoints fetched and sha256-verified, session closed by the orchestrator at 13:09:51 UTC. **Charged: 5.37 h, $7.245** (quote cap $8.78).
+- **PT-B (temporal + latency):** session fa8bd5cddf281420; see below.
+- Logs: `results/posttest/tpu_pt{a,b}/retry_loop.log`, `orchestrator_loopr2{1,2,3}.log`, `tpu_pt{a,b}/session/`, `tpu_pt{a,b}/runs/`.

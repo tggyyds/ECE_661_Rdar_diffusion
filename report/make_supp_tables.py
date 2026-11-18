@@ -82,8 +82,31 @@ def pt_sampling():
         "\\newcommand{\\ptmeta}{" + f"{scope}, {meta['heldout_frames']} held-out validation frames, seeds {', '.join(map(str, meta['seeds']))}" + "}\n")
 
 
+def pt_new():
+    """T_pt_new.tex: eps-prediction and linear schedule vs frozen x0/cosine Tiny-S seed 1 (POST-TEST, validation only)."""
+    p = D / "PT03_new_models.csv"
+    if not p.exists():
+        (OUT / "T_pt_new.tex").write_text(r"\emph{(not run)}" + "\n")
+        return
+    rows = list(csv.DictReader(open(p)))
+    names = {"ddim1": "DDIM-1", "ddim2": "DDIM-2", "ddim5": "DDIM-5", "ddim10": "DDIM-10", "ddim50": "DDIM-50", "ddpm1000": "DDPM-1000"}
+    mets = [("OR_CD", "OR-CD (m) $\\downarrow$", 3), ("OR_F", "OR-F $\\uparrow$", 3), ("range_MAE_m", "Range MAE (m) $\\downarrow$", 3)]
+    lines = [r"\setlength{\tabcolsep}{3pt}\begin{tabular}{llllll}", r"\toprule",
+             r"Sampler & $x_0$, cosine & $\epsilon$, cosine & $\Delta$ ($\epsilon - x_0$) & $x_0$, linear & $\Delta$ (linear $-$ cosine) \\"]
+    for m, lab, n in mets:
+        lines += [r"\midrule", r"\multicolumn{6}{l}{\textit{" + lab + r"}} \\"]
+        for c, nm in names.items():
+            g = {r["comparison"].split(" - ")[0]: r for r in rows if r["config"] == c and r["metric"] == m and r["comparison"].endswith("x0_cos (s1)")}
+            e, li = g["eps_cos"], g["x0_lin"]
+            lines.append(f"{nm} & {f(e['ref_mean'], n)} & {f(e['new_mean'], n)} & {f(e['diff'], n)} [{f(e['lo'], n)}, {f(e['hi'], n)}] & "
+                         f"{f(li['new_mean'], n)} & {f(li['diff'], n)} [{f(li['lo'], n)}, {f(li['hi'], n)}] \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "T_pt_new.tex").write_text("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     test_per_seed()
     claimc()
     pt_sampling()
+    pt_new()
     print(sorted(p.name for p in OUT.iterdir()))

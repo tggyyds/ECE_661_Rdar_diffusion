@@ -34,8 +34,8 @@ Full evidence:
 ## 2. Partially completed / pending
 | Requirement | Status | What is missing |
 |---|---|---|
-| B1 "compare with ε-prediction" | **NOT EXECUTED: no TPU capacity** | ε path implemented before the test and tested on CPU and XLA-CPU (P2, P5_eps). The approved TPU run (PT-A) never got a machine: 64 refused attempts, $0 spent. |
-| Noise-schedule experiment (project description; Heilmeier "table comparing noise schedules") | **NOT EXECUTED: no TPU capacity** | linear schedule tested (P3, P5_lin). The approved TPU run (PT-A) was not obtained. |
+| B1 "compare with ε-prediction" | **COMPLETED POST-TEST (validation only, one training seed)** | PT-A trained on TPU 2026-11-18 (second approved retry round, pass 3; $7.25 of the session cap). Evaluated on the 4 664 held-out validation frames, DDIM 1/2/5/10/50 + DDPM-1000 (supp. §K.2, `figures/data/PT03_new_models.csv`). ε is worse than x₀ at 1–10 steps (DDIM-1 OR-CD +0.043 [+0.019, +0.067] m), better only with DDPM-1000. Not test-confirmed, not pre-registered. |
+| Noise-schedule experiment (project description; Heilmeier "table comparing noise schedules") | **COMPLETED POST-TEST (validation only, one training seed)** | linear vs cosine (x₀), same session and evaluation (supp. §K.2, Table "ptnew"). Equal at one step; linear degrades less with more steps (DDPM-1000 OR-CD −0.039 [−0.057, −0.025] m). The table is on validation, not test (deviation, supp. §I). |
 | Heilmeier success criterion: comparison table **"on the test split"** | **NOT COMPLETED, and cannot be** | the test split was used once; every new comparison is validation-only. This must be stated as a deviation |
 | DDPM-1000 latency | PENDING APPROVAL | inside PT-B (≈ 2 min of TPU time) |
 
@@ -58,7 +58,7 @@ If PT-B is approved and completed, the original Optional Requirement is complete
 | Risk | Severity | Mitigation / decision needed |
 |---|---|---|
 | Optional Requirement not yet completed | **high** until PT-B runs | approve PT-B (≤ $10.13) or accept the gap |
-| ε comparison and schedule experiment not run (Basic Requirement 1 wording) | **high** | Approved and retried 7 times with no TPU capacity. It stays open unless capacity appears before the deadline; report it honestly as implemented, tested and not trained |
+| ε comparison and schedule experiment | **low** (resolved) | completed post-test on validation (one seed); the only remaining gap is that the comparison table is not on test (row below) |
 | Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | medium (process) | **decide on Amendment 1** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`). Under the original rule the B2/B3 numbers would not be reported |
 | Test-split comparison table impossible for new experiments | medium | state the deviation (supp. §I) |
 | Observed-region change not approved | medium | already disclosed in the paper and the supplement |
