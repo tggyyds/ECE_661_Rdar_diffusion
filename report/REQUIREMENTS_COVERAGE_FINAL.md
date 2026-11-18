@@ -42,7 +42,7 @@ Full evidence:
 ## 3. Optional requirement: temporal multi-frame conditioning (original proposal)
 | Item | Status |
 |---|---|
-| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **IMPLEMENTED + CPU/XLA-CPU-TESTED; NOT TRAINED (no TPU capacity for the approved PT-B run)** (`radar_ldm/temporal.py`; 10/10 unit tests incl. a real-data warp-alignment test; P4, P5_tmp) |
+| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **IMPLEMENTED; TRAINED ONLY PARTIALLY (1 395 of 30 000 steps); GAIN NOT ESTABLISHED** | PT-B ran 2026-11-18 (7.18 h, $9.70) but trained at 16.7 s/step on TPU (≈65× the single-frame models; most likely the gather-based warp on XLA, not profiled) and stopped at its time bound as pre-specified. Validation (4 664 frames): aligned past frames beat dropped (OR-CD −0.011 [−0.017, −0.004] m) and unwarped (−0.020 [−0.023, −0.016] m) past frames within the same model; vs the 30k-step single-frame model it is far worse (0.434 vs 0.228 m), confounded by 21× shorter training. TPU latency not measured (no session time left). Supp. §K.3. |
 | "measure the gain over single-frame radar" | **PENDING APPROVAL** (PT-B training run + CPU evaluation with ablations) |
 
 If PT-B is approved and completed, the original Optional Requirement is completed **as proposed**, with a validation-only (post-test) evaluation. A negative result would still count as a completed investigation.
@@ -57,7 +57,7 @@ If PT-B is approved and completed, the original Optional Requirement is complete
 ## 5. Compliance-risk summary (for your review)
 | Risk | Severity | Mitigation / decision needed |
 |---|---|---|
-| Optional Requirement not yet completed | **high** until PT-B runs | approve PT-B (≤ $10.13) or accept the gap |
+| Optional Requirement only partially completed | **high** | temporal model trained to 4.7 % only; report honestly (supp. §K.3). Finishing it would need a faster TPU warp (e.g. a one-hot-matmul or separable interpolation) and a new paid session: user decision |
 | ε comparison and schedule experiment | **low** (resolved) | completed post-test on validation (one seed); the only remaining gap is that the comparison table is not on test (row below) |
 | Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | medium (process) | **decide on Amendment 1** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`). Under the original rule the B2/B3 numbers would not be reported |
 | Test-split comparison table impossible for new experiments | medium | state the deviation (supp. §I) |

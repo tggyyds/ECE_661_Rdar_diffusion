@@ -1,0 +1,18 @@
+{
+ "ddim1": {
+  "frames": 856,
+  "wall_s": 374.113960981369,
+  "network_s": 182.40605998039246,
+  "network_s_per_frame": 0.21309119156587905,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ },
+ "ddim5": {
+  "frames": 856,
+  "wall_s": 292.2157516479492,
+  "network_s": 180.92093062400818,
+  "network_s_per_frame": 0.21135622736449552,
+  "threads": 24,
+  "note": "CPU wall time (shared machine), NOT a latency benchmark"
+ }
+}

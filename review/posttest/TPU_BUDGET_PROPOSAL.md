@@ -71,5 +71,6 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - Passes 1 and 2 (02:56, 05:21 UTC): all 20 attempts refused (`ZONE_RESOURCE_POOL_EXHAUSTED`), $0.
 - **Pass 3 (07:46 UTC): both sessions obtained europe-west4-a on the first request.**
 - **PT-A (ε + linear):** session 2dc7419c58271052, SSH_READY 07:48 UTC, both runs completed 30 000 steps (ε 2.55 h, linear 2.58 h, 0.26 s/step), checkpoints fetched and sha256-verified, session closed by the orchestrator at 13:09:51 UTC. **Charged: 5.37 h, $7.245** (quote cap $8.78).
-- **PT-B (temporal + latency):** session fa8bd5cddf281420; see below.
+- **PT-B (temporal + latency):** session fa8bd5cddf281420, SSH_READY 07:49 UTC, training started 07:56 UTC. It ran at **16.7 s/step** (single-frame: 0.26 s/step; no recompilation, 13 graphs), so it stopped at its time bound at **step 1 395 of 30 000** with its checkpoint (not extended, as pre-specified); checkpoint fetched and sha256-verified (e47dc0c6…). Too little time remained for the latency benchmark (needs ≥ 900 s; 450 s left), so the temporal TPU latency was **not measured**. Session closed by the orchestrator at 14:59:51 UTC. **Charged: 7.18 h, $9.6975** (quote cap $10.13).
+- **Total post-test TPU spend: $16.94 of the approved $18.91.** No session open.
 - Logs: `results/posttest/tpu_pt{a,b}/retry_loop.log`, `orchestrator_loopr2{1,2,3}.log`, `tpu_pt{a,b}/session/`, `tpu_pt{a,b}/runs/`.

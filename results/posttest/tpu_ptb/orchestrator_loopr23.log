@@ -1,0 +1,97 @@
+2026-11-18T07:46:27Z OPEN (other purpose, allowed by MAX_OPEN=2): 2dc7419c58271052
+2026-11-18T07:46:27Z ZONE europe-west4-a: request
+    Reserves $10.12: ct6e-standard-1t (flex-start) at $1.35/h for 7.5 h. Your group has $72.75 left after this, of $150.
+    Id:       fa8bd5cddf281420
+    State:    pending
+2026-11-18T07:49:14Z SSH_READY fa8bd5cddf281420 europe-west4-a
+2026-11-18T07:49:15Z broker deadline 2026-11-18T15:26:28Z; local hard stop 2026-11-18T15:20:28Z
+BD_START 2026-11-18T07:49:19Z git=e3811e5 jobs='tmp' hours=7.5 deadline_in_s=26100 POST_TEST_SUPPLEMENTARY
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok
+2026-11-18T07:49:24Z LAUNCHED
+2026-11-18T07:49:25Z | BD_START 2026-11-18T07:49:19Z git=e3811e5 jobs='tmp' hours=7.5 deadline_in_s=26100 POST_TEST_SUPPLEMENTARY
+2026-11-18T07:56:37Z | BD_START 2026-11-18T07:49:19Z git=e3811e5 jobs='tmp' hours=7.5 deadline_in_s=26100 POST_TEST_SUPPLEMENTARY STAGED 2026-11-18T07:56:13Z left_s=25686 PT_tmp_START 2026-11-18T07:56:15Z run=pt_tinys_tmp3_s1 max_hours=6.551
+2026-11-18T07:58:41Z progress: pt_tinys_tmp3_s1 None None None
+2026-11-18T08:08:59Z progress: pt_tinys_tmp3_s1 1 254.74405646324158 115.18
+2026-11-18T08:19:17Z progress: pt_tinys_tmp3_s1 10 60.176344368192886 96.94
+2026-11-18T08:29:34Z progress: pt_tinys_tmp3_s1 50 16.68654003739357 96.83
+2026-11-18T08:39:51Z progress: pt_tinys_tmp3_s1 100 16.685297036170958 136.4
+2026-11-18T08:50:09Z progress: pt_tinys_tmp3_s1 100 16.685297036170958 136.4
+2026-11-18T09:00:26Z progress: pt_tinys_tmp3_s1 100 16.685297036170958 136.4
+2026-11-18T09:10:43Z progress: pt_tinys_tmp3_s1 200 16.711049749851227 135.69
+2026-11-18T09:21:01Z progress: pt_tinys_tmp3_s1 200 16.711049749851227 135.69
+2026-11-18T09:31:18Z progress: pt_tinys_tmp3_s1 300 16.682731840610504 135.72
+2026-11-18T09:41:35Z progress: pt_tinys_tmp3_s1 300 16.682731840610504 135.72
+2026-11-18T09:51:53Z progress: pt_tinys_tmp3_s1 300 16.682731840610504 135.72
+2026-11-18T10:02:10Z progress: pt_tinys_tmp3_s1 400 16.682451314926148 135.66
+2026-11-18T10:12:27Z progress: pt_tinys_tmp3_s1 400 16.682451314926148 135.66
+2026-11-18T10:22:45Z progress: pt_tinys_tmp3_s1 400 16.682451314926148 135.66
+2026-11-18T10:33:03Z progress: pt_tinys_tmp3_s1 500 16.682374427318575 136.37
+2026-11-18T10:43:20Z progress: pt_tinys_tmp3_s1 500 16.682374427318575 136.37
+2026-11-18T10:53:38Z progress: pt_tinys_tmp3_s1 500 16.682374427318575 136.37
+2026-11-18T11:03:55Z progress: pt_tinys_tmp3_s1 600 16.74068257331848 135.83
+2026-11-18T11:14:12Z progress: pt_tinys_tmp3_s1 600 16.74068257331848 135.83
+2026-11-18T11:24:30Z progress: pt_tinys_tmp3_s1 700 16.68245762348175 135.8
+2026-11-18T11:34:47Z progress: pt_tinys_tmp3_s1 700 16.68245762348175 135.8
+2026-11-18T11:45:05Z progress: pt_tinys_tmp3_s1 700 16.68245762348175 135.8
+2026-11-18T11:55:22Z progress: pt_tinys_tmp3_s1 800 16.68281574010849 135.86
+2026-11-18T12:05:39Z progress: pt_tinys_tmp3_s1 800 16.68281574010849 135.86
+2026-11-18T12:15:57Z progress: pt_tinys_tmp3_s1 800 16.68281574010849 135.86
+2026-11-18T12:26:14Z progress: pt_tinys_tmp3_s1 900 16.68276074886322 145.34
+2026-11-18T12:36:31Z progress: pt_tinys_tmp3_s1 900 16.68276074886322 145.34
+2026-11-18T12:46:49Z progress: pt_tinys_tmp3_s1 1000 16.682780501842498 136.34
+2026-11-18T12:57:07Z progress: pt_tinys_tmp3_s1 1000 16.682780501842498 136.34
+2026-11-18T13:07:25Z progress: pt_tinys_tmp3_s1 1000 16.682780501842498 136.34
+2026-11-18T13:17:43Z progress: pt_tinys_tmp3_s1 1100 18.953766272068023 112.17
+2026-11-18T13:28:01Z progress: pt_tinys_tmp3_s1 1100 18.953766272068023 112.17
+2026-11-18T13:38:18Z progress: pt_tinys_tmp3_s1 1100 18.953766272068023 112.17
+2026-11-18T13:48:36Z progress: pt_tinys_tmp3_s1 1200 16.683240554332734 112.11
+2026-11-18T13:58:54Z progress: pt_tinys_tmp3_s1 1200 16.683240554332734 112.11
+2026-11-18T14:09:12Z progress: pt_tinys_tmp3_s1 1200 16.683240554332734 112.11
+2026-11-18T14:19:30Z progress: pt_tinys_tmp3_s1 1300 16.68320252418518 112.22
+2026-11-18T14:29:48Z progress: pt_tinys_tmp3_s1 1300 16.68320252418518 112.22
+2026-11-18T14:40:06Z progress: pt_tinys_tmp3_s1 1300 16.68320252418518 112.22
+2026-11-18T14:50:25Z progress: pt_tinys_tmp3_s1 1300 16.68320252418518 112.22
+2026-11-18T14:57:37Z | LAST_STEP pt_tinys_tmp3_s1 {"step": 1395, "final_val": {"ddim1": {"OR_IoU_micro": 0.8743533280325594, "OR_CD": 0.4329893895714024, "OR_F025": 0.4752892721432401, "OR_HD95": 1.5340027867214951, "range_MAE_m": 0.783856599999126, BD_END 2026-11-18T14:57:04Z left_s=435 BD_DONE 2026-11-18T14:57:06Z elapsed_s=25667
+2026-11-18T14:58:20Z CKPT_FETCHED runs/pt_tinys_tmp3_s1/ckpt_final.pt e47dc0c63397ea4ea9ff53eecdddb36fa61ce31ada3804e9020a11f789d9b412
+/home/yt250/ece661/results/posttest/tpu_ptb:
+orchestrator.log
+orchestrator_loop1.log
+orchestrator_loop2.log
+orchestrator_loop3.log
+orchestrator_loop4.log
+orchestrator_loopr21.log
+orchestrator_loopr22.log
+orchestrator_loopr23.log
+orchestrator_pass1_nocapacity.log
+orchestrator_pass2_nocapacity.log
+retry_loop.log
+runs
+session
+
+/home/yt250/ece661/results/posttest/tpu_ptb/runs:
+pt_tinys_tmp3_s1
+
+/home/yt250/ece661/results/posttest/tpu_ptb/runs/pt_tinys_tmp3_s1:
+early_checks.json
+final_metrics.json
+run_meta.json
+temporal_train.json
+temporal_val.json
+train_log.jsonl
+val_step001395.csv
+
+/home/yt250/ece661/results/posttest/tpu_ptb/session:
+bd_launcher.out
+bd.log
+bd_mem.csv
+bucket_listing.txt
+PT_tmp_TRAIN_RC=0 2026-11-18T14:56:49Z left_s=450
+KEPT pt_tinys_tmp3_s1 ckpt_final.pt e47dc0c63397ea4ea9ff53eecdddb36fa61ce31ada3804e9020a11f789d9b412
+LAST_STEP pt_tinys_tmp3_s1 {"step": 1395, "final_val": {"ddim1": {"OR_IoU_micro": 0.8743533280325594, "OR_CD": 0.4329893895714024, "OR_F025": 0.4752892721432401, "OR_HD95": 1.5340027867214951, "range_MAE_m": 0.783856599999126, 
+BD_END 2026-11-18T14:57:04Z left_s=435
+BD_DONE 2026-11-18T14:57:06Z elapsed_s=25667
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-18T14:59:58Z CLOSED fa8bd5cddf281420 -> ended 2026-11-18T14:59:51.775654+00:00
+SESSION fa8bd5cddf281420 europe-west4-a ended 7.18 9.6975 2026-11-18T14:59:51.775654+00:00
+2026-11-18T14:59:58Z POSTTEST_SESSION_COMPLETE zone=europe-west4-a

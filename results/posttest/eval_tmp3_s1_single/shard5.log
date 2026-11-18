@@ -1,0 +1,2 @@
+{"shard": 5, "cfg": "ddim1", "frames": 856, "wall_s": 369.7451481819153, "network_s": 189.13774466514587, "network_s_per_frame": 0.22095530918825454, "threads": 24, "note": "CPU wall time (shared machine), NOT a latency benchmark"}
+{"shard": 5, "cfg": "ddim5", "frames": 856, "wall_s": 299.2340350151062, "network_s": 187.30495166778564, "network_s_per_frame": 0.21881419587358136, "threads": 24, "note": "CPU wall time (shared machine), NOT a latency benchmark"}

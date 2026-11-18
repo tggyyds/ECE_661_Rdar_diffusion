@@ -59,7 +59,7 @@ We study one question: \emph{can lightweight radar-conditioned latent reconstruc
   \item \textbf{Quality--efficiency trade-off (experimental).} A controlled system-level comparison of Tiny-S, Tiny-L, Regression-S, SD2-Radar-Large and CFAR with observed-region metrics, two bounding diagnostics, measured TPU latency, and sequence- and seed-aware confidence intervals (\S\ref{sec:setup}).
   \item \textbf{Understanding diffusion (additional exploration).} A three-seed study showing that diffusion has \emph{no} established Chamfer or HD95 advantage over matched regression, but lowers range error and provides an uncertainty that ranks errors; more sampling steps hurt (\S\ref{sec:claimc}).
 \end{enumerate}
-All quality claims are restricted to LiDAR-observed directions (\S\ref{sec:disc}). The proposal's optional requirement (temporal multi-frame conditioning) and the $\epsilon$/schedule ablations were not executed before the test; DDPM and DDIM-50 sampling were evaluated only afterwards, on validation (\supp{I}, \supp{K}).
+All quality claims are restricted to LiDAR-observed directions (\S\ref{sec:disc}). The proposal's optional requirement (temporal multi-frame conditioning), the $\epsilon$/schedule ablations and DDPM/DDIM-50 sampling were run only after the test, on validation; the temporal model reached only 5\,\% of its training, so its gain remains open (\supp{I}, \supp{K}).
 
 \section{Related work and problem formulation}
 \label{sec:related}

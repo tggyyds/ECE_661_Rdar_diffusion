@@ -1,0 +1,11 @@
+total 68575
+-rw-rw-rw- 1 root root 34112058 Nov 18 14:56 ckpt_final.pt
+-rw-rw-rw- 1 root root 34113331 Nov 18 14:38 ckpt_latest.pt
+-rw-rw-rw- 1 root root     3831 Nov 18 14:56 early_checks.json
+-rw-rw-rw- 1 root root     1806 Nov 18 14:56 final_metrics.json
+-rw-rw-rw- 1 root root    42007 Nov 18 14:56 run_meta.json
+-rw-rw-rw- 1 root root      239 Nov 18 14:56 temporal_train.json
+-rw-rw-rw- 1 root root      127 Nov 18 14:56 temporal_val.json
+-rw-rw-rw- 1 root root    15048 Nov 18 14:56 train_log.jsonl
+-rw-rw-rw- 1 root root  1929335 Nov 18 14:56 val_step001395.csv
+drwxrwxrwx 1 root root        0 Nov 18 14:58 xla_cache
