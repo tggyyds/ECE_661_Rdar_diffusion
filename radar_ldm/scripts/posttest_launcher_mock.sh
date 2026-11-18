@@ -9,6 +9,7 @@
 #   M7 unknown job             -> ABORT
 #   M8 tmpr + speed gate pass  -> trained with --temporal_gather rows, bench uses the tmpr checkpoint
 #   M9 tmpr + speed gate fail  -> SPEED_ABORT, run stopped, no temporal bench
+#   M10 tmpi (input-space)     -> --temporal_gather input, 24 workers, bench uses the tmpi checkpoint
 # Usage: OUT=<dir> bash posttest_launcher_mock.sh   (exit code = number of failed scenarios)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:?}; mkdir -p "$OUT"; FAIL=0
@@ -85,4 +86,9 @@ grep -q -- "--temporal_gather rows" $d/home/train_calls.log && grep -q "pt_tinys
   && echo "PASS M8_args" || { echo "FAIL M8_args"; FAIL=$((FAIL+1)); }
 d=$(scenario M9 P_JOBS="tmpr" P_HOURS=7 P_BENCH=1 P_MAX_SPS=0.8 GATE_POLL=1 MOCK_SPS_pt_tinys_tmp3r_s1=16.7)
 expect M9 $d "PT_tmpr_SPEED_ABORT step=300 s_per_step=16.7 > 0.8" "PT_tmpr_STOPPED" "!KEPT pt_tinys_tmp3r_s1 ckpt_final.pt" "!BENCH_RC tmp" "BENCH_RC tinys_s0=0" "BD_DONE"
+d=$(scenario M10 P_JOBS="tmpi" P_HOURS=7.5 P_BENCH=1 P_MAX_SPS=0.7 GATE_POLL=1 MOCK_SPS_pt_tinys_tmp3i_s1=0.45)
+expect M10 $d "PT_tmpi_SPEED_OK step=300 s_per_step=0.45" "PT_tmpi_TRAIN_RC=0" "KEPT pt_tinys_tmp3i_s1 ckpt_final.pt" "BENCH_RC tmp=0" "BD_DONE"
+grep -q -- "--temporal_gather input" $d/home/train_calls.log && grep -q -- "--workers 24" $d/home/train_calls.log \
+  && ! grep -q -- "--workers 24" <(grep -v tmp3i $d/home/train_calls.log) && grep -q "pt_tinys_tmp3i_s1/ckpt_final.pt" $d/home/bench_calls.log \
+  && echo "PASS M10_args" || { echo "FAIL M10_args"; FAIL=$((FAIL+1)); }
 echo "MOCK_FAILURES $FAIL"; exit $FAIL

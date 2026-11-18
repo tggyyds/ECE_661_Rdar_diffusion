@@ -107,3 +107,16 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Charged: 0.33 h, $0.45.** Session closed 18:47:51 UTC, nothing open.
 - **Defect.** The local orchestrator's abort pattern (`grep "ABORT"`) also matched `SPEED_ABORT`, so it closed the session before the VM launcher reached the frozen Tiny-S DDPM-1000/DDIM-50 latency benchmark. That latency therefore remains unmeasured. Fixed in `posttest_local.sh` (`(^|[^_])ABORT`); the orchestrator mock still passes.
 - **Total post-test TPU spend: $17.39** (PT-A $7.25, PT-B $9.70, PT-C $0.45).
+
+### PT-C second attempt (user 2026-11-18: "接着尝试", then chose "Align on CPU"): input-space alignment, same PT-C cap
+- **Design change, approved by the user.** The past radar cubes are aligned to the current frame on the **host CPU by the data loader**, at input resolution. It is the same trilinear interpolation with zero padding (scipy `grid-constant`, tested equal to `trilinear_gather`). The data loader also supplies feature-level coverage masks for the fusion.
+- **What the TPU runs.** Three encoder passes plus the softmax fusion; there is no gather or scatter on the device.
+- **What stays the same.** Fusion, frame dropout, oracle poses, seed, 30 000 steps and all other settings are as in PT-B. The difference from PT-B is *where* the alignment happens: on the input instead of on the encoder features. It is therefore reported as a variant.
+- **Evidence.**
+  - Unit tests: 44/44. They cover equality with the gather on the input grid, coverage equality, single-frame equivalence, gradients, the absence of a device gather, and dataset items.
+  - XLA-CPU 4-step training smoke run: pass (`results/posttest/cpu_tests/p6_tmpi`).
+  - CPU cost: 0.22 s per sample, against 0.10 s for feature-space alignment. With **24 loader workers** on the 44-vCPU VM, about 0.3 s/step of loader capacity.
+  - Memory: the earlier temporal run had at least 58.8 GB free; the extra workers are estimated at +12–20 GB, above the 20 GB floor.
+- **Run.** `P_JOBS=tmpi` (run `pt_tinys_tmp3i_s1`), with the same speed gate (0.7 s/step at step 100). If training completes, it is followed by the TPU latency benchmark, which reports the CPU alignment time separately. The frozen-model DDPM-1000 latency benchmark also runs.
+- **Cost.** Quote 7.5 h = $10.13. PT-C total ≤ $0.45 + $10.13 = **$10.58 ≤ $10.81 approved**. If the gate trips: about $0.5–1.
+- **Retries.** `SESSION=ptd`, same bounded loop: at most 4 passes, five zones.

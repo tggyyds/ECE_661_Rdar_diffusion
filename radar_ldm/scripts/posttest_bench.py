@@ -88,15 +88,28 @@ def main():
         W = np.load(root / seq / "radar_poses.npz")["world_from_radar"]
         i = int(fid)
         rs = [load(fid)] + [load(f"{i - k:06d}") for k in range(1, K)]
-        cs = [identity_coords()] + [warp_coords(np.linalg.inv(W[i - k]) @ W[i]) for k in range(1, K)]
-        inp1 = {"radar": torch.stack(rs)[None].to(dev), "coords": torch.from_numpy(np.stack(cs))[None].to(dev),
-                "valid": torch.ones(1, K).to(dev)}
+        if targs.get("temporal_gather") == "input":  # past cubes aligned on the host CPU: timed and reported separately
+            import time as _t
+            from radar_ldm.temporal import feature_coverage, warp_cube
+            t0 = _t.perf_counter()
+            rels = [np.linalg.inv(W[i - k]) @ W[i] for k in range(1, K)]
+            rs = [rs[0]] + [warp_cube(r.half(), rel).float() for r, rel in zip(rs[1:], rels)]
+            cov = [torch.ones(1, 16, 16, 64)] + [feature_coverage(rel) for rel in rels]
+            cpu_align_ms = (_t.perf_counter() - t0) * 1e3
+            inp1 = {"radar": torch.stack(rs)[None].to(dev), "cov": torch.stack(cov)[None].to(dev), "valid": torch.ones(1, K).to(dev)}
+        else:
+            cpu_align_ms = None
+            cs = [identity_coords()] + [warp_coords(np.linalg.inv(W[i - k]) @ W[i]) for k in range(1, K)]
+            inp1 = {"radar": torch.stack(rs)[None].to(dev), "coords": torch.from_numpy(np.stack(cs))[None].to(dev),
+                    "valid": torch.ones(1, K).to(dev)}
         inp32 = {k: v.expand(32, *v.shape[1:]).contiguous() for k, v in inp1.items()}
     else:
+        cpu_align_ms = None
         inp1 = load(fid)[None].to(dev)
         inp32 = inp1.expand(32, -1, -1, -1, -1).contiguous()
     res = {"POST_TEST_SUPPLEMENTARY": True, "device": devname, "frame": a.frame, "ckpt": a.ckpt, "train_step": st["step"],
-           "train_args": {k: targs.get(k) for k in ("width", "mode", "schedule", "param", "temporal_frames")},
+           "train_args": {k: targs.get(k) for k in ("width", "mode", "schedule", "param", "temporal_frames", "temporal_gather")},
+           "cpu_align_ms_per_frame": cpu_align_ms,  # input-space temporal: host-side alignment of the K-1 past cubes (add to latency)
            "params_M": {"encoder": param_count(model.encoder) / 1e6, "denoiser": param_count(model.denoiser) / 1e6,
                         "total_trainable": param_count(model) / 1e6},
            "temporal_note": "recompute mode: every call encodes all K frames" if K > 1 else None}

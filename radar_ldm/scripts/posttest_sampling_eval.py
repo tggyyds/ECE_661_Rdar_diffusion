@@ -92,7 +92,8 @@ def main():
     K = int(targs.get("temporal_frames", 1) or 1)
     if K > 1:
         ds = TemporalRadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, K=K, mode=a.temporal_mode,
-                                          frame_dropout=0.0)
+                                          frame_dropout=0.0,
+                                          warp_space="input" if targs.get("temporal_gather") == "input" else "feature")
     else:
         ds = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, allow_test=False)
     n = len(ds)

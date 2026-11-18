@@ -109,8 +109,9 @@ def get_args():
     ap.add_argument("--temporal_frames", type=int, default=1, help="K causal frames {t, t-1, ..} (radar_ldm/temporal.py)")
     ap.add_argument("--temporal_mode", default="aligned", choices=["aligned", "noalign", "repeat", "single"])
     ap.add_argument("--frame_dropout", type=float, default=0.2, help="per past frame, training only (temporal)")
-    ap.add_argument("--temporal_gather", default="elem", choices=["elem", "rows"],
-                    help="past-frame warp kernel (identical values): elem = 2026-11-18 run, rows = row gather for TPU")
+    ap.add_argument("--temporal_gather", default="elem", choices=["elem", "rows", "input"],
+                    help="past-frame alignment: elem = 2026-11-18 run, rows = same values with a row gather, "
+                         "input = past radar CUBES aligned on the CPU by the data loader (no gather on the device)")
     a = ap.parse_args()
     a.guard_version = MG.resolve_guard_version(a.guard_version, a.guard_baseline_after_ema)
     a.guard_baseline_after_ema = a.guard_version == "v1-ema"  # the v1 / v1-ema code below reads this flag
@@ -386,14 +387,16 @@ def main():
 
     if a.temporal_frames > 1:
         train = TemporalRadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, K=a.temporal_frames,
-                                             mode=a.temporal_mode, frame_dropout=a.frame_dropout)
+                                             mode=a.temporal_mode, frame_dropout=a.frame_dropout,
+                                             warp_space="input" if a.temporal_gather == "input" else "feature")
     else:
         train = RadarLidarLatentData(a.data, a.masks, "train", a.latent_cache, elev_collapse=a.elev_collapse)
     if a.limit_train:
         train.frames = train.frames[: a.limit_train]
     if a.temporal_frames > 1:
         val = TemporalRadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, K=a.temporal_frames,
-                                           mode=a.temporal_mode, frame_dropout=0.0, subset=a.val_subset)
+                                           mode=a.temporal_mode, frame_dropout=0.0, subset=a.val_subset,
+                                             warp_space="input" if a.temporal_gather == "input" else "feature")
     else:
         val = RadarLidarLatentData(a.data, a.masks, "validation", a.latent_cache, subset=a.val_subset, elev_collapse=a.elev_collapse)
     val.frames = val.frames[: a.val_subset]

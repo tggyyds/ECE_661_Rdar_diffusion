@@ -82,6 +82,33 @@ def identity_coords(stride=FEAT_STRIDE):
     return np.stack(g, -1)
 
 
+_P1 = {}
+
+
+def warp_cube(radar, past_from_cur):
+    """INPUT-SPACE alignment (warp_space="input", added 2026-11-18 for TPU speed): resample a past radar cube
+    [2,128,32,128] (torch fp16) onto the current radar grid on the CPU, trilinear with zero padding - the same
+    interpolation as trilinear_gather (scipy mode "grid-constant"; tested), but on the full-resolution input instead of
+    the 3-D encoder features."""
+    from scipy.ndimage import map_coordinates
+    if "p" not in _P1:
+        _P1["p"] = voxel_points((1, 1, 1)).astype(np.float32)
+    R = past_from_cur.astype(np.float32)
+    c = points_to_index(_P1["p"] @ R[:3, :3].T + R[:3, 3], (1, 1, 1)).astype(np.float32).T
+    x = radar.float().numpy()
+    out = np.stack([map_coordinates(x[k], c, order=1, mode="grid-constant", cval=0.0, prefilter=False) for k in range(x.shape[0])])
+    return torch.from_numpy(out.reshape(x.shape).astype(np.float16))
+
+
+def feature_coverage(past_from_cur):
+    """[1,16,16,64] float32: sum of in-bounds trilinear corner weights of the feature-grid warp (same as the `cov`
+    output of trilinear_gather); used to mask the fusion in input-space mode."""
+    from scipy.ndimage import map_coordinates
+    c = warp_coords(past_from_cur).reshape(-1, 3).T
+    cov = map_coordinates(np.ones(FEAT, np.float32), c, order=1, mode="grid-constant", cval=0.0, prefilter=False)
+    return torch.from_numpy(cov.reshape(1, *FEAT).astype(np.float32))
+
+
 def trilinear_gather(f, coords):
     """f [B,C,D,H,W]; coords [B,D,H,W,3] fractional (d,h,w) indices into f. Returns (sampled [B,C,D,H,W],
     coverage [B,1,D,H,W] = sum of in-bounds corner weights). Out-of-bounds corners contribute 0. Gather-based so it
@@ -143,7 +170,7 @@ def trilinear_gather_rows(f, coords):
     return (out.permute(0, 2, 1).reshape(B, C, Dd, Hh, Ww), cov.permute(0, 2, 1).reshape(B, 1, Dd, Hh, Ww))
 
 
-GATHERS = {"elem": trilinear_gather, "rows": trilinear_gather_rows}
+GATHERS = {"elem": trilinear_gather, "rows": trilinear_gather_rows, "input": None}  # input: aligned by the data loader
 
 
 class TemporalRadarLatentDenoiser(RadarLatentDenoiser):
@@ -153,11 +180,12 @@ class TemporalRadarLatentDenoiser(RadarLatentDenoiser):
     def __init__(self, width=32, mode="diffusion", K=3, gather="elem", **kw):
         super().__init__(width=width, mode=mode, **kw)
         self.K = K
-        self.gather = GATHERS[gather]  # "elem": as in the 2026-11-18 run; "rows": same values, TPU-friendly
+        self.gather = GATHERS[gather]  # elem: 2026-11-18 run; rows: same values, TPU-friendly; input: loader-aligned
         self.frame_logits = nn.Parameter(torch.zeros(K))  # learned per-frame-offset fusion weights
 
     def encode_radar(self, inp):
-        r, coords, valid = inp["radar"], inp["coords"], inp["valid"]
+        r, valid = inp["radar"], inp["valid"]
+        coords = inp.get("coords")
         B, K = r.shape[:2]
         f = self.encoder.encode3d(r.reshape(B * K, *r.shape[2:]))
         f = f.reshape(B, K, *f.shape[1:])
@@ -167,6 +195,8 @@ class TemporalRadarLatentDenoiser(RadarLatentDenoiser):
         for k in range(K):
             if k == 0:
                 fk, cov = f[:, 0], torch.ones_like(f[:, 0, :1])
+            elif self.gather is None:  # input-space alignment: the past cube was already warped; coverage precomputed
+                fk, cov = f[:, k], inp["cov"][:, k].to(f.dtype)
             else:
                 fk, cov = self.gather(f[:, k], coords[:, k])
             m = wts[k] * cov * valid[:, k].view(B, 1, 1, 1, 1).to(f.dtype)
@@ -190,8 +220,11 @@ class TemporalRadarLidarLatentData(RadarLidarLatentData):
     (all past invalid). frame_dropout: probability of marking a valid past frame invalid (training only)."""
 
     def __init__(self, root, mask_root, split, cache_root=None, K=3, mode="aligned", frame_dropout=0.0,
-                 allow_test=False, subset=None):
+                 allow_test=False, subset=None, warp_space="feature"):
         super().__init__(root, mask_root, split, cache_root, allow_test, subset)
+        assert warp_space in ("feature", "input")
+        self.warp_space = warp_space
+        self.cov1 = torch.ones(1, *FEAT)
         if split == "test" and not allow_test:
             raise PermissionError("test split locked")
         self.K, self.mode, self.p_drop = K, mode, frame_dropout
@@ -243,6 +276,15 @@ class TemporalRadarLidarLatentData(RadarLidarLatentData):
                 vs.append(1.0)
             else:
                 rs.append(radar), cs.append(self.ident), vs.append(0.0)
+        if self.warp_space == "input":  # align past cubes here (CPU) and pass feature-level coverage instead of coords
+            rs2, cov = [radar], [self.cov1]
+            for r, c, v, (_, _, rel, _) in zip(rs[1:], cs[1:], vs[1:], self.past_info(seq, fid)):
+                if v and c is not self.ident:
+                    rs2.append(warp_cube(r, rel)), cov.append(feature_coverage(rel))
+                else:
+                    rs2.append(r), cov.append(self.cov1)
+            return ({"radar": torch.stack(rs2), "cov": torch.stack(cov), "valid": torch.tensor(vs, dtype=torch.float32)},
+                    lat, gr, go, va, idx)
         inp = {"radar": torch.stack(rs), "coords": torch.from_numpy(np.stack(cs)),
                "valid": torch.tensor(vs, dtype=torch.float32)}
         return inp, lat, gr, go, va, idx

@@ -217,3 +217,83 @@ def test_warp_improves_alignment_on_real_pairs():
         w0, cov0 = T.trilinear_gather(past[None, None], i0)
         better += corr(cur, w[0, 0], cov) > corr(cur, w0[0, 0], cov0)
     assert better >= 0.6 * len(sel), better
+
+
+# ---- input-space alignment (warp_space="input" / gather="input", added 2026-11-18 for TPU throughput) ----
+def _rel(yaw=0.12, tx=0.25, ty=-0.05):
+    R = np.eye(4)
+    R[:3, :3] = [[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]]
+    R[:3, 3] = [tx, ty, 0.0]
+    return R
+
+
+def test_warp_cube_equals_trilinear_gather_on_input_grid():
+    torch.manual_seed(3)
+    r = torch.randn(2, *T.CUBE).half()
+    rel = _rel()
+    a = T.warp_cube(r, rel).float()
+    c = torch.from_numpy(T.warp_coords(rel, stride=(1, 1, 1)))[None]
+    b, _ = T.trilinear_gather(r.float()[None], c)
+    assert torch.allclose(a, b[0], atol=2e-3, rtol=1e-3)  # fp16 output
+
+
+def test_feature_coverage_equals_gather_coverage():
+    rel = _rel(0.3, 0.6, 0.2)
+    cov = T.feature_coverage(rel)
+    _, ref = T.trilinear_gather(torch.zeros(1, 1, *T.FEAT), torch.from_numpy(T.warp_coords(rel))[None])
+    assert torch.allclose(cov, ref[0], atol=1e-5) and float(cov.min()) < 0.5  # some voxels leave the past FOV
+
+
+def test_input_mode_model_matches_single_frame_and_trains_fusion():
+    torch.manual_seed(4)
+    single = RadarLatentDenoiser(width=8).eval()
+    temp = T.TemporalRadarLatentDenoiser(width=8, K=3, gather="input").eval()
+    _copy_weights(single, temp)
+    r = torch.randn(1, 2, 128, 32, 128)
+    ones = torch.ones(1, 3, 1, *T.FEAT)
+    rep = {"radar": r[:, None].expand(1, 3, *r.shape[1:]).clone(), "cov": ones, "valid": torch.ones(1, 3)}
+    drop = {"radar": torch.randn(1, 3, 2, 128, 32, 128), "cov": ones, "valid": torch.tensor([[1.0, 0.0, 0.0]])}
+    drop["radar"][:, 0] = r
+    with torch.no_grad():
+        for x, y, z in zip(single.encode_radar(r), temp.encode_radar(rep), temp.encode_radar(drop)):
+            assert torch.allclose(x, y, atol=1e-5) and torch.allclose(x, z, atol=1e-5)
+    temp.train()
+    rr = torch.randn(1, 3, 2, 128, 32, 128, requires_grad=True)
+    cov = ones.clone()
+    cov[:, 1, :, :4] = 0.0  # part of the current grid not covered by the past frame
+    sum(f.pow(2).mean() for f in temp.encode_radar({"radar": rr, "cov": cov, "valid": torch.ones(1, 3)})).backward()
+    assert temp.frame_logits.grad.abs().sum() > 0 and rr.grad[:, 1:].abs().sum() > 0
+
+
+def test_input_mode_has_no_device_gather():
+    """The point of input mode: the model's forward contains no gather/scatter (alignment happens in the loader)."""
+    temp = T.TemporalRadarLatentDenoiser(width=8, K=3, gather="input")
+    called = []
+    orig = torch.gather
+    torch.gather = lambda *a, **k: (called.append(1), orig(*a, **k))[1]
+    try:
+        temp.encode_radar({"radar": torch.randn(1, 3, 2, 128, 32, 128), "cov": torch.ones(1, 3, 1, *T.FEAT),
+                           "valid": torch.ones(1, 3)})
+    finally:
+        torch.gather = orig
+    assert not called
+
+
+@real
+def test_input_mode_dataset_items():
+    ds = T.TemporalRadarLidarLatentData(DS, MK, "validation", LC, K=3, warp_space="input")
+    ref = T.TemporalRadarLidarLatentData(DS, MK, "validation", LC, K=3)
+    i = 10
+    inp, raw = ds[i][0], ref[i][0]
+    assert set(inp) == {"radar", "cov", "valid"} and inp["cov"].shape == (3, 1, *T.FEAT)
+    assert inp["valid"].tolist() == [1.0, 1.0, 1.0] and torch.equal(inp["radar"][0], raw["radar"][0])
+    seq, fid = ds.frames[i]
+    rel = [p[2] for p in ds.past_info(seq, fid)]
+    for k in (1, 2):
+        assert torch.equal(inp["radar"][k], T.warp_cube(raw["radar"][k], rel[k - 1]))
+        assert torch.allclose(inp["cov"][k], T.feature_coverage(rel[k - 1]))
+    ds.mode = "noalign"
+    na = ds[i][0]
+    assert torch.equal(na["radar"][1], raw["radar"][1]) and torch.equal(na["cov"], torch.ones_like(na["cov"]))
+    ds.mode = "single"
+    assert ds[i][0]["valid"].tolist() == [1.0, 0.0, 0.0]

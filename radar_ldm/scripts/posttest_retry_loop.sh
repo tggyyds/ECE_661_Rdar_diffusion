@@ -23,7 +23,12 @@ case ${SESSION:?} in
        [ -n "${PTC_APPROVED:-}" ] || { echo "PT-C not approved: set PTC_APPROVED only after the user approves it"; exit 2; }
        export QUOTE_MAX=10.81 HOURS=8 PURPOSE=posttest-temporal-rows VM_ENV='P_JOBS="tmpr" P_HOURS=8 P_BENCH=1 P_MAX_SPS=0.7' \
          RUNS="pt_tinys_tmp3r_s1" FETCH_CKPTS="runs/pt_tinys_tmp3r_s1/ckpt_final.pt" RESULTS=$R/tpu_ptc ;;
-  *) echo "SESSION must be pta, ptb or ptc"; exit 2 ;;
+  ptd) # PT-C second attempt: temporal with INPUT-SPACE alignment (user 2026-11-18: "Align on CPU"), inside the PT-C cap
+       # ($10.81; PT-C used $0.45, this quote <= $10.13 -> total <= $10.58).
+       [ -n "${PTC_APPROVED:-}" ] || { echo "PT-C not approved: set PTC_APPROVED only after the user approves it"; exit 2; }
+       export QUOTE_MAX=10.13 HOURS=7.5 PURPOSE=posttest-temporal-input VM_ENV='P_JOBS="tmpi" P_HOURS=7.5 P_BENCH=1 P_MAX_SPS=0.7' \
+         RUNS="pt_tinys_tmp3i_s1" FETCH_CKPTS="runs/pt_tinys_tmp3i_s1/ckpt_final.pt" RESULTS=$R/tpu_ptd ;;
+  *) echo "SESSION must be pta, ptb, ptc or ptd"; exit 2 ;;
 esac
 L=$RESULTS/retry_loop.log
 for n in $(seq 1 $MAX_PASSES); do
