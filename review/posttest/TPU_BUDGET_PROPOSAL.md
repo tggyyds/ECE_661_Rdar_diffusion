@@ -74,3 +74,28 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **PT-B (temporal + latency):** session fa8bd5cddf281420, SSH_READY 07:49 UTC, training started 07:56 UTC. It ran at **16.7 s/step** (single-frame: 0.26 s/step; no recompilation, 13 graphs), so it stopped at its time bound at **step 1 395 of 30 000** with its checkpoint (not extended, as pre-specified); checkpoint fetched and sha256-verified (e47dc0c6…). Too little time remained for the latency benchmark (needs ≥ 900 s; 450 s left), so the temporal TPU latency was **not measured**. Session closed by the orchestrator at 14:59:51 UTC. **Charged: 7.18 h, $9.6975** (quote cap $10.13).
 - **Total post-test TPU spend: $16.94 of the approved $18.91.** No session open.
 - Logs: `results/posttest/tpu_pt{a,b}/retry_loop.log`, `orchestrator_loopr2{1,2,3}.log`, `tpu_pt{a,b}/session/`, `tpu_pt{a,b}/runs/`.
+
+## Proposal PT-C (2026-11-18): temporal re-run with a TPU-friendly warp: **NOT APPROVED**
+**Why.** PT-B trained at 16.7 s/step (65× the single-frame runs) and reached only 1 395 of 30 000 steps, so the optional requirement's gain over single-frame radar is still unmeasured (supp. §K.3).
+**Fix (CPU work, $0, commit ce7172d).**
+- **Change.** `trilinear_gather_rows` gathers whole 64-channel rows of a channels-last view (`index_select`). The old version did an element-wise gather expanded over the channels.
+- **Same results.** Values and gradients are identical; tests pass in fp64 to 1e-12 and fp32 to 1e-6, and at the model level. Full suite 39/39.
+- **Lowered HLO, per corner.** The old warp does 33.5 M scalar gathers and 33.5 M scalar scatters. The new one does 524 288 row gathers and scatters of 64 channels.
+- **XLA-CPU timing.** Warp forward + backward at batch 32: 0.57 s instead of 1.84 s.
+- **TPU speed not yet measured.** CPU timings cannot predict the TPU speed. That is why the run has a speed gate.
+
+**Run.**
+- **Job.** One flex v6e-1 session, `P_JOBS=tmpr`, run `pt_tinys_tmp3r_s1`.
+- **Settings.** Identical to PT-B (seed 1, 30 000 steps, K=3, oracle-pose warp, frame dropout 0.2) except `--temporal_gather rows`.
+- **Speed gate.** `P_MAX_SPS=0.7`: if the first training record at step ≥ 100 shows more than 0.7 s/step, the run is stopped immediately. The session then ends after the frozen Tiny-S DDPM-1000/DDIM-50 latency benchmark, which is still unmeasured.
+- **Benchmark.** If training completes, the TPU latency of the temporal model is benchmarked.
+- **Evaluation.** Afterwards on CPU, exactly as §K.3. The new model is compared with the frozen single-frame Tiny-S s1 and with its own input ablations.
+
+**Cost.**
+- **Cap.** The quote cap is $10.81 (8 h × $1.35).
+- **If the gate trips.** About 0.5–0.8 h ≈ $0.70–1.10: staging, compile, 100 steps and the benchmark.
+- **If it trains at 0.4–0.7 s/step.** About 4–7 h ≈ $5.40–9.50.
+- **Spending so far.** Post-test spending is $16.94 of the $18.91 approved, so PT-C needs a **new approval of up to $10.81**.
+
+**Retries.** Same bounded loop (`SESSION=ptc`, at most 4 passes, 90 min apart, five zones). The loop refuses to start unless `PTC_APPROVED` is set.
+**Archive.** `radar_ldm_ce7172d.tgz` (scratchpad `archive_pt_ce7172d`), 64 files checksummed.
