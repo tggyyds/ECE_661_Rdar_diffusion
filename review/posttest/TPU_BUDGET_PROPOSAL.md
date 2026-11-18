@@ -99,3 +99,11 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 
 **Retries.** Same bounded loop (`SESSION=ptc`, at most 4 passes, 90 min apart, five zones). The loop refuses to start unless `PTC_APPROVED` is set.
 **Archive.** `radar_ldm_ce7172d.tgz` (scratchpad `archive_pt_ce7172d`), 64 files checksummed.
+
+### PT-C outcome (2026-11-18): speed gate stopped the run, $0.45
+- Session 52154bb284339068, europe-west4-a, first request of pass 1 (18:23 UTC), SSH_READY 18:27, training from 18:34.
+- s/step: 133.8 (step 1, compile), 23.4 (step 10), **2.20 (step 50), 2.20 (step 100)**. That is 7.6× faster than PT-B's 16.7 s/step, but above the 0.7 s/step gate. At 2.2 s/step, 30 000 steps would need about 18 h.
+- `PT_tmpr_SPEED_ABORT step=100 s_per_step=2.199 > 0.7`, train rc 143. No final checkpoint (none expected).
+- **Charged: 0.33 h, $0.45.** Session closed 18:47:51 UTC, nothing open.
+- **Defect.** The local orchestrator's abort pattern (`grep "ABORT"`) also matched `SPEED_ABORT`, so it closed the session before the VM launcher reached the frozen Tiny-S DDPM-1000/DDIM-50 latency benchmark. That latency therefore remains unmeasured. Fixed in `posttest_local.sh` (`(^|[^_])ABORT`); the orchestrator mock still passes.
+- **Total post-test TPU spend: $17.39** (PT-A $7.25, PT-B $9.70, PT-C $0.45).

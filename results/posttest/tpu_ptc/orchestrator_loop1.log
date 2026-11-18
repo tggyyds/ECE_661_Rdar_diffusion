@@ -1,0 +1,44 @@
+2026-11-18T18:23:55Z ZONE europe-west4-a: request
+    Reserves $10.80: ct6e-standard-1t (flex-start) at $1.35/h for 8 h. Your group has $64.11 left after this, of $150.
+    Id:       52154bb284339068
+    State:    pending
+2026-11-18T18:27:13Z SSH_READY 52154bb284339068 europe-west4-a
+2026-11-18T18:27:13Z broker deadline 2026-11-19T02:33:55Z; local hard stop 2026-11-19T02:27:55Z
+BD_START 2026-11-18T18:27:17Z git=ce7172d jobs='tmpr' hours=8 deadline_in_s=27900 POST_TEST_SUPPLEMENTARY
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok
+2026-11-18T18:27:22Z LAUNCHED
+2026-11-18T18:27:24Z | BD_START 2026-11-18T18:27:17Z git=ce7172d jobs='tmpr' hours=8 deadline_in_s=27900 POST_TEST_SUPPLEMENTARY
+2026-11-18T18:35:37Z | BD_START 2026-11-18T18:27:17Z git=ce7172d jobs='tmpr' hours=8 deadline_in_s=27900 POST_TEST_SUPPLEMENTARY STAGED 2026-11-18T18:34:45Z left_s=27452 PT_tmpr_START 2026-11-18T18:34:46Z run=pt_tinys_tmp3r_s1 max_hours=7.042
+2026-11-18T18:36:41Z progress: pt_tinys_tmp3r_s1 None None None
+2026-11-18T18:44:54Z | PT_tmpr_START 2026-11-18T18:34:46Z run=pt_tinys_tmp3r_s1 max_hours=7.042 PT_tmpr_SPEED_ABORT step=100 s_per_step=2.199235191345215 > 0.7 PT_tmpr_TRAIN_RC=143 2026-11-18T18:44:51Z left_s=26846
+2026-11-18T18:44:54Z VM launcher aborted
+scp: /mnt/group/runs/pt_tinys_tmp3r_s1/ckpt_final.pt: No such file or directory
+2026-11-18T18:45:06Z CKPT_FETCH_FAILED runs/pt_tinys_tmp3r_s1/ckpt_final.pt
+/home/yt250/ece661/results/posttest/tpu_ptc:
+orchestrator_loop1.log
+retry_loop.log
+runs
+session
+
+/home/yt250/ece661/results/posttest/tpu_ptc/runs:
+pt_tinys_tmp3r_s1
+
+/home/yt250/ece661/results/posttest/tpu_ptc/runs/pt_tinys_tmp3r_s1:
+early_checks.json
+run_meta.json
+temporal_train.json
+temporal_val.json
+train_log.jsonl
+
+/home/yt250/ece661/results/posttest/tpu_ptc/session:
+bd_launcher.out
+bd.log
+bd_mem.csv
+bucket_listing.txt
+PT_tmpr_TRAIN_RC=143 2026-11-18T18:44:51Z left_s=26846
+LAST_STEP pt_tinys_tmp3r_s1 {"step": 100, "loss": 2.444746494293213, "latent": 1.2623475790023804, "bce": 0.48254066705703735, "tversky": 0.11054326593875885, "range_huber": 0.09384104609489441, "normal": 0.44411322474479675, "c
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-18T18:47:56Z CLOSED 52154bb284339068 -> ended 2026-11-18T18:47:51.817007+00:00
+SESSION 52154bb284339068 europe-west4-a ended 0.33 0.45 2026-11-18T18:47:51.817007+00:00
+2026-11-18T18:47:56Z POSTTEST_SESSION_COMPLETE zone=europe-west4-a

@@ -1,0 +1,6 @@
+total 43
+-rw-rw-rw- 1 root root   746 Nov 18 18:44 early_checks.json
+-rw-rw-rw- 1 root root 37528 Nov 18 18:44 run_meta.json
+-rw-rw-rw- 1 root root   239 Nov 18 18:44 temporal_train.json
+-rw-rw-rw- 1 root root   127 Nov 18 18:44 temporal_val.json
+-rw-rw-rw- 1 root root  3300 Nov 18 18:44 train_log.jsonl

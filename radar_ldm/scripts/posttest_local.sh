@@ -105,7 +105,7 @@ print(int(dt.datetime.fromisoformat(d['deadline'].replace('Z','+00:00')).timesta
       [ -n "$p" ] && log "progress: $(echo $p)"
     fi
     echo "$m" | grep -q "BD_DONE" && { sleep 20; break; }
-    echo "$m" | grep -q "ABORT" && { log "VM launcher aborted"; break; }
+    echo "$m" | grep -qE "(^|[^_])ABORT" && { log "VM launcher aborted"; break; }  # SPEED_ABORT (a gated run) is not a launcher abort
     [ $(date +%s) -ge $HARD ] && { log "HARD DEADLINE (broker deadline - 6 min)"; break; }
     sleep 60
   done

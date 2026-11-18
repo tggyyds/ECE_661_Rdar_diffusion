@@ -1,0 +1,10 @@
+{
+ "frames": 512,
+ "K": 3,
+ "counts": {
+  "k1:sequence_start": 3,
+  "k2:sequence_start": 4,
+  "k1:ok": 509,
+  "k2:ok": 508
+ }
+}

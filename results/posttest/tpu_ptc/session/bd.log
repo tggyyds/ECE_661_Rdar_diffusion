@@ -1,0 +1,271 @@
+BD_START 2026-11-18T18:27:17Z git=ce7172d jobs='tmpr' hours=8 deadline_in_s=27900 POST_TEST_SUPPLEMENTARY
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.10-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /home/yiwei_tang/venv/bin/python3
+
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Selecting previously unselected package python3-pip-whl.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 66846 files and directories currently installed.)
+Preparing to unpack .../python3-pip-whl_22.0.2+dfsg-1ubuntu0.7_all.deb ...
+Unpacking python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../python3-setuptools-whl_59.6.0-1.2ubuntu0.22.04.3_all.deb ...
+Unpacking python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Selecting previously unselected package python3.10-venv.
+Preparing to unpack .../python3.10-venv_3.10.12-1~22.04.18_amd64.deb ...
+Unpacking python3.10-venv (3.10.12-1~22.04.18) ...
+Selecting previously unselected package python3-venv.
+Preparing to unpack .../python3-venv_3.10.6-1~22.04.1_amd64.deb ...
+Unpacking python3-venv (3.10.6-1~22.04.1) ...
+Setting up python3-setuptools-whl (59.6.0-1.2ubuntu0.22.04.3) ...
+Setting up python3-pip-whl (22.0.2+dfsg-1ubuntu0.7) ...
+Setting up python3.10-venv (3.10.12-1~22.04.18) ...
+Setting up python3-venv (3.10.6-1~22.04.1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+OK 2.9.0+cpu 2.9.0 TPU
+DIFFUSERS 0.32.2
+{"splits": ["train", "validation"], "sequences": 44, "files": 34918, "GB": 45.014869646, "seconds": 336.3, "MBps": 133.840616463131, "count_mismatch": {}}
+cache files: 46
+/home/yiwei_tang/data/ae_v1_frozen.pt: OK
+STAGED 2026-11-18T18:34:45Z left_s=27452
+PT_tmpr_START 2026-11-18T18:34:46Z run=pt_tinys_tmp3r_s1 max_hours=7.042
+{"compile_cache": {"restored_files": 0, "key": "b8fe1f0e0fa62322", "reason": "no cache for this key", "other_keys_ignored": []}}
+/home/yiwei_tang/radar_ldm/scripts/train_ldm.py:157: DeprecationWarning: Use torch_xla.device instead
+  return xm.xla_device(), xm.mark_step, xm.wait_device_ops, lambda dl, d: pl.MpDeviceLoader(dl, d), xm.save, compiles
+/home/yiwei_tang/radar_ldm/scripts/train_ldm.py:651: DeprecationWarning: Use torch_xla.sync instead
+  sync()
+{"step": 1, "event": "xla_compile", "prev_step": 0, "compiles_prev": 0, "compiles_total": 10, "delta": 10, "avail_GB": 112.79, "avail_prev_GB": null, "rss_main_GB": 32.88, "rss_workers_GB": 33.02, "procs": 33, "guard_state": "wait", "baseline_GB": null}
+{"step": 1, "loss": 6.585537433624268, "latent": 1.8256759643554688, "bce": 2.786592483520508, "tversky": 0.5118721127510071, "range_huber": 0.26140764355659485, "normal": 0.4743417799472809, "chamfer": 0.5949048399925232, "grad_norm": 61.95275115966797, "t_min": 38, "t_max": 933, "t_std": 284.64337158203125, "noise_std": 0.9955507516860962, "lr": 4.0000000000000003e-07, "s_per_step": 133.7795467376709, "elapsed_h": 0.03716098527113597, "compiles_total": 10, "host_mem_avail_GB": 112.79, "host_procs": 33, "rss_main_GB": 32.88, "rss_workers_GB": 33.02, "tpu_mem_used_GB": 4.651, "tpu_mem_peak_GB": 4.651}
+{"step": 10, "event": "xla_compile", "prev_step": 1, "compiles_prev": 10, "compiles_total": 12, "delta": 2, "avail_GB": 88.31, "avail_prev_GB": 112.79, "rss_main_GB": 57.2, "rss_workers_GB": 33.09, "procs": 33, "guard_state": "wait", "baseline_GB": null}
+{"step": 10, "loss": 6.358150959014893, "latent": 1.8181427717208862, "bce": 2.6369688510894775, "tversky": 0.49366435408592224, "range_huber": 0.24937498569488525, "normal": 0.4881102442741394, "chamfer": 0.6487777829170227, "grad_norm": 57.59320068359375, "t_min": 22, "t_max": 982, "t_std": 295.3753967285156, "noise_std": 1.0000139474868774, "lr": 2.2e-06, "s_per_step": 23.41073801782396, "elapsed_h": 0.09568783031569587, "compiles_total": 12, "host_mem_avail_GB": 88.31, "host_procs": 33, "rss_main_GB": 57.2, "rss_workers_GB": 33.09, "tpu_mem_used_GB": 4.939, "tpu_mem_peak_GB": 6.551}
+{"step": 50, "loss": 3.9898030757904053, "latent": 1.6249620914459229, "bce": 1.0196232795715332, "tversky": 0.20028838515281677, "range_huber": 0.1988324075937271, "normal": 0.4761640727519989, "chamfer": 0.5553454756736755, "grad_norm": 18.91341781616211, "t_min": 27, "t_max": 980, "t_std": 305.7830810546875, "noise_std": 0.9982447028160095, "lr": 1.02e-05, "s_per_step": 2.2007488191127775, "elapsed_h": 0.12014059497250451, "compiles_total": 12, "host_mem_avail_GB": 93.7, "host_procs": 33, "rss_main_GB": 51.98, "rss_workers_GB": 33.12, "tpu_mem_used_GB": 4.939, "tpu_mem_peak_GB": 15.729}
+{"step": 100, "event": "post_compile_trim_diag", "phases": [{"phase": "before_trim", "t": 1795027442.5, "avail_GB": 93.71, "procs": 33, "rss_main_GB": 51.98, "rss_workers_GB": 33.11}, {"phase": "after_trim", "t": 1795027445.6, "avail_GB": 137.04, "procs": 33, "rss_main_GB": 8.25, "rss_workers_GB": 33.11}], "cache_counters": {"PersistentCacheMiss": 12, "UncachedCompile": 12}}
+{"step": 100, "loss": 2.444746494293213, "latent": 1.2623475790023804, "bce": 0.48254066705703735, "tversky": 0.11054326593875885, "range_huber": 0.09384104609489441, "normal": 0.44411322474479675, "chamfer": 0.31287291646003723, "grad_norm": 6.740329742431641, "t_min": 57, "t_max": 978, "t_std": 299.6588439941406, "noise_std": 0.998284637928009, "lr": 2.0200000000000003e-05, "s_per_step": 2.199235191345215, "elapsed_h": 0.1506855281856325, "compiles_total": 12, "host_mem_avail_GB": 137.04, "host_procs": 33, "rss_main_GB": 8.25, "rss_workers_GB": 33.11, "tpu_mem_used_GB": 4.409, "tpu_mem_peak_GB": 15.729}
+PT_tmpr_SPEED_ABORT step=100 s_per_step=2.199235191345215 > 0.7
+https://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c424af&map= 
+*** SIGTERM received by PID 9554 (TID 9554) on cpu 23 from PID 11414; stack trace: ***
+https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c91037,https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2d148ec,746bc2c91037,746bc2c424afhttps://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c91037,746bc2c424afhttps://symbolize.stripped_domain/r/?trace=746bc2c424af746bc2c91037,https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c91037,746bc2c91037,746bc2c424af746bc2c91037,746bc2c91037,746bc2c91037,746bc2c424af&map=746bc2c424af746bc2c91037,746bc2c91037,746bc2c424af746bc2c424af746bc2c91037,746bc2c424af&map=https://symbolize.stripped_domain/r/?trace=746bc2c91037,https://symbolize.stripped_domain/r/?trace=&map=746bc2c424af746bc2c91037,746bc2c91037,746bc2c424af746bc2c424af&map=746bc2c424af746bc2c91037,746bc2c424af746bc2c424af&map= 
+&map=746bc2c424af&map=746bc2c424af&map=&map= 
+746bc2c424af 
+746bc2c424af 
+&map=746bc2c91037,&map=746bc2c424af746bc2c424af746bc2c424af&map=746bc2c91037, 
+&map=*** SIGTERM received by PID 9953 (TID 9953) on cpu 2 from PID 11414; stack trace: ***
+&map=746bc2c424af&map= 
+ 
+&map= 
+&map= 
+&map=&map=*** SIGTERM received by PID 9947 (TID 9947) on cpu 31 from PID 11414; stack trace: ***
+ 
+*** SIGTERM received by PID 9939 (TID 9939) on cpu 28 from PID 11414; stack trace: ***
+ 
+&map=&map= 
+&map= 
+*** SIGTERM received by PID 9940 (TID 9940) on cpu 7 from PID 11414; stack trace: ***
+746bc2c424af 
+*** SIGTERM received by PID 9949 (TID 9949) on cpu 0 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9958 (TID 9958) on cpu 16 from PID 11414; stack trace: ***
+ 
+ 
+&map= 
+ 
+ 
+ 
+*** SIGTERM received by PID 9950 (TID 9950) on cpu 32 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9962 (TID 9962) on cpu 13 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9954 (TID 9954) on cpu 33 from PID 11414; stack trace: ***
+ 
+*** SIGTERM received by PID 9946 (TID 9946) on cpu 15 from PID 11414; stack trace: ***
+ 
+&map=*** SIGTERM received by PID 9952 (TID 9952) on cpu 29 from PID 11414; stack trace: ***
+ 
+*** SIGTERM received by PID 9944 (TID 9944) on cpu 43 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9945 (TID 9945) on cpu 8 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9959 (TID 9959) on cpu 6 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9956 (TID 9956) on cpu 3 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9943 (TID 9943) on cpu 14 from PID 11414; stack trace: ***
+ 
+*** SIGTERM received by PID 9961 (TID 9961) on cpu 1 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9960 (TID 9960) on cpu 4 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9948 (TID 9948) on cpu 19 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9941 (TID 9941) on cpu 36 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9955 (TID 9955) on cpu 20 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9942 (TID 9942) on cpu 18 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9951 (TID 9951) on cpu 40 from PID 11414; stack trace: ***
+*** SIGTERM received by PID 9957 (TID 9957) on cpu 34 from PID 11414; stack trace: ***
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2d148ec  (unknown)  __read
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=746bc2c91037,    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=746bc2c91037,    @     0x746bc2c424b0  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=746bc2c91037,    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+74597ea9abc4,https://symbolize.stripped_domain/r/?trace=    @     0x746bc2c424b0  (unknown)  (unknown)
+746bc2c91037,https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c91037,746bc2c91037,746bc2c91037,74597ea9abc4,746bc2c91037,746bc2c91037,746bc2c91037,https://symbolize.stripped_domain/r/?trace=746bc2c91037,https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c91037,74597ea9abc4,https://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c91037,74597ea9abc4,    @ ... and at least 1 more frames
+https://symbolize.stripped_domain/r/?trace=https://symbolize.stripped_domain/r/?trace=746bc2c424af746bc2c91037,74597ea9abc4,746bc2c91037,74597ea9abc4,74597ea9abc4,74597ea9abc4,74597ea9abc4,746bc2c424af74597ea9abc4,74597ea9abc4,74597ea9abc4,746bc2c91037,74597ea9abc4,746bc2c91037,746bc2c91037,74597ea9abc4,746bc2c424af74597ea9abc4,74597ea9abc4,746bc2c424afhttps://symbolize.stripped_domain/r/?trace=746bc2c91037,746bc2c91037,&map=74597ea9abc4,746bc2c424af74597ea9abc4,746bc2c424af746bc2c424af746bc2c424af746bc2c424af&map=746bc2c424af746bc2c424af746bc2c424af74597ea9abc4,746bc2c424af74597ea9abc4,74597ea9abc4,746bc2c424af&map=746bc2c424af746bc2c424af&map=746bc2d148ec,74597ea9abc4,74597ea9abc4, 
+746bc2c424af&map=746bc2c424af&map=&map=&map=&map= 
+&map=&map=&map=746bc2c424af&map=746bc2c424af746bc2c424af&map= 
+&map=&map= 
+74597ea9abc4,746bc2c424af746bc2c424af&map= 
+&map= 
+E1118 18:44:46.484963    9957 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+ 
+ 
+ 
+ 
+ 
+ 
+&map= 
+&map=&map= 
+ 
+ 
+746bc2c424af&map=&map= 
+ 
+E1118 18:44:46.484956    9950 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+ 
+ 
+ 
+&map= 
+ 
+ 
+E1118 18:44:46.484988    9961 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.484996    9953 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.484989    9956 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485006    9954 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485010    9945 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485012    9946 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485015    9962 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485017    9942 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485015    9944 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485017    9943 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485026    9955 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485018    9952 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485023    9958 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485034    9947 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485033    9948 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485038    9940 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485041    9959 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485041    9939 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485044    9949 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485038    9951 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485038    9960 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.485071    9941 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+E1118 18:44:46.498123    9961 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498155    9949 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498161    9957 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498180    9945 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498208    9956 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498211    9954 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498222    9953 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498228    9950 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498230    9955 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498261    9942 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498469    9960 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498554    9944 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498592    9946 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.498644    9958 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499106    9947 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499128    9951 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499128    9948 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499137    9962 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499155    9959 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499173    9943 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499172    9941 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499174    9939 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499199    9952 process_state.cc:808] RAW: Raising signal 15 with default behavior
+E1118 18:44:46.499212    9940 process_state.cc:808] RAW: Raising signal 15 with default behavior
+PC: @     0x746bc2c91037  (unknown)  (unknown)
+    @     0x74597ea9abc5       1904  (unknown)
+    @     0x746bc2c424b0  (unknown)  (unknown)
+    @               0x45  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=746bc2c91037,74597ea9abc4,746bc2c424af,44&map= 
+E1118 18:44:46.696219    9554 coredump_hook.cc:247] RAW: Remote crash gathering disabled for SIGTERM.
+PT_tmpr_TRAIN_RC=143 2026-11-18T18:44:51Z left_s=26846
+LAST_STEP pt_tinys_tmp3r_s1 {"step": 100, "loss": 2.444746494293213, "latent": 1.2623475790023804, "bce": 0.48254066705703735, "tversky": 0.11054326593875885, "range_huber": 0.09384104609489441, "normal": 0.44411322474479675, "c
