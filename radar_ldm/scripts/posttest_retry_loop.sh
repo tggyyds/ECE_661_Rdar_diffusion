@@ -18,7 +18,7 @@ case ${SESSION:?} in
          RESULTS=$R/tpu_pta ;;
   ptb) export QUOTE_MAX=10.13 HOURS=7.5 PURPOSE=posttest-temporal VM_ENV='P_JOBS="tmp" P_HOURS=7.5 P_BENCH=1' \
          RUNS="pt_tinys_tmp3_s1" FETCH_CKPTS="runs/pt_tinys_tmp3_s1/ckpt_final.pt" RESULTS=$R/tpu_ptb ;;
-  ptc) # temporal re-run with the row-gather warp + speed gate. NOT APPROVED as of 2026-11-18: refuses to run unless
+  ptc) # temporal re-run with the row-gather warp + speed gate. approved by the user 2026-11-18 (cap $10.81); still refuses to run unless
        # PTC_APPROVED is set to the user's approval note (see TPU_BUDGET_PROPOSAL.md, "Proposal PT-C").
        [ -n "${PTC_APPROVED:-}" ] || { echo "PT-C not approved: set PTC_APPROVED only after the user approves it"; exit 2; }
        export QUOTE_MAX=10.81 HOURS=8 PURPOSE=posttest-temporal-rows VM_ENV='P_JOBS="tmpr" P_HOURS=8 P_BENCH=1 P_MAX_SPS=0.7' \

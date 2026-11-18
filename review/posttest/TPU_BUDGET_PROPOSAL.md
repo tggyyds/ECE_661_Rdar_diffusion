@@ -75,7 +75,7 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Total post-test TPU spend: $16.94 of the approved $18.91.** No session open.
 - Logs: `results/posttest/tpu_pt{a,b}/retry_loop.log`, `orchestrator_loopr2{1,2,3}.log`, `tpu_pt{a,b}/session/`, `tpu_pt{a,b}/runs/`.
 
-## Proposal PT-C (2026-11-18): temporal re-run with a TPU-friendly warp: **NOT APPROVED**
+## Proposal PT-C (2026-11-18): temporal re-run with a TPU-friendly warp: **APPROVED by the user 2026-11-18 ("Approve, cap $10.81")**
 **Why.** PT-B trained at 16.7 s/step (65× the single-frame runs) and reached only 1 395 of 30 000 steps, so the optional requirement's gain over single-frame radar is still unmeasured (supp. §K.3).
 **Fix (CPU work, $0, commit ce7172d).**
 - **Change.** `trilinear_gather_rows` gathers whole 64-channel rows of a channels-last view (`index_select`). The old version did an element-wise gather expanded over the channels.
