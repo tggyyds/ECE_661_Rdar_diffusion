@@ -28,7 +28,7 @@ Full evidence:
 | D2(b) grids with DDIM at several budgets | **COMPLETE (post-test)** | same figures; F30 |
 | D2(c) IoU, Chamfer, Hausdorff, F@0.25 | COMPLETE / MODIFIED (observed-region versions + unmasked diagnostics; HD95 reported, max-HD in the per-frame files) | main Table 1; supp. §C |
 | D2(d) radar vs zero/shuffled radar | COMPLETE | supp. Table S5 |
-| D2(e) parameters and latency | COMPLETE (DDPM-1000 latency: **not measured**; it is in the PT-B plan) | supp. Table S6 |
+| D2(e) parameters and latency | COMPLETE; DDPM-1000 TPU latency **measured post-test**: 9.30 s per frame (batch 1; DDIM-50 432 ms, DDIM-1 14.1 ms; session 2026-11-18, `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`) | supp. Table S6 |
 | D3 hyperparameters and commands | COMPLETE | `radar_ldm/README.md`, supp. §B |
 
 ## 2. Partially completed / pending
@@ -37,7 +37,7 @@ Full evidence:
 | B1 "compare with ε-prediction" | **COMPLETED POST-TEST (validation only, one training seed)** | PT-A trained on TPU 2026-11-18 (second approved retry round, pass 3; $7.25 of the session cap). Evaluated on the 4 664 held-out validation frames, DDIM 1/2/5/10/50 + DDPM-1000 (supp. §K.2, `figures/data/PT03_new_models.csv`). ε is worse than x₀ at 1–10 steps (DDIM-1 OR-CD +0.043 [+0.019, +0.067] m), better only with DDPM-1000. Not test-confirmed, not pre-registered. |
 | Noise-schedule experiment (project description; Heilmeier "table comparing noise schedules") | **COMPLETED POST-TEST (validation only, one training seed)** | linear vs cosine (x₀), same session and evaluation (supp. §K.2, Table "ptnew"). Equal at one step; linear degrades less with more steps (DDPM-1000 OR-CD −0.039 [−0.057, −0.025] m). The table is on validation, not test (deviation, supp. §I). |
 | Heilmeier success criterion: comparison table **"on the test split"** | **NOT COMPLETED, and cannot be** | the test split was used once; every new comparison is validation-only. This must be stated as a deviation |
-| DDPM-1000 latency | PENDING APPROVAL | inside PT-B (≈ 2 min of TPU time) |
+| DDPM-1000 latency | **MEASURED** (post-test): 9.30 s, batch 1, TPU v6e | supp. §K.1 table and §K.3 |
 
 ## 3. Optional requirement: temporal multi-frame conditioning (original proposal)
 | Item | Status |

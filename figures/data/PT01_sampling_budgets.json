@@ -111,7 +111,7 @@
   "ddim5": 47.48519000008855,
   "ddim10": 90.80867000000126,
   "ddim50": 430.26323300000513,
-  "ddpm1000": null
+  "ddpm1000": 9299.790236000035
  },
- "latency_source": "results/c3/session/latency_fixed.json (DDIM); DDPM-1000: not measured"
+ "latency_source": "results/c3/session/latency_fixed.json (DDIM); DDPM-1000: /home/yt250/ece661/results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json"
 }
