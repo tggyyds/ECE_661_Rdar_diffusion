@@ -89,16 +89,19 @@ def main():
         meta[f"{name}_selected_budget"] = {"rule": "max mean OR-F on 512 selection frames, tau 0.70", "selection_OR_F": sel_f, "best": best}
     sel_ref = {c: float(np.mean([ref[c][k]["OR_F"] for k in S if k in ref[c]])) for c in CFGS}
     meta["x0_cos_s1_selected_budget"] = {"selection_OR_F": sel_ref, "best": max(sel_ref, key=sel_ref.get)}
-    # (2) temporal: aligned vs frozen single-frame s1, vs repeat / noalign / single (inference ablations)
-    tmp = {m: {c: load(P / f"eval_tmp3_s1_{m}", c) for c in ("ddim1", "ddim5")} for m in ("aligned", "repeat", "noalign", "single")
-           if (P / f"eval_tmp3_s1_{m}").exists()}
-    if "aligned" in tmp:
+    # (2) temporal: aligned vs frozen single-frame s1, vs repeat / noalign / single (inference ablations).
+    #     "temporal" = PT-B (feature-space warp, 1 395 steps); "temporal-input" = PT-E (input-space alignment, full run)
+    for tag, prefix in (("temporal", "eval_tmp3_s1"), ("temporal-input", "eval_tmp3i_s1")):
+        tmp = {m: {c: load(P / f"{prefix}_{m}", c) for c in ("ddim1", "ddim5")} for m in ("aligned", "repeat", "noalign", "single")
+               if (P / f"{prefix}_{m}").exists()}
+        if "aligned" not in tmp:
+            continue
         for c in ("ddim1", "ddim5"):
             for other, b in [("single-frame Tiny-S s1 (frozen)", ref[c])] + [(f"temporal model, {m} input", tmp[m][c]) for m in tmp if m != "aligned"]:
                 keys = sorted((set(tmp["aligned"][c]) & set(b)) - S)
                 for m in METRICS:
                     p, lo, hi = boot_diff(tmp["aligned"][c], b, keys, m)
-                    rows.append({"comparison": f"temporal aligned - {other}", "config": c, "metric": m, "frames": len(keys),
+                    rows.append({"comparison": f"{tag} aligned - {other}", "config": c, "metric": m, "frames": len(keys),
                                  "new_mean": np.mean([tmp["aligned"][c][k][m] for k in keys]), "ref_mean": np.mean([b[k][m] for k in keys]),
                                  "diff": p, "lo": lo, "hi": hi})
         keys = sorted((set(tmp["aligned"]["ddim1"]) & set(ref["ddim1"])) - S)
@@ -108,7 +111,7 @@ def main():
             kk = [k for k in keys if strata.get(k) == t]
             for m in ("OR_CD", "OR_F", "range_MAE_m"):
                 p, lo, hi = boot_diff(tmp["aligned"]["ddim1"], ref["ddim1"], kk, m)
-                rows.append({"comparison": f"temporal aligned - single-frame s1, ego-motion tertile {t}", "config": "ddim1",
+                rows.append({"comparison": f"{tag} aligned - single-frame s1, ego-motion tertile {t}", "config": "ddim1",
                              "metric": m, "frames": len(kk), "new_mean": np.mean([tmp['aligned']['ddim1'][k][m] for k in kk]),
                              "ref_mean": np.mean([ref['ddim1'][k][m] for k in kk]), "diff": p, "lo": lo, "hi": hi})
     DATA.mkdir(exist_ok=True)
@@ -118,7 +121,7 @@ def main():
         w.writerows(rows)
     for f in sorted(glob.glob(str(P / "tpu_pt*/latency_*.json"))):
         meta[f"latency:{Path(f).name}"] = {k: v.get("median_ms") for k, v in json.load(open(f)).items() if isinstance(v, dict) and "median_ms" in v}
-    for run in ("pt_tinys_eps_cos_s1", "pt_tinys_x0_lin_s1", "pt_tinys_tmp3_s1"):
+    for run in ("pt_tinys_eps_cos_s1", "pt_tinys_x0_lin_s1", "pt_tinys_tmp3_s1", "pt_tinys_tmp3i_full_s1"):
         fm = sorted(glob.glob(str(P / f"tpu_pt*/runs/{run}/final_metrics.json")))
         if fm:
             meta[f"train:{run}"] = json.load(open(fm[-1]))

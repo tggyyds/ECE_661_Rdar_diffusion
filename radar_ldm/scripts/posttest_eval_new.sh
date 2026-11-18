@@ -4,6 +4,7 @@
 #   eps : pt_tinys_eps_cos_s1  DDIM 1/2/5/10/50 + DDPM-1000, x0 clamp +-6 (training clamp)   -> results/posttest/eval_eps_s1
 #   lin : pt_tinys_x0_lin_s1   DDIM 1/2/5/10/50 + DDPM-1000, no clamp                         -> results/posttest/eval_lin_s1
 #   tmp : pt_tinys_tmp3_s1     DDIM-1, DDIM-5 in input modes aligned / repeat / noalign / single -> results/posttest/eval_tmp3_s1_<mode>
+#   tmpi: pt_tinys_tmp3i_full_s1 (input-space alignment) DDIM-1, DDIM-5, aligned / noalign / single -> results/posttest/eval_tmp3i_s1_<mode>
 # Usage: bash posttest_eval_new.sh "eps lin tmp"   (checkpoints in results/posttest/ckpt/runs/<run>/ckpt_final.pt)
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -31,6 +32,10 @@ for j in ${1:-eps lin tmp}; do
     lin) common results/posttest/eval_lin_s1 $CK/pt_tinys_x0_lin_s1/ckpt_final.pt ;;
     tmp) for m in aligned repeat noalign single; do
            common results/posttest/eval_tmp3_s1_$m $CK/pt_tinys_tmp3_s1/ckpt_final.pt --configs ddim1,ddim5 --temporal_mode $m
+         done ;;
+    tmpi) # input-space temporal full run (PT-E); repeat == single by construction (reported once), so not re-run
+         for m in aligned noalign single; do
+           common results/posttest/eval_tmp3i_s1_$m $CK/pt_tinys_tmp3i_full_s1/ckpt_final.pt --configs ddim1,ddim5 --temporal_mode $m
          done ;;
   esac
 done

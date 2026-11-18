@@ -104,13 +104,14 @@ def pt_new():
     (OUT / "T_pt_new.tex").write_text("\n".join(lines) + "\n")
 
 
-def pt_tmp():
-    """T_pt_tmp.tex: temporal model (undertrained, 1 395 steps) - inference-input ablations (POST-TEST, validation only)."""
+def pt_tmp(tag="temporal", outname="T_pt_tmp.tex", model_label="temporal, aligned (1\\,395 steps)"):
+    """T_pt_tmp.tex: temporal model (undertrained, 1 395 steps) - inference-input ablations (POST-TEST, validation only).
+    T_pt_tmpi.tex (tag "temporal-input"): the input-space temporal model of the full run (PT-E)."""
     p = D / "PT03_new_models.csv"
     rows = [r for r in csv.DictReader(open(p))] if p.exists() else []
-    rows = [r for r in rows if r["comparison"].startswith("temporal aligned - ") and "tertile" not in r["comparison"]]
+    rows = [r for r in rows if r["comparison"].startswith(f"{tag} aligned - ") and "tertile" not in r["comparison"]]
     if not rows:
-        (OUT / "T_pt_tmp.tex").write_text(r"\emph{(not run)}" + "\n")
+        (OUT / outname).write_text(r"\emph{(not run)}" + "\n")
         return
     lab = {"temporal model, noalign input": "past frames not warped", "temporal model, single input": "past frames dropped",
            "single-frame Tiny-S s1 (frozen)": "single-frame Tiny-S s1 (frozen, 30k)"}
@@ -119,16 +120,16 @@ def pt_tmp():
     for c, nm in (("ddim1", "DDIM-1"), ("ddim5", "DDIM-5")):
         al = None
         for other in ("temporal model, noalign input", "temporal model, single input", "single-frame Tiny-S s1 (frozen)"):
-            g = {r["metric"]: r for r in rows if r["config"] == c and r["comparison"] == f"temporal aligned - {other}"}
+            g = {r["metric"]: r for r in rows if r["config"] == c and r["comparison"] == f"{tag} aligned - {other}"}
             cd, fs = g["OR_CD"], g["OR_F"]
             al = (cd["new_mean"], fs["new_mean"])
             lines.append(f"{nm} & {lab[other]} & {f(cd['ref_mean'])} & {f(cd['diff'])} [{f(cd['lo'])}, {f(cd['hi'])}] & "
                          f"{f(fs['ref_mean'])} & {f(fs['diff'])} [{f(fs['lo'])}, {f(fs['hi'])}] \\\\")
-        lines.append(f"{nm} & \\textit{{temporal, aligned (1\\,395 steps)}} & {f(al[0])} & -- & {f(al[1])} & -- \\\\")
+        lines.append(f"{nm} & \\textit{{{model_label}}} & {f(al[0])} & -- & {f(al[1])} & -- \\\\")
         if c == "ddim1":
             lines.append(r"\midrule")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (OUT / "T_pt_tmp.tex").write_text("\n".join(lines) + "\n")
+    (OUT / outname).write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
@@ -137,4 +138,8 @@ if __name__ == "__main__":
     pt_sampling()
     pt_new()
     pt_tmp()
+    _m = json.load(open(D / "PT03_new_models.json")) if (D / "PT03_new_models.json").exists() else {}
+    _st = (_m.get("train:pt_tinys_tmp3i_full_s1") or {}).get("step")
+    _n = f"{_st:,}".replace(",", "\\,") if _st else None
+    pt_tmp("temporal-input", "T_pt_tmpi.tex", f"temporal, input-aligned ({_n} steps)" if _n else "temporal, input-aligned")
     print(sorted(p.name for p in OUT.iterdir()))
