@@ -11,7 +11,7 @@ R=/home/yt250/ece661/results/posttest
 A=${ARCHIVE:?}
 MAX_PASSES=${MAX_PASSES:-4}; GAP_MIN=${GAP_MIN:-90}; TAG=${TAG:-}  # TAG=r2 etc. keeps earlier rounds' pass logs
 export ZONES="europe-west4-a southamerica-west1-a us-east5-a us-east5-b us-central1-b" MAX_OPEN=2 VM_SCRIPT=run_posttest_tpu.sh \
-       FETCH_J4=0 CKPT_DIR=$R/ckpt ARCHIVE=$A SHA=e3811e5
+       FETCH_J4=0 CKPT_DIR=$R/ckpt ARCHIVE=$A SHA=${SHA:-e3811e5}
 case ${SESSION:?} in
   pta) export QUOTE_MAX=8.78 HOURS=6.5 PURPOSE=posttest-eps-lin VM_ENV='P_JOBS="eps lin" P_HOURS=6.5' \
          RUNS="pt_tinys_eps_cos_s1 pt_tinys_x0_lin_s1" FETCH_CKPTS="runs/pt_tinys_eps_cos_s1/ckpt_final.pt runs/pt_tinys_x0_lin_s1/ckpt_final.pt" \
