@@ -120,3 +120,9 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Run.** `P_JOBS=tmpi` (run `pt_tinys_tmp3i_s1`), with the same speed gate (0.7 s/step at step 100). If training completes, it is followed by the TPU latency benchmark, which reports the CPU alignment time separately. The frozen-model DDPM-1000 latency benchmark also runs.
 - **Cost.** Quote 7.5 h = $10.13. PT-C total ≤ $0.45 + $10.13 = **$10.58 ≤ $10.81 approved**. If the gate trips: about $0.5–1.
 - **Retries.** `SESSION=ptd`, same bounded loop: at most 4 passes, five zones.
+
+### PT-C second attempt outcome (2026-11-18): input-space run gated at step 100 by a narrow margin; $0.585
+- Session 15c5f6470f156d34, europe-west4-a, first request (19:56 UTC). SSH_READY 19:58, training from 20:06.
+- s/step by step: 227.6 (1, compile), 21.1 (10), **0.704 (50), 0.753 (100)**. The gate is 0.7, so `TRAIN_RC=143`, stopped at step 100. That is 22× faster than PT-B (16.7) and 2.9× faster than tmpr (2.2), but 2.9× the single-frame run (0.26). The cost is now on the device (3 encoder passes on full-resolution cubes); the loader has about 0.3 s/step of capacity.
+- **The frozen Tiny-S s0 latency benchmark ran** (the orchestrator fix worked). Batch 1, TPU v6e: DDIM-1 **14.1 ms**, DDIM-50 **432 ms**, DDPM-1000 **9 300 ms**. File: `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`.
+- **Charged: 0.43 h, $0.585.** PT-C total so far: $1.035 of $10.81. All post-test TPU sessions: **$17.98**. Nothing is open.

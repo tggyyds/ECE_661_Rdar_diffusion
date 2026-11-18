@@ -1,0 +1,58 @@
+{
+  "POST_TEST_SUPPLEMENTARY": true,
+  "device": "TPU v6e-1",
+  "frame": "12_21_2020_ec_hallways_run0/000136",
+  "ckpt": "/home/yiwei_tang/data/j4s0.pt",
+  "train_step": 30000,
+  "train_args": {
+    "width": 32,
+    "mode": "diffusion",
+    "schedule": "cosine",
+    "param": "x0",
+    "temporal_frames": null,
+    "temporal_gather": null
+  },
+  "cpu_align_ms_per_frame": null,
+  "params_M": {
+    "encoder": 0.503488,
+    "denoiser": 1.605508,
+    "total_trainable": 2.108996
+  },
+  "temporal_note": null,
+  "radar_encoder": {
+    "median_ms": 2.0751699998982076,
+    "p95_ms": 2.1016900000176975,
+    "first_call_ms_incl_compile": 69131.56380600003,
+    "reps": 50,
+    "xla_executions_per_call": 1.0,
+    "valid": true
+  },
+  "e2e_ddim1": {
+    "median_ms": 14.122398999916186,
+    "p95_ms": 14.310129000023153,
+    "first_call_ms_incl_compile": 26189.082856999903,
+    "reps": 50,
+    "xla_executions_per_call": 4.0,
+    "valid": true
+  },
+  "e2e_ddim50": {
+    "median_ms": 432.4073750001389,
+    "p95_ms": 434.3509949999316,
+    "first_call_ms_incl_compile": 102242.91252700004,
+    "reps": 10,
+    "xla_executions_per_call": 53.0,
+    "valid": true
+  },
+  "e2e_ddpm1000": {
+    "median_ms": 9299.790236000035,
+    "p95_ms": 9307.055813000034,
+    "first_call_ms_incl_compile": 16379.205146999993,
+    "reps": 10,
+    "xla_executions_per_call": 1003.0,
+    "valid": true
+  },
+  "device_memory_after": {
+    "bytes_used_GB": 0.621088256,
+    "peak_bytes_used_GB": 0.622740992
+  }
+}

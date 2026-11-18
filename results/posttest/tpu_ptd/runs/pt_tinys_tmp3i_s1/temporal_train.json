@@ -1,0 +1,14 @@
+{
+ "frames": 29532,
+ "K": 3,
+ "counts": {
+  "k1:sequence_start": 36,
+  "k2:sequence_start": 72,
+  "k1:ok": 29474,
+  "k2:ok": 29437,
+  "k1:invalid_pose": 21,
+  "k2:invalid_pose": 21,
+  "k1:duplicate_block": 1,
+  "k2:duplicate_block": 2
+ }
+}

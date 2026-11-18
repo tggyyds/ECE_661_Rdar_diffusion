@@ -1,0 +1,50 @@
+2026-11-18T19:56:08Z ZONE europe-west4-a: request
+    Reserves $10.12: ct6e-standard-1t (flex-start) at $1.35/h for 7.5 h. Your group has $64.34 left after this, of $150.
+    Id:       15c5f6470f156d34
+    State:    pending
+2026-11-18T19:58:53Z SSH_READY 15c5f6470f156d34 europe-west4-a
+2026-11-18T19:58:53Z broker deadline 2026-11-19T03:36:08Z; local hard stop 2026-11-19T03:30:08Z
+BD_START 2026-11-18T19:58:57Z git=01da708 jobs='tmpi' hours=7.5 deadline_in_s=26100 POST_TEST_SUPPLEMENTARY
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok
+2026-11-18T19:59:02Z LAUNCHED
+2026-11-18T19:59:04Z | BD_START 2026-11-18T19:58:57Z git=01da708 jobs='tmpi' hours=7.5 deadline_in_s=26100 POST_TEST_SUPPLEMENTARY
+2026-11-18T20:06:16Z | BD_START 2026-11-18T19:58:57Z git=01da708 jobs='tmpi' hours=7.5 deadline_in_s=26100 POST_TEST_SUPPLEMENTARY STAGED 2026-11-18T20:05:58Z left_s=25679 PT_tmpi_START 2026-11-18T20:05:59Z run=pt_tinys_tmp3i_s1 max_hours=6.549
+2026-11-18T20:08:20Z progress: pt_tinys_tmp3i_s1 None None None
+2026-11-18T20:15:33Z | PT_tmpi_TRAIN_RC=143 2026-11-18T20:15:05Z left_s=25132 LAST_STEP pt_tinys_tmp3i_s1 {"step": 100, "loss": 2.4464657306671143, "latent": 1.2627726793289185, "bce": 0.48307472467422485, "tversky": 0.11091221868991852, "range_huber": 0.0939006358385086, "normal": 0.44406282901763916, "c PT_tmpi_STOPPED rc=143 (guard or error): no retry
+2026-11-18T20:18:40Z progress: pt_tinys_tmp3i_s1 100 0.752997727394104 94.18
+2026-11-18T20:22:47Z | BENCH_RC tinys_s0=0 BD_END 2026-11-18T20:22:30Z left_s=24687 BD_DONE 2026-11-18T20:22:33Z elapsed_s=1416
+scp: /mnt/group/runs/pt_tinys_tmp3i_s1/ckpt_final.pt: No such file or directory
+2026-11-18T20:23:18Z CKPT_FETCH_FAILED runs/pt_tinys_tmp3i_s1/ckpt_final.pt
+/home/yt250/ece661/results/posttest/tpu_ptd:
+latency_tinys_s0_ddpm.json
+orchestrator_loop1.log
+retry_loop.log
+runs
+session
+
+/home/yt250/ece661/results/posttest/tpu_ptd/runs:
+pt_tinys_tmp3i_s1
+
+/home/yt250/ece661/results/posttest/tpu_ptd/runs/pt_tinys_tmp3i_s1:
+early_checks.json
+run_meta.json
+temporal_train.json
+temporal_val.json
+train_log.jsonl
+
+/home/yt250/ece661/results/posttest/tpu_ptd/session:
+bd_launcher.out
+bd.log
+bd_mem.csv
+bucket_listing.txt
+PT_tmpi_TRAIN_RC=143 2026-11-18T20:15:05Z left_s=25132
+LAST_STEP pt_tinys_tmp3i_s1 {"step": 100, "loss": 2.4464657306671143, "latent": 1.2627726793289185, "bce": 0.48307472467422485, "tversky": 0.11091221868991852, "range_huber": 0.0939006358385086, "normal": 0.44406282901763916, "c
+PT_tmpi_STOPPED rc=143 (guard or error): no retry
+BENCH_RC tinys_s0=0
+BD_END 2026-11-18T20:22:30Z left_s=24687
+BD_DONE 2026-11-18T20:22:33Z elapsed_s=1416
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-18T20:24:56Z CLOSED 15c5f6470f156d34 -> ended 2026-11-18T20:24:51.834837+00:00
+SESSION 15c5f6470f156d34 europe-west4-a ended 0.43 0.585 2026-11-18T20:24:51.834837+00:00
+2026-11-18T20:24:56Z POSTTEST_SESSION_COMPLETE zone=europe-west4-a
