@@ -119,43 +119,40 @@ def build():
 
 
 def plot():
-    """Shared paper style (paper_style.py), supplement width 5.5 in."""
+    """Shared paper style (paper_style.py), drawn at the 5.5-in supplement text width; budgets on an evenly spaced axis."""
     import matplotlib.pyplot as plt
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import paper_style as S
-    S.apply(6.8)
+    S.apply(7)
     C = S.C
     rows = list(csv.DictReader(open(DATA / "PT01_sampling_budgets.csv")))
     meta = json.load(open(DATA / "PT01_sampling_budgets.json"))
     scope = "pooled" if any(r["scope"] == "pooled" for r in rows) else "seed 0"
-    steps = {"ddim1": 1, "ddim2": 2, "ddim5": 5, "ddim10": 10, "ddim50": 50, "ddpm1000": 1000}
-    fig, axs = plt.subplots(1, 4, figsize=(5.5, 1.75))
+    cfgs = ["ddim1", "ddim2", "ddim5", "ddim10", "ddim50", "ddpm1000"]
+    xpos = [0, 1, 2, 3, 4, 5.6]  # small gap before DDPM (1000 ancestral steps)
+    fig, axs = plt.subplots(1, 4, figsize=(S.SUPPWIDTH, 1.75))
     panels = [("OR_CD", "OR-Chamfer (m)", -1), ("OR_F", "OR-F@0.25", 1), ("range_MAE_m", "range MAE (m)", -1), ("OR_HD95", "OR-HD95 (m)", -1)]
     for ax, (m, lab, better) in zip(axs, panels):
         pts = []
-        for c in steps:
-            r = [x for x in rows if x["config"] == c and x["metric"] == m and x["scope"] == scope and float(x["tau"]) == 0.7][0]
+        for c, x in zip(cfgs, xpos):
+            r = [q for q in rows if q["config"] == c and q["metric"] == m and q["scope"] == scope and float(q["tau"]) == 0.7][0]
             d, lo, hi = float(r["diff_vs_ddim1"]), float(r["diff_lo"]), float(r["diff_hi"])
             col = C["sd2"] if c == "ddpm1000" else C["tiny_s"]
-            ax.plot([steps[c]] * 2, [lo, hi], color=col, lw=1.3, solid_capstyle="round", zorder=2)
-            ax.plot(steps[c], d, marker="s" if c == "ddpm1000" else "o", ms=3.8, color=col, mec="white", mew=0.5, zorder=3)
+            ax.plot([x] * 2, [lo, hi], color=col, lw=1.3, solid_capstyle="round", zorder=2)
+            ax.plot(x, d, marker="s" if c == "ddpm1000" else "o", ms=3.8, color=col, mec="white", mew=0.5, zorder=3)
             if c != "ddpm1000":
-                pts.append((steps[c], d))
+                pts.append((x, d))
         ax.plot(*zip(*pts), color=C["tiny_s"], lw=0.7, alpha=0.6, zorder=1)
         ax.axhline(0, color="#444444", lw=0.6)
-        ax.set_xscale("log")
-        ax.set_xticks([1, 2, 5, 10, 50, 1000]), ax.minorticks_off()
-        ax.set_xticklabels(["1", "2", "5", "10", "50", "DDPM"])
-        ax.set_title(f"Δ {lab} {'↑' if better > 0 else '↓'}", fontsize=6.8, pad=3)
+        ax.set_xticks(xpos), ax.set_xticklabels(["1", "2", "5", "10", "50", "DDPM"]), ax.set_xlim(-0.5, 6.2)
+        ax.set_title(f"Δ {lab} {'↑' if better > 0 else '↓'}", pad=3)
         ax.grid(axis="x", visible=False)
-        ax.set_xlabel("network calls", fontsize=6.3, labelpad=1.5)
-    fig.text(0.995, 0.995, f"post-test supplementary · validation only · {scope} · {meta['heldout_frames']} held-out frames · "
-             "paired Δ vs DDIM-1, 95% CI", ha="right", va="top", fontsize=5.4, color=C["muted"])
-    fig.tight_layout(rect=(0, 0, 1, 0.94), w_pad=0.9)
-    OUTF.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUTF / "supp_pt01_sampling_budgets.pdf", bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(OUTF / "supp_pt01_sampling_budgets.png", bbox_inches="tight", pad_inches=0.02, dpi=250)
-    plt.close(fig)
+        ax.locator_params(axis="y", nbins=4)
+    fig.tight_layout(w_pad=1.0)
+    fig.align_ylabels(axs)
+    S.shared_xlabel(fig, axs, "sampling steps (network calls)  ·  paired Δ vs DDIM-1 with 95 % CI")
+    S.tag(fig, f"post-test supplementary · validation only · {scope} · {meta['heldout_frames']} held-out frames")
+    S.save(fig, "supp_pt01_sampling_budgets")
 
 
 if __name__ == "__main__":

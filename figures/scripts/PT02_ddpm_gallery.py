@@ -74,9 +74,9 @@ def plot():
     import paper_style as S
     import F29_validation_gallery as F29
     import F30_sample_grid as F30
-    S.apply(6.5)
+    S.apply(7)
     C = S.C
-    W = 5.5
+    W = S.SUPPWIDTH
     TAG = "post-test supplementary · validation only · frozen Tiny-S seed 0"
     d = np.load(DATA)
     frames = [str(f) for f in d["frames"]]
@@ -102,19 +102,18 @@ def plot():
     for i, fr in enumerate(frames):
         lab = d[f"gt_label_{i}"]
         rimg(axs[i, 0], d[f"gt_range_{i}"], lab == 1)
-        axs[i, 0].set_ylabel(short(fr), fontsize=5.6, rotation=0, ha="right", va="center", labelpad=3)
+        axs[i, 0].set_ylabel(short(fr), fontsize=6.5, rotation=0, ha="right", va="center", labelpad=4)
         for j, (c, name) in enumerate(CFGS):
             a = axs[i, j + 1]
             rimg(a, d[f"{c}_range_{i}"], (d[f"{c}_prob_{i}"] >= TAU) & d["band"])
             a.text(0.98, 0.06, f"{float(d[f'{c}_orcd_{i}']):.2f}", transform=a.transAxes, ha="right", va="bottom",
-                   fontsize=5.6, color="#222222", bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6, "alpha": 0.85})
+                   fontsize=6, color="#222222", bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6, "alpha": 0.9})
     for j, t in enumerate(["LiDAR (reference)"] + [x[1] for x in CFGS]):
-        axs[0, j].set_title(t, fontsize=6.8, pad=3)
-    fig.text(0.995, 0.997, TAG, ha="right", va="top", fontsize=5.4, color=C["muted"])
-    fig.tight_layout(rect=(0, 0, 1, 0.975), h_pad=0.15, w_pad=0.25)
-    fig.savefig(OUTF / "supp_pt02a_ddpm_range.pdf", bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(OUTF / "supp_pt02a_ddpm_range.png", bbox_inches="tight", pad_inches=0.02, dpi=250)
-    plt.close(fig)
+        axs[0, j].set_title(t, fontsize=7, pad=3)
+    fig.tight_layout(h_pad=0.15, w_pad=0.25)
+    fig.align_ylabels(axs[:, 0])
+    S.tag(fig, TAG + " · boxes: per-frame OR-CD (m)", ax=axs[0, 0])
+    S.save(fig, "supp_pt02a_ddpm_range")
 
     # (b) top-down point clouds
     cols = ["Radar input", "LiDAR (reference)"] + [x[1] for x in CFGS]
@@ -143,15 +142,17 @@ def plot():
             a.set_xticks([]), a.set_yticks([]), a.grid(False)
             for s in a.spines.values():
                 s.set_visible(False)
-        axs[i, 0].set_ylabel(short(fr), fontsize=5.6, rotation=0, ha="right", va="center", labelpad=3)
+        axs[i, 0].set_ylabel(short(fr), fontsize=6.5, rotation=0, ha="right", va="center", labelpad=4)
     for j, t in enumerate(cols):
-        axs[0, j].set_title(t, fontsize=6.8, pad=3)
-    fig.text(0.995, 0.997, TAG + " · dark blue: observed region, orange: unobserved (unverifiable)", ha="right", va="top",
-             fontsize=5.4, color=C["muted"])
-    fig.tight_layout(rect=(0, 0, 1, 0.978), h_pad=0.1, w_pad=0.15)
-    fig.savefig(OUTF / "supp_pt02b_ddpm_bev.pdf", bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(OUTF / "supp_pt02b_ddpm_bev.png", bbox_inches="tight", pad_inches=0.02, dpi=250)
-    plt.close(fig)
+        axs[0, j].set_title(t, fontsize=7, pad=3)
+    fig.tight_layout(h_pad=0.1, w_pad=0.15)
+    fig.align_ylabels(axs[:, 0])
+    from matplotlib.lines import Line2D
+    hs = [Line2D([], [], ls="none", marker="o", ms=3.5, color="#2F4B7C"), Line2D([], [], ls="none", marker="o", ms=3.5, color="#F0A35E"),
+          Line2D([], [], color="#C8C8C8", lw=0.8)]
+    S.legend_below(fig, hs, ["observed region (scored)", "never observed (unverifiable)", "radar field of view"], y=0.005)
+    S.tag(fig, TAG, ax=axs[0, 0])
+    S.save(fig, "supp_pt02b_ddpm_bev")
 
 
 if __name__ == "__main__":

@@ -72,7 +72,7 @@ Below, the content is organised by the six sections the course requires. Sizes a
   - The test split is harder (longboard).
   - Tiny-L has one seed.
   - The uncertainty is not calibrated.
-  - Not executed: temporal conditioning (the optional requirement), schedule and ε ablations, DDPM sampling.
+  - Post-test, validation only (Supp. §K): temporal conditioning (optional requirement) lowers OR-CD by 0.013 [0.010, 0.017] m vs single-frame (one training seed); ε / linear-schedule ablations and DDPM sampling are worse than the frozen x₀/cosine DDIM-1.
 
 ## 5. Conclusion (≈ 8 %)
 - **Main result:** a 3.3 M model with one step matches the margin of a 925 M model on observed geometry, 3.9× faster.
@@ -113,5 +113,5 @@ ColoRadar [Kramer 2022], DDPM [Ho 2020], DDIM [Song 2021], LDM [Rombach 2022], L
 ## Open items before finalising
 1. Get the official template; check size, orientation, mandatory logos, font sizes and section boxes.
 2. Author names.
-3. Decide how to word the Optional Requirement status. Recommended: state "temporal conditioning (optional requirement) not completed" in the limits box; see `REQUIREMENTS_COVERAGE.md` §5.
+3. Optional Requirement wording (updated 2026-11-19): "temporal conditioning (optional requirement): completed post-test on validation, one training seed"; see `REQUIREMENTS_COVERAGE_FINAL.md` §3.
 4. Poster-scale versions of F26T and F27T (larger fonts). This is plotting only and can be done from the existing data files.

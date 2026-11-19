@@ -31,9 +31,9 @@ def save(fig, name):
 def pareto():
     S.apply(7)
     rows = list(csv.DictReader(open(DATA / "F27T_pareto.csv")))
-    off = {"lat": {"regs": (-6, -11, "right"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
+    off = {"lat": {"regs": (-7, -1, "right"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                    "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (6, -8, "left")},
-           "gmac": {"regs": (-6, -11, "right"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
+           "gmac": {"regs": (-7, -1, "right"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                     "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (-6, -9, "right")}}
     fig, axs = plt.subplots(1, 2, figsize=(W, 1.85), sharey=True)
     for ax, xk, pk, xl, pan in ((axs[0], "latency_b1_median_ms", "pareto_latency", "measured TPU latency, batch 1 (ms, log)", "lat"),
@@ -92,9 +92,9 @@ def claimc():
         lim = max(max(abs(float(t["lo"])), abs(float(t["hi"]))) for t in tests if t["metric"] == met and t["compared"] == "tinys_ddim1" and t["scope"] in scopes and (rule is None or t.get("rule") == rule)) * 1.15
         ax.set_xlim(-lim, lim)
         ax.locator_params(axis="x", nbins=3)
-        ax.set_title(lab, fontsize=6.8, pad=3)
+        ax.set_title(lab, fontsize=7, pad=3)
         ax.grid(axis="y", visible=False)
-    fig.text(0.37, 0.005, "Tiny-S − Regression-S   (shaded: diffusion better)", ha="center", fontsize=6.5)
+    shared = fig.text(0.37, 0.005, "Tiny-S − Regression-S   (shaded: diffusion better)", ha="center", fontsize=7)
     ax = fig.add_subplot(gs[0, 3])
     rho = np.array([float(r["rho_mean"]) for r in seq])
     au = np.array([float(r["ause_ratio_mean"]) for r in seq])
@@ -106,13 +106,17 @@ def claimc():
                 marker="D", ms=4.6, color="#1E3F73", mec="white", mew=0.6, lw=1.0, capsize=1.5, label="pooled, 95% CI")
     ax.axvline(0.3, color="#999999", lw=0.6, ls="--")
     ax.axhline(0.8, color="#999999", lw=0.6, ls="--")
-    ax.text(0.585, 0.83, "pass region", fontsize=5.8, color="#5B7FBF", ha="right", va="bottom")
+    ax.text(0.585, 0.83, "pass region", fontsize=6, color="#5B7FBF", ha="right", va="bottom")
     ax.set_xlim(0, 0.6), ax.set_ylim(0.2, 1.05)
     ax.set_xlabel("Spearman ρ (spread vs error) ↑")
     ax.set_ylabel("AUSE / random ↓")
-    ax.set_title("sample-spread uncertainty", fontsize=6.8, pad=3)
-    ax.legend(loc="lower left", fontsize=5.8, handletextpad=0.3, borderaxespad=0.2)
+    ax.set_title("sample-spread uncertainty", fontsize=7, pad=3)
+    ax.legend(loc="upper left", fontsize=6, handletextpad=0.3, borderaxespad=0.3, labelspacing=0.3)
     fig.subplots_adjust(left=0.07, right=0.99, bottom=0.2, top=0.88)
+    fig.canvas.draw()
+    a0, a2 = fig.axes[0].get_position(), fig.axes[2].get_position()
+    lab_y = fig.transFigure.inverted().transform(ax.xaxis.label.get_window_extent().get_points())[0, 1]
+    shared.set_position(((a0.x0 + a2.x1) / 2, lab_y)), shared.set_va("bottom")
     save(fig, "fig_claimc")
 
 
@@ -152,7 +156,8 @@ def qualitative():
                     r = rg[sel]
                     ax.scatter(-r * np.cos(E[sel]) * np.sin(A[sel]), r * np.cos(E[sel]) * np.cos(A[sel]), s=0.12, c=col, lw=0, rasterized=True)
                 if k != "gt":
-                    ax.text(0.99, 0.02, f"OR-CD {float(d[f'{k}_orcd_{i}']):.2f} m", transform=ax.transAxes, fontsize=6, va="bottom", ha="right", color="#333333")
+                    ax.text(1.0, 0.0, f"OR-CD {float(d[f'{k}_orcd_{i}']):.2f} m", transform=ax.transAxes, fontsize=6, va="bottom", ha="right", color="#333333", zorder=5,
+                            bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.9))
                 th = np.linspace(-AZ, AZ, 80)
                 ax.plot(-RM * np.sin(th), RM * np.cos(th), color="#BBBBBB", lw=0.5)
                 for sgn in (-1, 1):

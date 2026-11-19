@@ -6,10 +6,13 @@ cd "$(dirname "$0")"
 TECTONIC=${REPORT_ENV:-$HOME/miniforge3/envs/report/bin}/tectonic
 $HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/paper_plots.py
 $HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/paper_diagrams.py
-for a in "F02_tiny_vs_large_arch validation" "F06_ae_training validation" "F09_tinys_learning_curve validation" \
-         "F23_ddim_step_diagnostic validation" "F25_claim_c_seeds_validation test" "F26_claim_c_full_validation test" \
-         "F28_criterion_a test" "F29_validation_gallery validation" "F30_sample_grid validation"; do
-  $HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/supp_restyle.py $a > /dev/null  # plot() only, frozen data
+# supplement figures: presentation-only redraws from the frozen figures/data files (write only report/figures/supp_*)
+for s in supp_redraw_train supp_redraw_claims supp_redraw_gallery; do
+  $HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/$s.py > /dev/null
+done
+# post-test (validation-only) figures: plot() only, from figures/data/PT0*
+for s in PT01_sampling_budgets PT02_ddpm_gallery PT03_new_models; do
+  $HOME/miniforge3/envs/lotus2/bin/python ../figures/scripts/$s.py --plot > /dev/null
 done
 python3 make_supp_tables.py
 $TECTONIC --keep-logs main.tex
