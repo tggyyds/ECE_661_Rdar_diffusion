@@ -48,7 +48,10 @@ declare -A FLAGS=( [eps]="--schedule cosine --param eps" [lin]="--schedule linea
                    [tmpif]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather input"
                    [tmpifr]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather input" )
 declare -A WORKERS=( [tmpi]=24 [tmpif]=24 [tmpifr]=24 )
-declare -A VALEVERY=( [tmpif]=5000 [tmpifr]=5000 )
+# tmpifr validates only at step 30 000 (after the last guarded step): in tmpif the memory guard's decline check (baseline
+# - 30 GB) tripped at step 20 100 on the post-validation transient (76.97 vs 77.34 GB; steady state ~91 GB), not on a
+# sustained decline. Training-time validation is monitoring only; guard thresholds are unchanged.
+declare -A VALEVERY=( [tmpif]=5000 [tmpifr]=10000 )
 MIN_S_RESUME=${MIN_S_RESUME:-3600}   # input-space alignment costs ~0.22 s CPU per sample (measured) -> more loader workers
 P_MAX_SPS=${P_MAX_SPS:-}; GATE_STEP=${GATE_STEP:-100}; GATE_POLL=${GATE_POLL:-60}
 speed_gate() {  # job, trainer subshell pid: stop the run if the first record at step >= GATE_STEP is too slow

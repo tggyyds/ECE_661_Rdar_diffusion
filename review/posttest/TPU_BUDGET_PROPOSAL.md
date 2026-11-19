@@ -143,3 +143,15 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Launcher.** New job `tmpifr`. It is the only job allowed to start from existing checkpoints and aborts without `ckpt_latest.pt`. Fresh jobs still abort on existing checkpoints. Mock 25/25 (M12–M14).
 - **Resume test.** XLA-CPU resume from a sync-dir copy passes: steps 4 → 8, `resumed` event, outputs synced (scratchpad `resume_test`).
 - **Session length** is set from the remaining steps at about 1.05 s/step, plus staging, two validations, the benchmark and margins. Quote = hours × $1.35. Still flex v6e-1 only, no On-Demand, bounded retry loop.
+
+### PT-E outcome (2026-11-19): 20 100 steps, stopped by the memory guard on a post-validation transient; $8.35
+- Session beceb3e41ebfb25d, europe-west4-a. **Charged: 6.18 h, $8.3475.** Run `pt_tinys_tmp3i_full_s1` trained from 20:46 UTC at 1.0–1.05 s/step.
+- **Stop.** At step 20 100, the first logged step after the step-20 000 validation, available host memory read 76.97 GB. The v2 guard's decline threshold was 77.34 GB (baseline 107.34 − 30), so it raised `HOST_MEMORY_DECLINE`. The guard wrote `ckpt_latest.pt` (step 20 100) to the bucket first.
+- **Diagnosis: no leak.** Between validations, available memory was flat at about 91 ± 3 GB from step 5 400 to 20 000. At the first logged step after each validation it read 80.5 (5 100), 89.8 (10 100), 78.9 (15 100) and 76.97 GB (20 100). The guard fired on the post-validation transient, not on a sustained decline.
+- **Training-time validation** (monitoring only, 512 frames, DDIM-1): OR-CD 0.280 / 0.235 / 0.220 / 0.214 m at 5k / 10k / 15k / 20k.
+- No `ckpt_final.pt`, as expected; the run continues in PT-F.
+
+### PT-F sizing (2026-11-19)
+- **Validation.** The resume job `tmpifr` uses `--val_every 10000`, so its only training-time validation is at step 30 000, after the last guarded step. **Guard thresholds and all training arguments are unchanged.** Mock 22/22 checks pass, M1–M14.
+- **Hours.** 9 900 remaining steps × 1.05 s = 2.89 h. Add compile and baseline about 0.1 h, final validation about 0.15 h, and a 10 % margin; the training budget is 3.44 h. Add the launcher reservations (15 min deadline + 10 min + 25 min bench) and staging (about 0.12 h): **P_HOURS = 4.6, quote 4.6 × $1.35 = $6.21** (no cap, per the user's decision).
+- If the time bound still hits before 30 000 steps, the run stops with its checkpoint and the reached step is reported.

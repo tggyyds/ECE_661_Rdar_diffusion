@@ -1,0 +1,63 @@
+2026-11-18T23:52:45Z ATTACH beceb3e41ebfb25d europe-west4-a
+2026-11-18T23:52:45Z broker deadline 2026-11-19T03:58:16Z; local hard stop 2026-11-19T03:52:16Z
+2026-11-18T23:52:47Z | BD_START 2026-11-18T20:39:51Z git=28c78aa jobs='tmpif' hours=7.2 deadline_in_s=25020 POST_TEST_SUPPLEMENTARY STAGED 2026-11-18T20:46:33Z left_s=24618 PT_tmpif_START 2026-11-18T20:46:34Z run=pt_tinys_tmp3i_full_s1 max_hours=6.671
+2026-11-19T00:02:03Z progress: pt_tinys_tmp3i_full_s1 10500 1.0490899991989135 89.95
+2026-11-19T00:12:20Z progress: pt_tinys_tmp3i_full_s1 11100 1.0818918895721437 95.49
+2026-11-19T00:22:37Z progress: pt_tinys_tmp3i_full_s1 11700 1.0239999461174012 93.41
+2026-11-19T00:32:54Z progress: pt_tinys_tmp3i_full_s1 12300 1.0910418319702149 92.83
+2026-11-19T00:43:12Z progress: pt_tinys_tmp3i_full_s1 12900 0.8940817928314209 94.91
+2026-11-19T00:53:29Z progress: pt_tinys_tmp3i_full_s1 13500 1.0324800491333008 90.37
+2026-11-19T01:03:46Z progress: pt_tinys_tmp3i_full_s1 14100 1.0088200545310975 92.47
+2026-11-19T01:14:03Z progress: pt_tinys_tmp3i_full_s1 14700 1.0193769979476928 90.55
+2026-11-19T01:24:20Z progress: pt_tinys_tmp3i_full_s1 15200 0.8593299794197082 80.84
+2026-11-19T01:34:37Z progress: pt_tinys_tmp3i_full_s1 15900 1.062542326450348 93.51
+2026-11-19T01:44:54Z progress: pt_tinys_tmp3i_full_s1 16500 1.0177898383140564 91.28
+2026-11-19T01:55:12Z progress: pt_tinys_tmp3i_full_s1 17100 1.0434565114974976 90.85
+2026-11-19T02:05:29Z progress: pt_tinys_tmp3i_full_s1 17700 1.0211712861061095 93.04
+2026-11-19T02:15:46Z progress: pt_tinys_tmp3i_full_s1 18300 0.9931199169158935 88.83
+2026-11-19T02:26:03Z progress: pt_tinys_tmp3i_full_s1 18900 1.0674598741531371 90.37
+2026-11-19T02:36:21Z progress: pt_tinys_tmp3i_full_s1 19500 1.037309877872467 91.15
+2026-11-19T02:46:38Z progress: pt_tinys_tmp3i_full_s1 20000 1.0463513493537904 91.27
+2026-11-19T02:47:39Z | Traceback (most recent call last): RuntimeError: HOST_MEMORY_DECLINE at step 20100 PT_tmpif_TRAIN_RC=1 2026-11-19T02:47:36Z left_s=2955
+2026-11-19T02:48:41Z | PT_tmpif_STOPPED rc=1 (guard or error): no retry BD_END 2026-11-19T02:48:01Z left_s=2930 BD_DONE 2026-11-19T02:48:04Z elapsed_s=22093
+scp: /mnt/group/runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt: No such file or directory
+2026-11-19T02:49:15Z CKPT_FETCH_FAILED runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt
+/home/yt250/ece661/results/posttest/tpu_pte:
+orchestrator_attach.log
+orchestrator_loop1.log
+retry_loop.log
+runs
+session
+
+/home/yt250/ece661/results/posttest/tpu_pte/runs:
+pt_tinys_tmp3i_full_s1
+
+/home/yt250/ece661/results/posttest/tpu_pte/runs/pt_tinys_tmp3i_full_s1:
+early_checks.json
+run_meta.json
+temporal_train.json
+temporal_val.json
+train_log.jsonl
+val_step005000.csv
+val_step010000.csv
+val_step015000.csv
+val_step020000.csv
+
+/home/yt250/ece661/results/posttest/tpu_pte/session:
+bd_launcher.out
+bd.log
+bd_mem.csv
+bucket_listing.txt
+PT_tmpif_TRAIN_RC=1 2026-11-19T02:47:36Z left_s=2955
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step10000.pt 23e9fa6fe3eec123e929c121832eab0c91e6969d07014b3cf3712dac17e1ff62
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step15000.pt 821f3c008d3bb7a8eea601cfdebd28d572d3856bcd378953e12c175d7568f5c1
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step20000.pt c7c96ba9864361830961c572734889086b524a0a731c55d40b3058b79b2ebe5f
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step5000.pt be9d03fd28dc523b0ef2fa066639d997eb73fa3d3895244bdf2a864cb659032f
+LAST_STEP pt_tinys_tmp3i_full_s1 {"step": 20000, "val": {"ddim1": {"OR_IoU_micro": 0.9402097470462777, "OR_CD": 0.21345782653830436, "OR_F025": 0.756035290172244, "OR_HD95": 0.8566101702450346, "range_MAE_m": 0.4461819535936229, "ran
+PT_tmpif_STOPPED rc=1 (guard or error): no retry
+BD_END 2026-11-19T02:48:01Z left_s=2930
+BD_DONE 2026-11-19T02:48:04Z elapsed_s=22093
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-19T02:50:54Z CLOSED beceb3e41ebfb25d -> ended 2026-11-19T02:50:51.903435+00:00
+SESSION beceb3e41ebfb25d europe-west4-a ended 6.18 8.3475 2026-11-19T02:50:51.903435+00:00
+2026-11-19T02:50:55Z POSTTEST_SESSION_COMPLETE zone=europe-west4-a

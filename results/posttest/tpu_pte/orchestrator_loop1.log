@@ -1,0 +1,30 @@
+2026-11-18T20:36:15Z ZONE europe-west4-a: request
+    Reserves $9.72: ct6e-standard-1t (flex-start) at $1.35/h for 7.2 h. Your group has $64.16 left after this, of $150.
+    Id:       beceb3e41ebfb25d
+    State:    pending
+2026-11-18T20:39:47Z SSH_READY beceb3e41ebfb25d europe-west4-a
+2026-11-18T20:39:47Z broker deadline 2026-11-19T03:58:16Z; local hard stop 2026-11-19T03:52:16Z
+BD_START 2026-11-18T20:39:51Z git=28c78aa jobs='tmpif' hours=7.2 deadline_in_s=25020 POST_TEST_SUPPLEMENTARY
+CODE_SHA256SUMS ok
+FRESH_RUN_DIRS ok
+2026-11-18T20:39:56Z LAUNCHED
+2026-11-18T20:39:58Z | BD_START 2026-11-18T20:39:51Z git=28c78aa jobs='tmpif' hours=7.2 deadline_in_s=25020 POST_TEST_SUPPLEMENTARY
+2026-11-18T20:47:10Z | BD_START 2026-11-18T20:39:51Z git=28c78aa jobs='tmpif' hours=7.2 deadline_in_s=25020 POST_TEST_SUPPLEMENTARY STAGED 2026-11-18T20:46:33Z left_s=24618 PT_tmpif_START 2026-11-18T20:46:34Z run=pt_tinys_tmp3i_full_s1 max_hours=6.671
+2026-11-18T20:49:15Z progress: pt_tinys_tmp3i_full_s1 None None None
+2026-11-18T20:59:32Z progress: pt_tinys_tmp3i_full_s1 400 0.8852499580383301 107.49
+2026-11-18T21:09:50Z progress: pt_tinys_tmp3i_full_s1 1000 1.197632441520691 107.82
+2026-11-18T21:20:07Z progress: pt_tinys_tmp3i_full_s1 1500 0.9156424832344056 104.31
+2026-11-18T21:30:24Z progress: pt_tinys_tmp3i_full_s1 2100 1.0061499309539794 105.71
+2026-11-18T21:40:41Z progress: pt_tinys_tmp3i_full_s1 2700 0.7334389352798462 96.78
+2026-11-18T21:50:58Z progress: pt_tinys_tmp3i_full_s1 3300 1.038710036277771 104.4
+2026-11-18T22:01:16Z progress: pt_tinys_tmp3i_full_s1 3900 0.9818901133537292 105.51
+2026-11-18T22:11:33Z progress: pt_tinys_tmp3i_full_s1 4500 0.9712399911880493 103.39
+2026-11-18T22:21:50Z progress: pt_tinys_tmp3i_full_s1 5000 1.0291531682014465 103.5
+2026-11-18T22:32:08Z progress: pt_tinys_tmp3i_full_s1 5200 0.8185554885864258 84.11
+2026-11-18T22:42:26Z progress: pt_tinys_tmp3i_full_s1 5900 0.9967100501060486 91.89
+2026-11-18T22:52:43Z progress: pt_tinys_tmp3i_full_s1 6500 0.9908379602432251 92.63
+2026-11-18T23:03:01Z progress: pt_tinys_tmp3i_full_s1 7100 1.0791699337959288 89.9
+2026-11-18T23:13:18Z progress: pt_tinys_tmp3i_full_s1 7600 1.6673500418663025 79.64
+2026-11-18T23:23:35Z progress: pt_tinys_tmp3i_full_s1 8300 1.1121300506591796 94.06
+2026-11-18T23:33:52Z progress: pt_tinys_tmp3i_full_s1 8900 1.059870114326477 93.14
+2026-11-18T23:44:10Z progress: pt_tinys_tmp3i_full_s1 9500 1.044199984073639 94.11
