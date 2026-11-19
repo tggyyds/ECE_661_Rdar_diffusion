@@ -1,0 +1,59 @@
+{
+  "POST_TEST_SUPPLEMENTARY": true,
+  "device": "TPU v6e-1",
+  "frame": "12_21_2020_ec_hallways_run0/000136",
+  "ckpt": "/mnt/group/runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt",
+  "train_step": 30000,
+  "train_args": {
+    "width": 32,
+    "mode": "diffusion",
+    "schedule": "cosine",
+    "param": "x0",
+    "temporal_frames": 3,
+    "temporal_gather": "input"
+  },
+  "cpu_align_ms_per_frame": 542.671479001001,
+  "params_M": {
+    "encoder": 0.503488,
+    "denoiser": 1.605508,
+    "total_trainable": 2.108999
+  },
+  "temporal_note": "recompute mode: every call encodes all K frames",
+  "radar_encoder": {
+    "median_ms": 4.30640899867285,
+    "p95_ms": 4.327419001128874,
+    "first_call_ms_incl_compile": 8677.71993000133,
+    "reps": 50,
+    "xla_executions_per_call": 1.0,
+    "valid": true
+  },
+  "e2e_ddim1": {
+    "median_ms": 15.270537000105833,
+    "p95_ms": 15.42916700054775,
+    "first_call_ms_incl_compile": 26613.151771000048,
+    "reps": 50,
+    "xla_executions_per_call": 4.0,
+    "valid": true
+  },
+  "e2e_ddim5": {
+    "median_ms": 49.12943199997244,
+    "p95_ms": 49.41821099964727,
+    "first_call_ms_incl_compile": 10186.531385999842,
+    "reps": 50,
+    "xla_executions_per_call": 8.0,
+    "valid": true
+  },
+  "e2e_ddim1_batch32": {
+    "median_ms": 93.60869400006777,
+    "p95_ms": 94.04113399978087,
+    "first_call_ms_incl_compile": 56162.57632599991,
+    "reps": 20,
+    "xla_executions_per_call": 3.0,
+    "valid": true,
+    "per_frame_ms": 2.925271687502118
+  },
+  "device_memory_after": {
+    "bytes_used_GB": 0.678128128,
+    "peak_bytes_used_GB": 0.726363648
+  }
+}

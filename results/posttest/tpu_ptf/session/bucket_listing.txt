@@ -1,0 +1,23 @@
+total 276196
+-rw-rw-rw- 1 root root 34112058 Nov 19 16:40 ckpt_final.pt
+-rw-rw-rw- 1 root root 34113331 Nov 19 16:39 ckpt_latest.pt
+-rw-rw-rw- 1 root root 34117150 Nov 18 23:52 ckpt_step10000.pt
+-rw-rw-rw- 1 root root 34117150 Nov 19 01:18 ckpt_step15000.pt
+-rw-rw-rw- 1 root root 34117150 Nov 19 02:44 ckpt_step20000.pt
+-rw-rw-rw- 1 root root 34117150 Nov 19 15:05 ckpt_step25000.pt
+-rw-rw-rw- 1 root root 34117150 Nov 19 16:31 ckpt_step30000.pt
+-rw-rw-rw- 1 root root 34115877 Nov 18 22:19 ckpt_step5000.pt
+-rw-rw-rw- 1 root root     6105 Nov 19 02:47 early_checks.json
+-rw-rw-rw- 1 root root      527 Nov 19 16:40 early_checks_resume20100.json
+-rw-rw-rw- 1 root root     1807 Nov 19 16:40 final_metrics.json
+-rw-rw-rw- 1 root root    37553 Nov 19 02:47 run_meta.json
+-rw-rw-rw- 1 root root    42314 Nov 19 16:40 run_meta_resume20100.json
+-rw-rw-rw- 1 root root      239 Nov 19 16:40 temporal_train.json
+-rw-rw-rw- 1 root root      127 Nov 19 16:40 temporal_val.json
+-rw-rw-rw- 1 root root   210609 Nov 19 16:40 train_log.jsonl
+-rw-rw-rw- 1 root root  1920278 Nov 19 02:47 val_step005000.csv
+-rw-rw-rw- 1 root root  1919182 Nov 19 02:47 val_step010000.csv
+-rw-rw-rw- 1 root root  1909970 Nov 19 02:47 val_step015000.csv
+-rw-rw-rw- 1 root root  1920868 Nov 19 02:47 val_step020000.csv
+-rw-rw-rw- 1 root root  1921116 Nov 19 16:40 val_step030000.csv
+drwxrwxrwx 1 root root        0 Nov 19 13:35 xla_cache

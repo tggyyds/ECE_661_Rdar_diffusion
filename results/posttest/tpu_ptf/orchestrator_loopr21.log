@@ -1,0 +1,84 @@
+2026-11-19T13:24:21Z ZONE europe-west4-a: request
+    Reserves $6.21: ct6e-standard-1t (flex-start) at $1.35/h for 4.6 h. Your group has $59.27 left after this, of $150.
+    Id:       a378f0fb82825de0
+    State:    pending
+2026-11-19T13:27:52Z SSH_READY a378f0fb82825de0 europe-west4-a
+2026-11-19T13:27:52Z broker deadline 2026-11-19T18:10:22Z; local hard stop 2026-11-19T18:04:22Z
+BD_START 2026-11-19T13:27:56Z git=2c5d90b jobs='tmpifr' hours=4.6 deadline_in_s=15660 POST_TEST_SUPPLEMENTARY
+CODE_SHA256SUMS ok
+RESUME_FROM af00825d06974aeb3c30c76416d4feaf39f5c44c057e9db0fd08ceff58179512
+2026-11-19T13:28:01Z LAUNCHED
+2026-11-19T13:28:03Z | BD_START 2026-11-19T13:27:56Z git=2c5d90b jobs='tmpifr' hours=4.6 deadline_in_s=15660 POST_TEST_SUPPLEMENTARY
+2026-11-19T13:36:16Z | BD_START 2026-11-19T13:27:56Z git=2c5d90b jobs='tmpifr' hours=4.6 deadline_in_s=15660 POST_TEST_SUPPLEMENTARY STAGED 2026-11-19T13:35:24Z left_s=15212 PT_tmpifr_START 2026-11-19T13:35:26Z run=pt_tinys_tmp3i_full_s1 max_hours=3.642
+2026-11-19T13:37:19Z progress: pt_tinys_tmp3i_full_s1 20000 1.0463513493537904 91.27
+2026-11-19T13:47:37Z progress: pt_tinys_tmp3i_full_s1 20500 0.782185320854187 105.28
+2026-11-19T13:57:54Z progress: pt_tinys_tmp3i_full_s1 21100 1.1904943442344667 108.28
+2026-11-19T14:08:11Z progress: pt_tinys_tmp3i_full_s1 21700 1.0036599326133728 108.52
+2026-11-19T14:18:29Z progress: pt_tinys_tmp3i_full_s1 22300 1.0972298622131347 105.19
+2026-11-19T14:28:46Z progress: pt_tinys_tmp3i_full_s1 22900 0.957450008392334 109.93
+2026-11-19T14:39:03Z progress: pt_tinys_tmp3i_full_s1 23400 1.01622531414032 107.33
+2026-11-19T14:49:21Z progress: pt_tinys_tmp3i_full_s1 24000 0.9912424421310425 107.39
+2026-11-19T14:59:38Z progress: pt_tinys_tmp3i_full_s1 24700 0.8121846222877502 108.44
+2026-11-19T15:09:55Z progress: pt_tinys_tmp3i_full_s1 25200 1.04515682220459 108.19
+2026-11-19T15:20:13Z progress: pt_tinys_tmp3i_full_s1 25800 1.0135300421714784 105.2
+2026-11-19T15:30:30Z progress: pt_tinys_tmp3i_full_s1 26400 1.0198413348197937 104.21
+2026-11-19T15:40:48Z progress: pt_tinys_tmp3i_full_s1 27000 0.9767175936698913 108.38
+2026-11-19T15:51:05Z progress: pt_tinys_tmp3i_full_s1 27600 1.0481059336662293 106.84
+2026-11-19T16:01:22Z progress: pt_tinys_tmp3i_full_s1 28200 1.065745222568512 107.17
+2026-11-19T16:11:40Z progress: pt_tinys_tmp3i_full_s1 28800 1.0215910220146178 107.71
+2026-11-19T16:21:57Z progress: pt_tinys_tmp3i_full_s1 29400 1.1908377051353454 106.67
+2026-11-19T16:32:14Z progress: pt_tinys_tmp3i_full_s1 30000 1.0148099303245544 106.49
+2026-11-19T16:40:29Z | STAGED 2026-11-19T13:35:24Z left_s=15212 PT_tmpifr_START 2026-11-19T13:35:26Z run=pt_tinys_tmp3i_full_s1 max_hours=3.642 PT_tmpifr_TRAIN_RC=0 2026-11-19T16:40:13Z left_s=4123
+2026-11-19T16:41:30Z | KEPT pt_tinys_tmp3i_full_s1 ckpt_final.pt fb474cc4d19b2c4bb57e585df7af985e118d40f7a560fd54b9e185335c7eaa73 {"step": 20100, "event": "HOST_MEMORY_DECLINE", "baseline_GB": 107.34, "avail_GB": 76.97, "procs": 49, "guard": "v2", "guard_state": "final"} LAST_STEP pt_tinys_tmp3i_full_s1 {"step": 30000, "final_val": {"ddim1": {"OR_IoU_micro": 0.9388278911678374, "OR_CD": 0.20808986598842227, "OR_F025": 0.7619354845010509, "OR_HD95": 0.8259498356497603, "range_MAE_m": 0.448749680406763
+2026-11-19T16:42:34Z progress: pt_tinys_tmp3i_full_s1 30000 1.0148099303245544 106.49
+2026-11-19T16:43:35Z | {"step": 20100, "event": "HOST_MEMORY_DECLINE", "baseline_GB": 107.34, "avail_GB": 76.97, "procs": 49, "guard": "v2", "guard_state": "final"} LAST_STEP pt_tinys_tmp3i_full_s1 {"step": 30000, "final_val": {"ddim1": {"OR_IoU_micro": 0.9388278911678374, "OR_CD": 0.20808986598842227, "OR_F025": 0.7619354845010509, "OR_HD95": 0.8259498356497603, "range_MAE_m": 0.448749680406763 BENCH_RC tmp=0
+2026-11-19T16:50:47Z | BENCH_RC tinys_s0=0 BD_END 2026-11-19T16:50:08Z left_s=3528 BD_DONE 2026-11-19T16:50:11Z elapsed_s=12135
+2026-11-19T16:51:34Z CKPT_FETCHED runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt fb474cc4d19b2c4bb57e585df7af985e118d40f7a560fd54b9e185335c7eaa73
+/home/yt250/ece661/results/posttest/tpu_ptf:
+latency_tinys_s0_ddpm.json
+latency_tmp3.json
+orchestrator_loop1.log
+orchestrator_loop2.log
+orchestrator_loop3.log
+orchestrator_loop4.log
+orchestrator_loopr21.log
+retry_loop.log
+retry_loop.out
+retry_loop_r2.out
+runs
+session
+
+/home/yt250/ece661/results/posttest/tpu_ptf/runs:
+pt_tinys_tmp3i_full_s1
+
+/home/yt250/ece661/results/posttest/tpu_ptf/runs/pt_tinys_tmp3i_full_s1:
+early_checks_resume20100.json
+final_metrics.json
+run_meta_resume20100.json
+temporal_train.json
+temporal_val.json
+train_log.jsonl
+val_step030000.csv
+
+/home/yt250/ece661/results/posttest/tpu_ptf/session:
+bd_launcher.out
+bd.log
+bd_mem.csv
+bucket_listing.txt
+PT_tmpifr_TRAIN_RC=0 2026-11-19T16:40:13Z left_s=4123
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step10000.pt 23e9fa6fe3eec123e929c121832eab0c91e6969d07014b3cf3712dac17e1ff62
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step15000.pt 821f3c008d3bb7a8eea601cfdebd28d572d3856bcd378953e12c175d7568f5c1
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step20000.pt c7c96ba9864361830961c572734889086b524a0a731c55d40b3058b79b2ebe5f
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step25000.pt a4ecdd275e45cddc2aa751e2cf32d126ee73a35fa8d8ed8d472fb2da37337a06
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step30000.pt 9f9d54307089468d275e742fae959036a302be5e42e068e27cfef1c18f38f788
+KEPT pt_tinys_tmp3i_full_s1 ckpt_step5000.pt be9d03fd28dc523b0ef2fa066639d997eb73fa3d3895244bdf2a864cb659032f
+KEPT pt_tinys_tmp3i_full_s1 ckpt_final.pt fb474cc4d19b2c4bb57e585df7af985e118d40f7a560fd54b9e185335c7eaa73
+LAST_STEP pt_tinys_tmp3i_full_s1 {"step": 30000, "final_val": {"ddim1": {"OR_IoU_micro": 0.9388278911678374, "OR_CD": 0.20808986598842227, "OR_F025": 0.7619354845010509, "OR_HD95": 0.8259498356497603, "range_MAE_m": 0.448749680406763
+BENCH_RC tmp=0
+BENCH_RC tinys_s0=0
+BD_END 2026-11-19T16:50:08Z left_s=3528
+BD_DONE 2026-11-19T16:50:11Z elapsed_s=12135
+      "detail": "Deletion requested, awaiting provider confirmation."
+2026-11-19T16:53:02Z CLOSED a378f0fb82825de0 -> ended 2026-11-19T16:52:52.059096+00:00
+SESSION a378f0fb82825de0 europe-west4-a ended 3.42 4.6125 2026-11-19T16:52:52.059096+00:00
+2026-11-19T16:53:02Z POSTTEST_SESSION_COMPLETE zone=europe-west4-a

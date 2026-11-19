@@ -156,3 +156,16 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Hours.** 9 900 remaining steps × 1.05 s = 2.89 h. Add compile and baseline about 0.1 h, final validation about 0.15 h, and a 10 % margin; the training budget is 3.44 h. Add the launcher reservations (15 min deadline + 10 min + 25 min bench) and staging (about 0.12 h): **P_HOURS = 4.6, quote 4.6 × $1.35 = $6.21** (no cap, per the user's decision).
 - If the time bound still hits before 30 000 steps, the run stops with its checkpoint and the reached step is reported.
 - **PT-F round 1 (2026-11-19 05:14–13:22 UTC): no capacity.** Four passes over the five zones, 20 requests. All were refused: `ZONE_RESOURCE_POOL_EXHAUSTED`, plus one `INTERNAL_ERROR` in southamerica-west1-a. **Charged $0.** Each pass ended at us-central1-b with an immediate 409 refusal. The broker's failed record there never received `ended_at`, so the orchestrator stopped after 10 min (state `failed`, $0, nothing open). **Round 2** (`TAG=r2`, same settings, at most 4 passes) started at 13:24 UTC. Flex v6e-1 only, no On-Demand, no GPU substitution (it would change the hardware in the middle of the run).
+
+### PT-F outcome (2026-11-19): run completed at 30 000 steps; temporal TPU latency measured; $4.61
+- **Session.** Round 2, pass 1: session a378f0fb82825de0, europe-west4-a, SSH_READY 13:27 UTC. **Charged: 3.42 h, $4.6125.**
+- **Resume.** Training resumed from the bucket's `ckpt_latest.pt` (step 20 100, sha256 af00825d…). Event `resumed`, `rng_restored: true`. It trained 20 100 → 30 000 in 3.05 h, median 1.03 s/step, `TRAIN_RC=0`.
+- **Memory.** New segment baseline 109.93 GB; no guard event.
+- **Final validation** (monitoring only, 512 frames, DDIM-1): OR-CD 0.208 m, OR-F 0.762.
+- **Checkpoints.** `ckpt_final.pt` sha256 fb474cc4… was fetched and verified; kept steps 5k–30k are in the bucket.
+- **Temporal TPU latency** (v6e-1, batch 1, median of 50, frame `ec_hallways_run0/000136`):
+  - DDIM-1 **15.3 ms**, DDIM-5 **49.1 ms**, radar encoder (3 frames) 4.3 ms.
+  - Batch 32: 2.9 ms/frame.
+  - **Host-CPU alignment of the two past cubes: 543 ms per frame**, single process, scipy, not optimised. It is measured separately and must be added for end-to-end latency.
+- **Repeat of the frozen Tiny-S s0 bench:** DDIM-1 14.0 ms, DDIM-50 428 ms, DDPM-1000 9 207 ms. This is within 1 % of the PT-D values (14.1 / 432 / 9 300 ms); the report keeps the first measurement.
+- **All post-test TPU sessions: $17.98 + $8.35 (PT-E) + $4.61 (PT-F) = $30.94.**
