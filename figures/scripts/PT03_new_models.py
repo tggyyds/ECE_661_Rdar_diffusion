@@ -170,7 +170,70 @@ def plot():
     S.save(fig, "supp_pt03_eps_lin")
 
 
+def plot_temporal():
+    """supp_pt04_temporal (post-test, validation only): mean OR-CD per inference input of the input-aligned temporal model
+    vs the three frozen single-frame Tiny-S seeds, and the paired OR-CD change vs single-frame s1 by ego-motion tertile.
+    Reads only figures/data/PT03_new_models.csv/.json."""
+    import matplotlib.pyplot as plt
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import paper_style as S
+    S.apply(7)
+    C = S.C
+    rows = list(csv.DictReader(open(DATA / "PT03_new_models.csv")))
+    meta = json.load(open(DATA / "PT03_new_models.json"))
+    fz = meta["frozen_tinys_heldout_means_by_seed"]
+
+    def row(comp, cfg, met):
+        return [r for r in rows if r["comparison"] == comp and r["config"] == cfg and r["metric"] == met][0]
+
+    fig, axs = plt.subplots(1, 2, figsize=(S.SUPPWIDTH, 1.9), gridspec_kw={"width_ratios": [1.25, 1]})
+    # (left) mean OR-CD per input, DDIM-1 filled / DDIM-5 open
+    ax = axs[0]
+    labels = ["single-frame s0", "single-frame s1", "single-frame s2", "temporal, past unwarped", "temporal, past dropped",
+              "temporal, aligned"]
+    for k, cfg in enumerate(["ddim1", "ddim5"]):
+        vals = [fz[f"s{i}:{cfg}"]["OR_CD"] for i in range(3)]
+        vals += [float(row("temporal-input aligned - temporal model, noalign input", cfg, "OR_CD")["ref_mean"]),
+                 float(row("temporal-input aligned - temporal model, single input", cfg, "OR_CD")["ref_mean"]),
+                 float(row("temporal-input aligned - single-frame Tiny-S s1 (frozen)", cfg, "OR_CD")["new_mean"])]
+        for j, v in enumerate(vals):
+            col = C["tiny_s"] if j < 3 else ("#2B2B2B" if j == 5 else C["cfar"])
+            y = len(vals) - 1 - j + (0.12 if k == 0 else -0.12)
+            ax.plot(v, y, marker="o", ms=4.2, ls="none", color=col, mfc=col if k == 0 else "white", mew=1.0,
+                    label=("DDIM-1" if k == 0 else "DDIM-5") if j == 5 else None)
+    ax.set_yticks(range(6)), ax.set_yticklabels(labels[::-1])
+    ax.axhline(2.5, color="#CCCCCC", lw=0.6)
+    ax.set_xlabel("OR-Chamfer (m) ↓")
+    ax.set_title("mean over 4 664 held-out frames", pad=3)
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower right", handletextpad=0.2, borderaxespad=0.2)
+    # (right) paired change vs single-frame s1 by ego-motion tertile, DDIM-1
+    ax = axs[1]
+    cuts = meta["motion_tertile_cuts_m_train"]
+    items = [("all frames", row("temporal-input aligned - single-frame Tiny-S s1 (frozen)", "ddim1", "OR_CD"))]
+    names = [f"slow (< {cuts[0]:.2f} m)", f"medium ({cuts[0]:.2f}–{cuts[1]:.2f} m)", f"fast (> {cuts[1]:.2f} m)"]
+    for t in range(3):
+        items.append((names[t], row(f"temporal-input aligned - single-frame s1, ego-motion tertile {t}", "ddim1", "OR_CD")))
+    for j, (name, r) in enumerate(items):
+        y = len(items) - 1 - j
+        d, lo, hi = float(r["diff"]), float(r["lo"]), float(r["hi"])
+        col = "#2B2B2B" if j == 0 else C["tiny_s"]
+        ax.plot([lo, hi], [y, y], color=col, lw=1.3, solid_capstyle="round")
+        ax.plot(d, y, marker="D" if j == 0 else "o", ms=4.2, color=col, mec="white", mew=0.5, ls="none")
+    ax.axvline(0, color="#444444", lw=0.6)
+    ax.axhline(2.5, color="#CCCCCC", lw=0.6)
+    ax.set_yticks(range(len(items))), ax.set_yticklabels([n for n, _ in items][::-1])
+    ax.set_xlim(-0.03, 0.005)
+    ax.set_xlabel("Δ OR-Chamfer vs single-frame s1 (m)")
+    ax.set_title("temporal (aligned) − single-frame, DDIM-1", pad=3)
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout(w_pad=1.5)
+    S.tag(fig, "post-test supplementary · validation only · one training seed · paired sequence-bootstrap 95 % CI")
+    S.save(fig, "supp_pt04_temporal")
+
+
 if __name__ == "__main__":
     if "--plot" not in sys.argv:
         main()
     plot()
+    plot_temporal()

@@ -47,7 +47,7 @@ The original draft (`ECE661_final_report.*`) is unchanged.
 | `../figures/scripts/paper_plots.py` | Fig. 3 qualitative, Fig. 4 Pareto and Fig. 5 Claim C, drawn only from frozen data files |
 | `../figures/scripts/supp_redraw_train.py`, `supp_redraw_claims.py`, `supp_redraw_gallery.py` | (2026-11-19, replace `supp_restyle.py` in the build) presentation-only redraws of the 9 registered supplement figures (F02/F06/F09/F23; F25T/F26T/F28T; F29/F29A/F30) at the 5.5 in supplement width, same content and numbers, read only frozen `figures/data` files and write only `report/figures/supp_*`; frozen scripts, `figures/out` and manifests are untouched |
 | `../figures/scripts/supp_restyle.py` | earlier wrapper that called the frozen `plot()` functions with the paper style; no longer used by the build |
-| `../figures/scripts/PT01_sampling_budgets.py`, `PT02_ddpm_gallery.py`, `PT03_new_models.py` | post-test (validation-only) figures and tables for Supp. §K (sampling budgets, DDPM/DDIM galleries, ε/linear-schedule and temporal models); the build calls their `plot()` only |
+| `../figures/scripts/PT01_sampling_budgets.py`, `PT02_ddpm_gallery.py`, `PT03_new_models.py` | post-test (validation-only) figures and tables for Supp. §K (sampling budgets, DDPM/DDIM galleries, ε/linear-schedule and temporal models, incl. `supp_pt04_temporal`); the build calls their `plot()` only |
 | `REPORT_FORMAT_AUDIT.md` | page count, template compliance and build checks |
 | `REQUIREMENTS_COVERAGE_FINAL.md` | Basic/Optional requirement status and compliance risks |
 | `CODE_RELEASE_CHECKLIST.md` | reproducibility and licensing readiness (nothing published) |

@@ -1,11 +1,10 @@
-# Requirements coverage: final status and compliance risks (2026-11-16, end of Stage 1)
+# Requirements coverage: final status and compliance risks (2026-11-16; updated 2026-11-19, all post-test work finished)
 
 **Status legend.**
 - **COMPLETE**: done as proposed.
 - **COMPLETE (post-test)**: done after the one-time test, on validation only.
 - **PARTIAL**: started or implemented, but not fully done.
 - **MODIFIED**: done differently from the proposal.
-- **PENDING APPROVAL**: implemented and CPU-tested; the paid TPU training is waiting for your approval.
 - **NOT COMPLETED**.
 
 Full evidence:
@@ -27,11 +26,11 @@ Full evidence:
 | D2(a) range-image + point-cloud grids with DDPM, full budget, EMA | **COMPLETE (post-test)** | supp. Figs (PT02a/b): all 8 pre-listed validation frames, radar / GT / DDIM-1/5/50 / DDPM-1000 |
 | D2(b) grids with DDIM at several budgets | **COMPLETE (post-test)** | same figures; F30 |
 | D2(c) IoU, Chamfer, Hausdorff, F@0.25 | COMPLETE / MODIFIED (observed-region versions + unmasked diagnostics; HD95 reported, max-HD in the per-frame files) | main Table 1; supp. §C |
-| D2(d) radar vs zero/shuffled radar | COMPLETE | supp. Table S5 |
+| D2(d) radar vs zero/shuffled radar | COMPLETE; temporal model (post-test, training-time validation, 512 frames): OR-CD 0.208 → 1.031 m (zero) / 1.214 m (shuffled) | supp. Table S5; §K.3 |
 | D2(e) parameters and latency | COMPLETE; DDPM-1000 TPU latency **measured post-test**: 9.30 s per frame (batch 1; DDIM-50 432 ms, DDIM-1 14.1 ms; session 2026-11-18, `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`). Temporal model (post-test, 2026-11-19, `results/posttest/tpu_ptf/latency_tmp3.json`): DDIM-1 15.3 ms, DDIM-5 49.1 ms, plus 543 ms host-CPU alignment per frame | supp. Table S6 |
 | D3 hyperparameters and commands | COMPLETE | `radar_ldm/README.md`, supp. §B |
 
-## 2. Partially completed / pending
+## 2. Completed post-test, and the one item that cannot be completed
 | Requirement | Status | What is missing |
 |---|---|---|
 | B1 "compare with ε-prediction" | **COMPLETED POST-TEST (validation only, one training seed)** | PT-A trained on TPU 2026-11-18 (second approved retry round, pass 3; $7.25 of the session cap). Evaluated on the 4 664 held-out validation frames, DDIM 1/2/5/10/50 + DDPM-1000 (supp. §K.2, `figures/data/PT03_new_models.csv`). ε is worse than x₀ at 1–10 steps (DDIM-1 OR-CD +0.043 [+0.019, +0.067] m), better only with DDPM-1000. Not test-confirmed, not pre-registered. |
@@ -42,7 +41,7 @@ Full evidence:
 ## 3. Optional requirement: temporal multi-frame conditioning (original proposal)
 | Item | Status |
 |---|---|
-| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **COMPLETE (post-test, validation only, one training seed)** | **Final:** the input-space-aligned variant (past cubes warped on the host CPU with the same oracle poses and trilinear interpolation; fusion, dropout and seed unchanged) was trained to 30 000 steps. PT-E (2026-11-18, $8.35) reached step 20 100, where the memory guard tripped on a post-validation transient. PT-F (2026-11-19, $4.61) resumed it to 30 000. TPU latency: DDIM-1 15.3 ms, DDIM-5 49.1 ms, plus 543 ms host alignment per frame. Supp. §K.3, Table S14. **History:** PT-B ran 2026-11-18 (7.18 h, $9.70) but trained at 16.7 s/step on TPU (≈65× the single-frame models; most likely the gather-based warp on XLA, not profiled) and stopped at its time bound as pre-specified. Validation (4 664 frames): aligned past frames beat dropped (OR-CD −0.011 [−0.017, −0.004] m) and unwarped (−0.020 [−0.023, −0.016] m) past frames within the same model; vs the 30k-step single-frame model it is far worse (0.434 vs 0.228 m), confounded by 21× shorter training. TPU latency not measured (no session time left). A second, approved attempt with a TPU-friendly warp (PT-C, $0.45) ran at 2.2 s/step and was stopped by its pre-set speed gate (0.7 s/step); 30k steps would need ≈ 18 h. Supp. §K.3. |
+| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **COMPLETE (post-test, validation only, one training seed)** | **Final:** the input-space-aligned variant (past cubes warped on the host CPU with the same oracle poses and trilinear interpolation; fusion, dropout and seed unchanged) was trained to 30 000 steps. PT-E (2026-11-18, $8.35) reached step 20 100, where the memory guard tripped on a post-validation transient. PT-F (2026-11-19, $4.61) resumed it to 30 000. TPU latency: DDIM-1 15.3 ms, DDIM-5 49.1 ms, plus 543 ms host alignment per frame. Supp. §K.3, Table S14, temporal figure (`supp_pt04_temporal`). **History:** PT-B ran 2026-11-18 (7.18 h, $9.70) but trained at 16.7 s/step on TPU (≈65× the single-frame models; most likely the gather-based warp on XLA, not profiled) and stopped at its time bound as pre-specified. Validation (4 664 frames): aligned past frames beat dropped (OR-CD −0.011 [−0.017, −0.004] m) and unwarped (−0.020 [−0.023, −0.016] m) past frames within the same model; vs the 30k-step single-frame model it is far worse (0.434 vs 0.228 m), confounded by 21× shorter training. TPU latency not measured (no session time left). A second, approved attempt with a TPU-friendly warp (PT-C, $0.45) ran at 2.2 s/step and was stopped by its pre-set speed gate (0.7 s/step); 30k steps would need ≈ 18 h. Supp. §K.3. |
 | "measure the gain over single-frame radar" | **MEASURED (post-test, validation, 4 664 held-out frames).** DDIM-1 vs frozen single-frame Tiny-S s1: OR-CD −0.013 [−0.017, −0.010] m (0.215 vs 0.228; −5.6 %), OR-F +0.021 [+0.017, +0.025], range MAE −0.019 [−0.030, −0.011] m; DDIM-5 is similar. Within the model, aligned beats dropped (−0.015 m) and unwarped (−0.029 m) past frames. The gain holds in all three ego-motion tertiles (−0.007 / −0.017 / −0.015 m). The CIs cover frames, not training seeds; the frozen single-frame seeds give 0.224–0.231 m. |
 
 The original Optional Requirement is therefore **completed**, with a validation-only (post-test) evaluation. The deviations from the proposal are stated: input-space alignment, oracle poses, one training seed, and no test-split evaluation (forbidden after the one-time test).
@@ -59,7 +58,7 @@ The original Optional Requirement is therefore **completed**, with a validation-
 |---|---|---|
 | Optional Requirement | **low** (resolved 2026-11-19) | trained to 30 000 steps and gain measured on validation (supp. §K.3). Remaining caveats: one training seed, input-space alignment variant, and the 543 ms CPU alignment cost |
 | ε comparison and schedule experiment | **low** (resolved) | completed post-test on validation (one seed); the only remaining gap is that the comparison table is not on test (row below) |
-| Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | medium (process) | **decide on Amendment 1** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`). Under the original rule the B2/B3 numbers would not be reported |
+| Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | low (process; resolved) | **Amendment 1 approved by the user 2026-11-16** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`); B2/B3 numbers are reported under it and labelled so in supp. §K.1 |
 | Test-split comparison table impossible for new experiments | medium | state the deviation (supp. §I) |
 | Observed-region change not approved | medium | already disclosed in the paper and the supplement |
 | Poster template still missing | high (mandatory deliverable) | provide the template |
