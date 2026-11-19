@@ -136,3 +136,10 @@ PT-A and PT-B can run in parallel, or sequentially if you prefer one open sessio
 - **Retries.** `SESSION=pte`, bounded loop (≤ 4 passes); it refuses to start unless `PTE_APPROVED` is set. Launcher mock 21/21.
 - **PT-E incident (2026-11-18 ~23:45 UTC).** The local orchestrator was a child of the Claude Code process and died when Claude Code restarted. The TPU session and training were not affected: step 9 500 at 23:44, 1.04–1.11 s/step since the EMA started. It was re-attached at 23:52 UTC with `ATTACH_ID=beceb3e41ebfb25d` (detached with `setsid nohup`; log `results/posttest/tpu_pte/orchestrator_attach.log`). The broker deadline is 03:58 UTC and the local hard stop 03:52 UTC.
 - **Projected shortfall.** At about 1.05 s/step instead of the 0.75 s measured at step 100, the run reaches about 22 000 of 30 000 steps by its time bound. It will stop there with its checkpoint, as pre-specified and approved.
+
+## User decision 2026-11-18: "没有费用上限 把proposal的所有任务做完就好" (no cost cap; finish all proposal tasks)
+- **Plan.** PT-E stops at its session time bound (about 22 000 steps). PT-F then **resumes the same run** (`pt_tinys_tmp3i_full_s1`) from the bucket's `ckpt_latest.pt` and trains to 30 000 steps. The arguments are identical. RNG state is restored from the checkpoint; the data-loader order after resume is not bitwise identical to an uninterrupted run (documented).
+- **After training.** PT-F runs the TPU latency benchmark of the temporal model (DDIM-1/5; host-side alignment time reported separately).
+- **Launcher.** New job `tmpifr`. It is the only job allowed to start from existing checkpoints and aborts without `ckpt_latest.pt`. Fresh jobs still abort on existing checkpoints. Mock 25/25 (M12–M14).
+- **Resume test.** XLA-CPU resume from a sync-dir copy passes: steps 4 → 8, `resumed` event, outputs synced (scratchpad `resume_test`).
+- **Session length** is set from the remaining steps at about 1.05 s/step, plus staging, two validations, the benchmark and margins. Quote = hours × $1.35. Still flex v6e-1 only, no On-Demand, bounded retry loop.

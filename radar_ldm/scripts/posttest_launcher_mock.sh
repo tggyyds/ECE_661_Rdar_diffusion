@@ -11,6 +11,8 @@
 #   M9 tmpr + speed gate fail  -> SPEED_ABORT, run stopped, no temporal bench
 #   M10 tmpi (input-space)     -> --temporal_gather input, 24 workers, bench uses the tmpi checkpoint
 #   M11 tmpif (full run)       -> as tmpi with --val_every 5000, no bench; other jobs keep 2500
+#   M12 tmpifr w/o checkpoint  -> ABORT;  M13 tmpifr with ckpt_latest -> RESUME_FROM, trained, temporal bench
+#   M14 tmpif (fresh job) with existing checkpoint -> still ABORT
 # Usage: OUT=<dir> bash posttest_launcher_mock.sh   (exit code = number of failed scenarios)
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); OUT=${OUT:?}; mkdir -p "$OUT"; FAIL=0
@@ -97,4 +99,16 @@ expect M11 $d "PT_tmpif_SPEED_OK step=300 s_per_step=0.75" "PT_tmpif_TRAIN_RC=0"
 grep -q -- "--temporal_gather input" $d/home/train_calls.log && grep -q -- "--workers 24" $d/home/train_calls.log && grep -q -- "--val_every 5000" $d/home/train_calls.log \
   && echo "PASS M11_args" || { echo "FAIL M11_args"; FAIL=$((FAIL+1)); }
 grep -h -- "--val_every 2500" $OUT/M1/home/train_calls.log >/dev/null && echo "PASS M11_default_val_every" || { echo "FAIL M11_default_val_every"; FAIL=$((FAIL+1)); }
+d=$(scenario M12pre P_JOBS="tmpifr" P_HOURS=4 P_BENCH=1)
+expect M12 $d "ABORT resume job tmpifr: .*ckpt_latest.pt missing" "!STAGED"
+d=$(scenario M13pre P_JOBS="tmpifr" P_HOURS=4 P_BENCH=1); mkdir -p $d/group/runs/pt_tinys_tmp3i_full_s1; echo l > $d/group/runs/pt_tinys_tmp3i_full_s1/ckpt_latest.pt
+env -i PATH=$PATH HOME="$d/home" REAL_SPLITS=$REAL_SPLITS GROUP_MNT="$d/group" BD_SETUP=true PYV="$d/fakepy" GIT_SHA=mock P_JOBS="tmpifr" P_HOURS=4 P_BENCH=1 \
+  bash "$d/home/radar_ldm/scripts/run_posttest_tpu.sh" > "$d/launcher2.out" 2>&1
+expect M13 $d "RESUME_FROM [0-9a-f]{64}" "STAGED" "PT_tmpifr_TRAIN_RC=0" "KEPT pt_tinys_tmp3i_full_s1 ckpt_final.pt" "BENCH_RC tmp=0" "BENCH_RC tinys_s0=0" "BD_DONE" "!ABORT"
+grep -q -- "--run_id pt_tinys_tmp3i_full_s1" $d/home/train_calls.log && grep -q -- "--val_every 5000" $d/home/train_calls.log && grep -q -- "--temporal_gather input" $d/home/train_calls.log \
+  && echo "PASS M13_args" || { echo "FAIL M13_args"; FAIL=$((FAIL+1)); }
+d=$(scenario M14pre P_JOBS="tmpif" P_HOURS=7.2); mkdir -p $d/group/runs/pt_tinys_tmp3i_full_s1; echo l > $d/group/runs/pt_tinys_tmp3i_full_s1/ckpt_latest.pt
+env -i PATH=$PATH HOME="$d/home" REAL_SPLITS=$REAL_SPLITS GROUP_MNT="$d/group" BD_SETUP=true PYV="$d/fakepy" GIT_SHA=mock P_JOBS="tmpif" P_HOURS=7.2 \
+  bash "$d/home/radar_ldm/scripts/run_posttest_tpu.sh" > "$d/launcher2.out" 2>&1
+expect M14 $d "ABORT .*already has checkpoints" "!STAGED"
 echo "MOCK_FAILURES $FAIL"; exit $FAIL

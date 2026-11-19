@@ -32,7 +32,14 @@ case ${SESSION:?} in
        [ -n "${PTE_APPROVED:-}" ] || { echo "PT-E not approved: set PTE_APPROVED only after the user approves it"; exit 2; }
        export QUOTE_MAX=9.72 HOURS=7.2 PURPOSE=posttest-temporal-input-full VM_ENV='P_JOBS="tmpif" P_HOURS=7.2 P_BENCH=0 P_MAX_SPS=0.8' \
          RUNS="pt_tinys_tmp3i_full_s1" FETCH_CKPTS="runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt" RESULTS=$R/tpu_pte ;;
-  *) echo "SESSION must be pta, ptb, ptc, ptd or pte"; exit 2 ;;
+  ptf) # resume of the PT-E temporal run to 30 000 steps + temporal TPU latency (user 2026-11-18: "没有费用上限
+       # 把proposal的所有任务做完就好" = no cost cap, finish all proposal tasks). HOURS from the remaining steps.
+       [ -n "${PTF_APPROVED:-}" ] || { echo "PT-F not approved"; exit 2; }
+       PTF_HOURS=${PTF_HOURS:?}
+       export QUOTE_MAX=$(python3 -c "print(round($PTF_HOURS * 1.35 + 0.01, 2))") HOURS=$PTF_HOURS PURPOSE=posttest-temporal-input-resume \
+         VM_ENV="P_JOBS=tmpifr P_HOURS=$PTF_HOURS P_BENCH=1" RUNS="pt_tinys_tmp3i_full_s1" \
+         FETCH_CKPTS="runs/pt_tinys_tmp3i_full_s1/ckpt_final.pt" RESULTS=$R/tpu_ptf ;;
+  *) echo "SESSION must be pta, ptb, ptc, ptd, pte or ptf"; exit 2 ;;
 esac
 L=$RESULTS/retry_loop.log
 for n in $(seq 1 $MAX_PASSES); do

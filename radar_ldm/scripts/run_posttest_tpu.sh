@@ -11,6 +11,9 @@
 #                                                                                     run pt_tinys_tmp3i_s1
 #   tmpif: tmpi as a full run (user 2026-11-18 "Run it, $9.72 max"): training-time validation every 5 000 steps
 #         instead of 2 500 so 30 000 steps fit one 7.2 h session (validation is monitoring only)  run pt_tinys_tmp3i_full_s1
+#   tmpifr: RESUME of tmpif (same run, same arguments) from the bucket's ckpt_latest.pt to 30 000 steps, after tmpif hit
+#         its session time bound (user 2026-11-18: no cost cap, finish all proposal tasks). The only job allowed to
+#         start from existing checkpoints; it aborts if ckpt_latest.pt is missing.
 # P_MAX_SPS=<s>: speed gate. The first training record at step >= GATE_STEP (100; the 2026-11-18 run was already at its steady 16.7 s/step by step 50) must show s_per_step <= P_MAX_SPS,
 #   otherwise the run is stopped at once (PT_<job>_SPEED_ABORT) so a too-slow run does not use the whole session.
 # Every run uses the training arguments of the frozen Tiny-S seed-1 run (j4_tinys_x0cos_s1: width 32, batch 32, fp32,
@@ -37,14 +40,16 @@ left() { echo $(( DEADLINE - $(date +%s) )); }
 persist() { mkdir -p "$BD"; cp "$LOG" "$BD/bd_stdout.log" 2>/dev/null; cp ~/bd_mem.csv "$BD/" 2>/dev/null; true; }
 D=~/data/coloradar_cascade_full_power_doppler_sync60ms; M=~/data/coloradar_cascade_obsmask_v1
 DATA="--data $D --masks $M --ae $HOME/data/ae_v1_frozen.pt --latent_cache $HOME/data/latent_cache_ae_v1"
-declare -A RUN=( [eps]=pt_tinys_eps_cos_s1 [lin]=pt_tinys_x0_lin_s1 [tmp]=pt_tinys_tmp3_s1 [tmpr]=pt_tinys_tmp3r_s1 [tmpi]=pt_tinys_tmp3i_s1 [tmpif]=pt_tinys_tmp3i_full_s1 )
+declare -A RUN=( [eps]=pt_tinys_eps_cos_s1 [lin]=pt_tinys_x0_lin_s1 [tmp]=pt_tinys_tmp3_s1 [tmpr]=pt_tinys_tmp3r_s1 [tmpi]=pt_tinys_tmp3i_s1 [tmpif]=pt_tinys_tmp3i_full_s1 [tmpifr]=pt_tinys_tmp3i_full_s1 )
 declare -A FLAGS=( [eps]="--schedule cosine --param eps" [lin]="--schedule linear --param x0"
                    [tmp]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2"
                    [tmpr]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather rows"
                    [tmpi]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather input"
-                   [tmpif]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather input" )
-declare -A WORKERS=( [tmpi]=24 [tmpif]=24 )
-declare -A VALEVERY=( [tmpif]=5000 )   # input-space alignment costs ~0.22 s CPU per sample (measured) -> more loader workers
+                   [tmpif]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather input"
+                   [tmpifr]="--schedule cosine --param x0 --temporal_frames 3 --temporal_mode aligned --frame_dropout 0.2 --temporal_gather input" )
+declare -A WORKERS=( [tmpi]=24 [tmpif]=24 [tmpifr]=24 )
+declare -A VALEVERY=( [tmpif]=5000 [tmpifr]=5000 )
+MIN_S_RESUME=${MIN_S_RESUME:-3600}   # input-space alignment costs ~0.22 s CPU per sample (measured) -> more loader workers
 P_MAX_SPS=${P_MAX_SPS:-}; GATE_STEP=${GATE_STEP:-100}; GATE_POLL=${GATE_POLL:-60}
 speed_gate() {  # job, trainer subshell pid: stop the run if the first record at step >= GATE_STEP is too slow
   local j=$1 tp=$2 rec st sps
@@ -82,14 +87,17 @@ finish_run() {
 {
   echo "BD_START $(date -u +%FT%TZ) git=${GIT_SHA:-unknown} jobs='$P_JOBS' hours=$P_HOURS deadline_in_s=$(left) POST_TEST_SUPPLEMENTARY"
   touch /tmp/ece661-busy
-  for j in $P_JOBS; do case "$j" in eps|lin|tmp|tmpr|tmpi|tmpif) ;; *) echo "ABORT unknown job $j"; persist; exit 2;; esac; done
+  for j in $P_JOBS; do case "$j" in eps|lin|tmp|tmpr|tmpi|tmpif|tmpifr) ;; *) echo "ABORT unknown job $j"; persist; exit 2;; esac; done
   (cd ~/radar_ldm && sha256sum -c --quiet CODE_SHA256SUMS) || { echo "ABORT code checksum mismatch"; persist; exit 2; }
   echo "CODE_SHA256SUMS ok"
   for marker in opt_device_scalars guard_version temporal_frames r_float HOST_MEMORY_LOW NON_FINITE; do
     grep -q "$marker" ~/radar_ldm/scripts/train_ldm.py || { echo "ABORT '$marker' not in train_ldm.py"; persist; exit 2; }
   done
   for j in $P_JOBS; do
-    if ls $G/runs/${RUN[$j]}/ckpt_*.pt >/dev/null 2>&1; then echo "ABORT $G/runs/${RUN[$j]} already has checkpoints (no resume/retry in this launcher)"; persist; exit 2; fi
+    if [ "$j" = tmpifr ]; then
+      [ -f $G/runs/${RUN[$j]}/ckpt_latest.pt ] || { echo "ABORT resume job $j: $G/runs/${RUN[$j]}/ckpt_latest.pt missing"; persist; exit 2; }
+      echo "RESUME_FROM $(sha256sum $G/runs/${RUN[$j]}/ckpt_latest.pt | cut -d' ' -f1)"
+    elif ls $G/runs/${RUN[$j]}/ckpt_*.pt >/dev/null 2>&1; then echo "ABORT $G/runs/${RUN[$j]} already has checkpoints (no resume/retry in this launcher)"; persist; exit 2; fi
   done
   echo "FRESH_RUN_DIRS ok"
   ${BD_SETUP:-bash $HOME/radar_ldm/scripts/setup_tpu_vm.sh}
@@ -109,7 +117,7 @@ finish_run() {
   echo "STAGED $(date -u +%FT%TZ) left_s=$(left)"; persist
   TMP_OK=0; TMP_RUN=
   for j in $P_JOBS; do
-    need=$MIN_S_SINGLE; case $j in tmp|tmpr|tmpi|tmpif) need=$MIN_S_TMP;; esac
+    need=$MIN_S_SINGLE; case $j in tmp|tmpr|tmpi|tmpif) need=$MIN_S_TMP;; tmpifr) need=$MIN_S_RESUME;; esac
     AVAIL=$(( $(left) - 600 )); [ "$P_BENCH" = 1 ] && AVAIL=$(( AVAIL - 1500 ))
     if [ $AVAIL -lt $need ]; then echo "PT_${j}_SKIPPED reason=time avail_s=$AVAIL < $need"; persist; continue; fi
     MAXH=$(python3 -c "print(round($AVAIL / 3600, 3))")
@@ -125,7 +133,7 @@ finish_run() {
     echo "PT_${j}_TRAIN_RC=$RC $(date -u +%FT%TZ) left_s=$(left)"
     finish_run ${RUN[$j]}; persist
     [ $RC -ne 0 ] && echo "PT_${j}_STOPPED rc=$RC (guard or error): no retry"
-    [ $RC -eq 0 ] && case $j in tmp|tmpr|tmpi|tmpif) TMP_OK=1; TMP_RUN=${RUN[$j]};; esac
+    [ $RC -eq 0 ] && case $j in tmp|tmpr|tmpi|tmpif|tmpifr) TMP_OK=1; TMP_RUN=${RUN[$j]};; esac
   done
   if [ "$P_BENCH" = 1 ] && [ "$(left)" -gt 900 ]; then
     FR=12_21_2020_ec_hallways_run0/000136   # second gallery frame; first gallery frame is a sequence start (no past)
