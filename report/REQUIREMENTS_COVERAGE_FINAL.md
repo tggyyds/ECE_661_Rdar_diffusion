@@ -28,7 +28,7 @@ Full evidence:
 | D2(b) grids with DDIM at several budgets | **COMPLETE (post-test)** | same figures; F30 |
 | D2(c) IoU, Chamfer, Hausdorff, F@0.25 | COMPLETE / MODIFIED (observed-region versions + unmasked diagnostics; HD95 reported, max-HD in the per-frame files) | main Table 1; supp. §C |
 | D2(d) radar vs zero/shuffled radar | COMPLETE | supp. Table S5 |
-| D2(e) parameters and latency | COMPLETE; DDPM-1000 TPU latency **measured post-test**: 9.30 s per frame (batch 1; DDIM-50 432 ms, DDIM-1 14.1 ms; session 2026-11-18, `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`) | supp. Table S6 |
+| D2(e) parameters and latency | COMPLETE; DDPM-1000 TPU latency **measured post-test**: 9.30 s per frame (batch 1; DDIM-50 432 ms, DDIM-1 14.1 ms; session 2026-11-18, `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`). Temporal model (post-test, 2026-11-19, `results/posttest/tpu_ptf/latency_tmp3.json`): DDIM-1 15.3 ms, DDIM-5 49.1 ms, plus 543 ms host-CPU alignment per frame | supp. Table S6 |
 | D3 hyperparameters and commands | COMPLETE | `radar_ldm/README.md`, supp. §B |
 
 ## 2. Partially completed / pending
@@ -42,10 +42,10 @@ Full evidence:
 ## 3. Optional requirement: temporal multi-frame conditioning (original proposal)
 | Item | Status |
 |---|---|
-| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **IMPLEMENTED; TRAINED ONLY PARTIALLY (1 395 of 30 000 steps); GAIN NOT ESTABLISHED** | PT-B ran 2026-11-18 (7.18 h, $9.70) but trained at 16.7 s/step on TPU (≈65× the single-frame models; most likely the gather-based warp on XLA, not profiled) and stopped at its time bound as pre-specified. Validation (4 664 frames): aligned past frames beat dropped (OR-CD −0.011 [−0.017, −0.004] m) and unwarped (−0.020 [−0.023, −0.016] m) past frames within the same model; vs the 30k-step single-frame model it is far worse (0.434 vs 0.228 m), confounded by 21× shorter training. TPU latency not measured (no session time left). A second, approved attempt with a TPU-friendly warp (PT-C, $0.45) ran at 2.2 s/step and was stopped by its pre-set speed gate (0.7 s/step); 30k steps would need ≈ 18 h. Supp. §K.3. |
-| "measure the gain over single-frame radar" | **PENDING APPROVAL** (PT-B training run + CPU evaluation with ablations) |
+| 3 consecutive frames, aligned by ego-pose, learned per-frame weights, frame dropout | **COMPLETE (post-test, validation only, one training seed)** | **Final:** the input-space-aligned variant (past cubes warped on the host CPU with the same oracle poses and trilinear interpolation; fusion, dropout and seed unchanged) was trained to 30 000 steps. PT-E (2026-11-18, $8.35) reached step 20 100, where the memory guard tripped on a post-validation transient. PT-F (2026-11-19, $4.61) resumed it to 30 000. TPU latency: DDIM-1 15.3 ms, DDIM-5 49.1 ms, plus 543 ms host alignment per frame. Supp. §K.3, Table S14. **History:** PT-B ran 2026-11-18 (7.18 h, $9.70) but trained at 16.7 s/step on TPU (≈65× the single-frame models; most likely the gather-based warp on XLA, not profiled) and stopped at its time bound as pre-specified. Validation (4 664 frames): aligned past frames beat dropped (OR-CD −0.011 [−0.017, −0.004] m) and unwarped (−0.020 [−0.023, −0.016] m) past frames within the same model; vs the 30k-step single-frame model it is far worse (0.434 vs 0.228 m), confounded by 21× shorter training. TPU latency not measured (no session time left). A second, approved attempt with a TPU-friendly warp (PT-C, $0.45) ran at 2.2 s/step and was stopped by its pre-set speed gate (0.7 s/step); 30k steps would need ≈ 18 h. Supp. §K.3. |
+| "measure the gain over single-frame radar" | **MEASURED (post-test, validation, 4 664 held-out frames).** DDIM-1 vs frozen single-frame Tiny-S s1: OR-CD −0.013 [−0.017, −0.010] m (0.215 vs 0.228; −5.6 %), OR-F +0.021 [+0.017, +0.025], range MAE −0.019 [−0.030, −0.011] m; DDIM-5 is similar. Within the model, aligned beats dropped (−0.015 m) and unwarped (−0.029 m) past frames. The gain holds in all three ego-motion tertiles (−0.007 / −0.017 / −0.015 m). The CIs cover frames, not training seeds; the frozen single-frame seeds give 0.224–0.231 m. |
 
-If PT-B is approved and completed, the original Optional Requirement is completed **as proposed**, with a validation-only (post-test) evaluation. A negative result would still count as a completed investigation.
+The original Optional Requirement is therefore **completed**, with a validation-only (post-test) evaluation. The deviations from the proposal are stated: input-space alignment, oracle poses, one training seed, and no test-split evaluation (forbidden after the one-time test).
 
 **Separate from the Optional Requirement:** the three-seed diffusion-vs-regression study (boundary error, uncertainty) is complete and test-confirmed. It is presented as an *additional exploration*, **not** as a substitute for the Optional Requirement.
 
@@ -57,7 +57,7 @@ If PT-B is approved and completed, the original Optional Requirement is complete
 ## 5. Compliance-risk summary (for your review)
 | Risk | Severity | Mitigation / decision needed |
 |---|---|---|
-| Optional Requirement only partially completed | **high** | temporal model trained to 4.7 % only; report honestly (supp. §K.3). Finishing it would need a faster TPU warp (e.g. a one-hot-matmul or separable interpolation) and a new paid session: user decision |
+| Optional Requirement | **low** (resolved 2026-11-19) | trained to 30 000 steps and gain measured on validation (supp. §K.3). Remaining caveats: one training seed, input-space alignment variant, and the 543 ms CPU alignment cost |
 | ε comparison and schedule experiment | **low** (resolved) | completed post-test on validation (one seed); the only remaining gap is that the comparison table is not on test (row below) |
 | Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | medium (process) | **decide on Amendment 1** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`). Under the original rule the B2/B3 numbers would not be reported |
 | Test-split comparison table impossible for new experiments | medium | state the deviation (supp. §I) |

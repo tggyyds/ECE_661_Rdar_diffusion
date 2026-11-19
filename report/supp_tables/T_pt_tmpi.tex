@@ -1,0 +1,15 @@
+\setlength{\tabcolsep}{3pt}\begin{tabular}{llllll}
+\toprule
+Sampler & Reference & Ref.\ OR-CD & $\Delta$OR-CD (aligned $-$ ref.) & Ref.\ OR-F & $\Delta$OR-F \\
+\midrule
+DDIM-1 & past frames not warped & 0.244 & $-$0.029 [$-$0.033, $-$0.025] & 0.701 & 0.054 [0.048, 0.063] \\
+DDIM-1 & past frames dropped & 0.230 & $-$0.015 [$-$0.021, $-$0.011] & 0.733 & 0.023 [0.018, 0.030] \\
+DDIM-1 & single-frame Tiny-S s1 (frozen, 30k) & 0.228 & $-$0.013 [$-$0.017, $-$0.010] & 0.735 & 0.021 [0.017, 0.025] \\
+DDIM-1 & \textit{temporal, input-aligned (30\,000 steps)} & 0.215 & -- & 0.756 & -- \\
+\midrule
+DDIM-5 & past frames not warped & 0.246 & $-$0.025 [$-$0.028, $-$0.022] & 0.688 & 0.051 [0.044, 0.059] \\
+DDIM-5 & past frames dropped & 0.236 & $-$0.015 [$-$0.022, $-$0.010] & 0.717 & 0.022 [0.018, 0.027] \\
+DDIM-5 & single-frame Tiny-S s1 (frozen, 30k) & 0.234 & $-$0.012 [$-$0.017, $-$0.009] & 0.716 & 0.023 [0.018, 0.030] \\
+DDIM-5 & \textit{temporal, input-aligned (30\,000 steps)} & 0.221 & -- & 0.739 & -- \\
+\bottomrule
+\end{tabular}

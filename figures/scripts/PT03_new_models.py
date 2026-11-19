@@ -120,11 +120,18 @@ def main():
         w.writeheader()
         w.writerows(rows)
     for f in sorted(glob.glob(str(P / "tpu_pt*/latency_*.json"))):
-        meta[f"latency:{Path(f).name}"] = {k: v.get("median_ms") for k, v in json.load(open(f)).items() if isinstance(v, dict) and "median_ms" in v}
+        meta[f"latency:{Path(f).parent.name}/{Path(f).name}"] = {k: v.get("median_ms") for k, v in json.load(open(f)).items() if isinstance(v, dict) and "median_ms" in v}
     for run in ("pt_tinys_eps_cos_s1", "pt_tinys_x0_lin_s1", "pt_tinys_tmp3_s1", "pt_tinys_tmp3i_full_s1"):
         fm = sorted(glob.glob(str(P / f"tpu_pt*/runs/{run}/final_metrics.json")))
         if fm:
             meta[f"train:{run}"] = json.load(open(fm[-1]))
+    sp = {}  # frozen Tiny-S seed spread on the same held-out frames (context for the single-seed temporal comparison)
+    for sd in ("s0", "s1", "s2"):
+        for c in ("ddim1", "ddim5"):
+            x = load(P / f"sampling_{sd}", c)
+            k = [q for q in x if q not in S]
+            sp[f"{sd}:{c}"] = {m: float(np.mean([x[q][m] for q in k])) for m in ("OR_CD", "OR_F", "range_MAE_m")}
+    meta["frozen_tinys_heldout_means_by_seed"] = sp
     (DATA / "PT03_new_models.json").write_text(json.dumps(meta, indent=1, default=float))
     print(json.dumps({k: v for k, v in meta.items() if "selected" in k or "train:" in k or "motion" in k}, indent=1, default=float)[:3000])
 

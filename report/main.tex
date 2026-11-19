@@ -59,7 +59,7 @@ We study one question: \emph{can lightweight radar-conditioned latent reconstruc
   \item \textbf{Quality--efficiency trade-off (experimental).} A controlled system-level comparison of Tiny-S, Tiny-L, Regression-S, SD2-Radar-Large and CFAR with observed-region metrics, two bounding diagnostics, measured TPU latency, and sequence- and seed-aware confidence intervals (\S\ref{sec:setup}).
   \item \textbf{Understanding diffusion (additional exploration).} A three-seed study showing that diffusion has \emph{no} established Chamfer or HD95 advantage over matched regression, but lowers range error and provides an uncertainty that ranks errors; more sampling steps hurt (\S\ref{sec:claimc}).
 \end{enumerate}
-All quality claims are restricted to LiDAR-observed directions (\S\ref{sec:disc}). The proposal's optional requirement (temporal multi-frame conditioning), the $\epsilon$/schedule ablations and DDPM/DDIM-50 sampling were run only after the test, on validation; the temporal model reached only 5\,\% of its training, so its gain remains open (\supp{I}, \supp{K}).
+All quality claims are restricted to LiDAR-observed directions (\S\ref{sec:disc}). The proposal's optional requirement (temporal multi-frame conditioning), the $\epsilon$/schedule ablations and DDPM/DDIM-50 sampling were run only after the test, on validation; with pose-aligned past frames the temporal model lowers validation OR-CD vs.\ single-frame radar by 0.013 [0.010, 0.017]\,m (one training seed; \supp{K}).
 
 \section{Related work and problem formulation}
 \label{sec:related}
@@ -159,7 +159,7 @@ The pre-registered criterion requires (A1) an OR-CD ratio to SD2 $\leq1.15$ and 
 Claim C is ``supported'' if a pooled CI of OR-CD, OR-HD95 or a boundary range MAE (BR-MAE: range MAE within a $5{\times}5$ dilation of GT range jumps $>0.5$\,m or occupied/free edges) lies entirely in Tiny-S's favour, or if the 8-sample spread $s$ is informative about the error (mean Spearman $\rho\geq0.3$, CI excluding 0, and upper CI bound of the AUSE ratio~\citep{ilg2018uncertainty} $<0.8$; definitions in \supp{G}). The thresholds were pre-registered; their operational definitions were written after the seed-0 validation Chamfer/HD95 comparison, but before any boundary or uncertainty result and before test access.
 
 \begin{table}[t]
-  \caption{Pre-registered tests on the test split. Top: criterion A (Tiny-S = 3-seed mean). Bottom: Claim C, Tiny-S (1 step) $-$ Regression-S pooled over 3+3 seeds (two-stage bootstrap; differences in m). All criteria were also met on validation (\supp{D}).}
+  \caption{Pre-registered tests on the test split. Top: criterion A (Tiny-S = 3-seed mean). Bottom: Claim C, Tiny-S (1 step) $-$ Regression-S, 3+3 seeds pooled, in m (two-stage bootstrap). All were also met on validation (\supp{D}).}
   \label{tab:stats}
   \centering
   \small
@@ -185,20 +185,20 @@ Claim C is ``supported'' if a pooled CI of OR-CD, OR-HD95 or a boundary range MA
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_claimc.pdf}
-  \caption{Claim C on the test split. Left three panels: Tiny-S $-$ Regression-S per seed and pooled with 95\,\% CIs (shaded side: diffusion better; blue: CI below 0, red: above 0, grey: includes 0). Right: per sequence$\times$seed Spearman $\rho$ and AUSE ratio of the 8-sample spread with the pooled estimate; the shaded box is the pre-registered pass region.}
+  \caption{Claim C on the test split. Left: Tiny-S $-$ Regression-S per seed and pooled, 95\,\% CIs (shaded: diffusion better; blue/red: CI below/above 0; grey: includes 0). Right: per sequence$\times$seed Spearman $\rho$ and AUSE ratio of the 8-sample spread, and pooled; shaded box: pre-registered pass region.}
   \label{fig:claimc}
 \end{figure}
 
 \textbf{Results (Table~\ref{tab:stats}, Fig.~\ref{fig:claimc}).} Claim C is supported through the boundary and uncertainty paths only, under Holm and Bonferroni corrections (adjusted $p\leq0.002$). Pooled OR-CD and HD95 differences are not established ($p=0.83$, $0.87$). BR-MAE is lower in every seed and all 24 sequence--seed pairs, but the whole-image range MAE improves by the same amount ($-0.060$\,m [$-0.082$, $-0.038$]; relative gain 8.1--10.4\,\% vs.\ 7.1--7.8\,\% at boundaries), so the gain is \emph{not} boundary-specific. The sample spread ranks errors in every sequence and seed ($\rho$ 0.30--0.50; $\rho=0.416$ with the 7 non-deployed draws only); it was not tested for calibration.
 
-\textbf{Ablations.} More DDIM steps hurt: on test, five steps raise OR-CD by 0.016\,m and BR-MAE becomes worse than regression ($+0.081$\,m [$+0.046$, $+0.130$]); on validation the error on the supervised latent rows grows with every step (\supp{F}), and after the test DDIM-50 and DDPM-1000 were also worse than one step (OR-CD $+0.021$ [$+0.005$, $+0.037$] and $+0.043$ [$+0.015$, $+0.073$]\,m; held-out validation, 3 seeds, post-test; \supp{K}). Post-test (validation, one training seed; \supp{K}), $\epsilon$-prediction is worse than $x_0$-prediction at one step (OR-CD $+0.043$ [$+0.019$, $+0.067$]\,m) and a linear schedule matches the cosine one at one step but degrades less with more steps. Tiny-L (4$\times$ wider) gains 5\,\% at no measurable latency (one seed).
+\textbf{Ablations.} More DDIM steps hurt: on test, five steps raise OR-CD by 0.016\,m and BR-MAE becomes worse than regression ($+0.081$\,m [$+0.046$, $+0.130$]); on validation the error on the supervised latent rows grows with every step (\supp{F}), and after the test DDIM-50 and DDPM-1000 were also worse than one step (OR-CD $+0.021$ [$+0.005$, $+0.037$] and $+0.043$ [$+0.015$, $+0.073$]\,m; validation, 3 seeds). Post-test (validation, one training seed; \supp{K}), $\epsilon$-prediction is worse than $x_0$-prediction at one step (OR-CD $+0.043$ [$+0.019$, $+0.067$]\,m) and a linear schedule matches the cosine one at one step but degrades less with more steps. Tiny-L (4$\times$ wider) gains 5\,\% at no measurable latency (one seed).
 
 \section{Discussion, limitations and conclusion}
 \label{sec:disc}
 
-\textbf{Discussion.} A task-specific latent, a full 3-D radar encoder and losses on measured pixels suffice: capacity is not the bottleneck and one call is the best sampler. Diffusion does not improve Chamfer or HD95 over regression; it lowers range error and gives an error ranking.
+\textbf{Discussion.} A task-specific latent, a 3-D radar encoder and losses on measured pixels suffice; one call is the best sampler. Diffusion does not beat regression on Chamfer/HD95 but lowers range error and ranks errors.
 
-\textbf{Limitations.} Observed-region quality covers about 20\,\% of the image and is not complete 3-D reconstruction quality: under the unmasked metric SD2 is far better (0.30 vs.\ 1.02--1.12\,m) because our models over-predict into unobserved directions. The test has eight independent sequences and a scene type absent from validation; Tiny-L has one seed; SD2 is a system-level baseline. The boundary gain is not boundary-specific, the uncertainty is not calibrated, the Claim C definitions followed the seed-0 validation geometry results, and Tiny-S seed 0 used a different AdamW implementation path. Temporal conditioning and the $\epsilon$/schedule ablations were not run before the test; DDPM and DDIM-50 were evaluated only afterwards, on validation (Supp.~\S I, K).
+\textbf{Limitations.} Observed-region quality covers about 20\,\% of the image and is not complete 3-D reconstruction quality: under the unmasked metric SD2 is far better (0.30 vs.\ 1.02--1.12\,m) because our models over-predict into unobserved directions. The test has eight independent sequences and a scene type absent from validation; Tiny-L has one seed; SD2 is a system-level baseline. The boundary gain is not boundary-specific, the uncertainty is not calibrated, the Claim C definitions followed the seed-0 validation geometry results, and Tiny-S seed 0 used a different AdamW implementation path. All post-test results (Supp.~\S K) are validation-only.
 
 \textbf{Conclusion.} A 3.3\,M-parameter model sampled in one step meets a pre-registered margin of a 925\,M SD2-initialized model on LiDAR-observed geometry at 281$\times$ fewer parameters and 3.9$\times$ lower latency; penalising unverified surfaces is the main next step.
 
