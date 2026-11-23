@@ -41,15 +41,15 @@
 Millimetre-wave radar works in smoke and darkness but is coarse; recent radar-to-LiDAR methods build on near-billion-parameter pretrained diffusion models that are too heavy for on-board use. We ask whether a \emph{lightweight} radar-conditioned latent model can approach such a reference at much lower cost, and what diffusion adds over a matched deterministic regressor. Our 3.3\,M-parameter Tiny-S encodes the full ColoRadar power/Doppler cube with a Conv3D encoder and a learned range collapse, conditions a tiny U-Net through zero-initialised branches, and denoises a LiDAR-autoencoder latent in one DDIM step; it is supervised and evaluated only in LiDAR-observed directions. On a test split used once, Tiny-S reaches an observed-region Chamfer distance of 0.299\,m versus 0.289\,m for a 925\,M SD2-initialized reference (ratio 1.033 [0.992, 1.061]) with 281$\times$ fewer parameters and 3.9$\times$ lower latency, meeting a pre-registered criterion. A matched regressor is as accurate on Chamfer and HD95; diffusion lowers range error and its sample spread ranks errors (Spearman $\rho=0.425$), but is not calibrated. Under unmasked evaluation the large reference remains far better.
 \end{abstract}
 
-\section{Introduction}
-\label{sec:intro}
-
-\begin{figure}[t]
+\begin{figure}[h!]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_overview.pdf}
-  \caption{Overview. (a) A cascaded mmWave radar measures a coarse power/Doppler cube (top-down view of the power). (b) A 3.3\,M-parameter latent diffusion model maps Gaussian noise to a LiDAR-autoencoder latent in one DDIM step, conditioned on Conv3D radar features through zero-initialised branches. (c) The frozen AE decoder yields a LiDAR-like range image and 3-D points; repeating the single step with different noise gives a per-pixel spread that ranks errors. Thumbnails: model outputs on the first pre-listed \emph{validation} frame (Tiny-S seed 0, frozen checkpoint; no test data).}
+  \caption{Overview. Top: the radar cube is encoded once, a tiny U-Net maps noise $z_T$ to a LiDAR-autoencoder latent in one DDIM step, and the frozen decoder yields a range image and 3-D points; 8 noise draws give a spread that ranks errors. Bottom: radar input, our 3-D points and the LiDAR reference on the first pre-listed \emph{validation} frame of each scene (oblique view, colour = height; frozen Tiny-S seed 0; no test data).}
   \label{fig:overview}
 \end{figure}
+
+\section{Introduction}
+\label{sec:intro}
 
 Robots that operate in smoke, dust or darkness benefit from mmWave radar~\citep{lu2020smoke,prabhakara2023radarhd}, which is, however, coarse in angle and cluttered; a co-located LiDAR can supervise a mapping to denser, LiDAR-like geometry~\citep{prabhakara2023radarhd,luan2024diffusion,zhang2024radardiffusion}. Diffusion models~\citep{ho2020ddpm,song2021ddim,rombach2022ldm} suit this cross-modal generation, but strong dense-prediction results fine-tune large pretrained image models~\citep{he2025lotus} (the SD2 U-Net alone has 867.6\,M parameters), whereas on-board perception must fit a sensor-driven budget (our radar runs at 5\,Hz).
 
@@ -137,7 +137,7 @@ where $M_{\text{static}}$ is the calibration-derived LiDAR band (identical for e
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_qualitative.pdf}
-  \caption{Top-down 3-D points on two pre-listed \emph{validation} frames (first listed frame of the first two scenes; frozen checkpoints, seed 0; no test data). Dark blue: points in the LiDAR-observed region (scored); orange: points in directions the LiDAR never observed (unverifiable, counted in UPF). Labels: per-frame OR-Chamfer (m) at $\tau^*$. More examples, including DDIM-5/50 and DDPM-1000 samples, are in \supp{H} and \supp{K}.}
+  \caption{Top-down 3-D points on four pre-listed \emph{validation} frames (first listed frame of each scene; frozen checkpoints, seed 0; no test data). Dark blue: points in the LiDAR-observed region (scored); orange: points in directions the LiDAR never observed (unverifiable, counted in UPF). Labels: per-frame OR-Chamfer (m) at $\tau^*$. More examples, including DDIM-5/50 and DDPM-1000 samples, are in \supp{H} and \supp{K}.}
   \label{fig:qual}
 \end{figure}
 
@@ -198,7 +198,7 @@ Claim C is ``supported'' if a pooled CI of OR-CD, OR-HD95 or a boundary range MA
 
 \textbf{Discussion.} A task-specific latent, a 3-D radar encoder and losses on measured pixels suffice; one call is the best sampler. Diffusion does not beat regression on Chamfer/HD95 but lowers range error and ranks errors.
 
-\textbf{Limitations.} Observed-region quality covers about 20\,\% of the image and is not complete 3-D reconstruction quality: under the unmasked metric SD2 is far better (0.30 vs.\ 1.02--1.12\,m) because our models over-predict into unobserved directions. The test has eight independent sequences and a scene type absent from validation; Tiny-L has one seed; SD2 is a system-level baseline. The boundary gain is not boundary-specific, the uncertainty is not calibrated, the Claim C definitions followed the seed-0 validation geometry results, and Tiny-S seed 0 used a different AdamW implementation path. All post-test results (Supp.~\S K) are validation-only.
+\textbf{Limitations.} Observed-region quality covers about 20\,\% of the image and is not complete 3-D reconstruction quality: under the unmasked metric SD2 is far better (0.30 vs.\ 1.02--1.12\,m) because our models over-predict into unobserved directions. The test has eight independent sequences and a scene type absent from validation; Tiny-L has one seed; SD2 is a system-level baseline. The boundary gain is not boundary-specific, the uncertainty is not calibrated, and the Claim C definitions followed the seed-0 validation geometry results. All post-test results (Supp.~\S K) are validation-only.
 
 \textbf{Conclusion.} A 3.3\,M-parameter model sampled in one step meets a pre-registered margin of a 925\,M SD2-initialized model on LiDAR-observed geometry at 281$\times$ fewer parameters and 3.9$\times$ lower latency; penalising unverified surfaces is the main next step.
 

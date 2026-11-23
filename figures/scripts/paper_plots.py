@@ -31,11 +31,11 @@ def save(fig, name):
 def pareto():
     S.apply(7)
     rows = list(csv.DictReader(open(DATA / "F27T_pareto.csv")))
-    off = {"lat": {"regs": (-7, -1, "right"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
+    off = {"lat": {"regs": (6, -7, "left"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                    "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (6, -8, "left")},
-           "gmac": {"regs": (-7, -1, "right"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
+           "gmac": {"regs": (6, -7, "left"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                     "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (-6, -9, "right")}}
-    fig, axs = plt.subplots(1, 2, figsize=(W, 1.85), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(W, 1.62), sharey=True)
     for ax, xk, pk, xl, pan in ((axs[0], "latency_b1_median_ms", "pareto_latency", "measured TPU latency, batch 1 (ms, log)", "lat"),
                                 (axs[1], "GMAC_per_frame", "pareto_gmac", "calculated GMAC per frame (log)", "gmac")):
         front = sorted([(float(r[xk]), float(r["OR_CD_mean"])) for r in rows if r[pk] == "True"])
@@ -70,7 +70,7 @@ def claimc():
     tests = list(csv.DictReader(open(DATA / "F26T_tests.csv")))
     seq = list(csv.DictReader(open(DATA / "F26T_per_sequence.csv")))
     u = json.load(open(DATA / "F26T_verdict.json"))["uncertainty"]
-    fig = plt.figure(figsize=(W, 1.85))
+    fig = plt.figure(figsize=(W, 1.66))
     gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1, 1.3], wspace=0.5)
     panels = [("OR_CD", "tau_star_from_val512:heldout", "OR-Chamfer (m)"), ("OR_HD95", "tau_star_from_val512:heldout", "OR-HD95 (m)"),
               ("BR_MAE_d0.5", None, "boundary range MAE (m)")]
@@ -130,14 +130,14 @@ def qualitative():
         s = f.split("/")[0].split("_", 3)[3].rsplit("_run", 1)[0]
         if s not in seen:
             seen.append(s), idx.append(i)
-    idx = idx[:2]
+    idx = idx[:4]
     AZ, EL, RM = 1.3669834137, 1.27362585068, 7.5896825790464
     el = (-EL + np.arange(128) / 127 * 2 * EL)[r0:r1]
     az = -AZ + np.arange(512) / 511 * 2 * AZ
     E, A = np.meshgrid(el, az, indexing="ij")
     ds = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
     cols = [("radar", "Radar input"), ("gt", "LiDAR (reference)"), ("regs", "Regression-S"), ("tinys", "Tiny-S (ours)"), ("sd2", "SD2-Radar-Large")]
-    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.64 * len(idx) + 0.2), squeeze=False)
+    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.5 * len(idx) + 0.18), squeeze=False)
     rb, ab = np.arange(129) / 128 * RM, -AZ + np.arange(129) / 128 * 2 * AZ
     Rg, Ag = np.meshgrid(rb, ab, indexing="ij")
     for row, i in enumerate(idx):
@@ -165,6 +165,9 @@ def qualitative():
             ax.set_xlim(-RM, RM), ax.set_ylim(-0.2, RM), ax.set_aspect("equal"), ax.axis("off")
             if row == 0:
                 ax.set_title(name, fontsize=7, pad=2)
+        sc = seq.split("_", 3)[3].rsplit("_run", 1)[0]
+        axs[row, 0].text(-0.03, 0.45, {"arpg_lab": "lab", "ec_hallways": "hallway", "edgar_classroom": "classroom", "aspen": "outdoor"}.get(sc, sc),
+                         transform=axs[row, 0].transAxes, rotation=90, ha="right", va="center", fontsize=6.5, color="#2B2B2B")
     fig.tight_layout(pad=0.1, w_pad=0.2, h_pad=0.1)
     save(fig, "fig_qualitative")
 

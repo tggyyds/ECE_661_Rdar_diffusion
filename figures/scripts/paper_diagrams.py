@@ -216,6 +216,81 @@ def overview():
     cv.save("fig_overview")
 
 
+def teaser():
+    """Fig. 1 (dense teaser): one-line pipeline + real results for the first pre-listed VALIDATION frame of each of the
+    four scenes (same rule as supp. Fig. F30): radar input, Tiny-S seed-0 DDIM-1 (frozen) 3-D points, LiDAR reference.
+    Data: figures/data/F29_validation_gallery.npz (frozen validation outputs) + the validation radar cubes. No test data."""
+    S.apply(7)
+    d = np.load(ROOT / "figures/data/F29_validation_gallery.npz")
+    frames = [str(f) for f in d["frames"]]
+    seen, idx = [], []
+    for i, f in enumerate(frames):
+        sc = f.split("/")[0].split("_", 3)[3].rsplit("_run", 1)[0]
+        if sc not in seen:
+            seen.append(sc), idx.append(i)
+    scene_name = {"arpg_lab": "lab", "ec_hallways": "hallway", "edgar_classroom": "classroom", "aspen": "outdoor"}
+    r0, r1 = d["rows"]
+    el = (-EL + np.arange(128) / 127 * 2 * EL)[r0:r1]
+    az = -AZ + np.arange(512) / 511 * 2 * AZ
+    E, A = np.meshgrid(el, az, indexing="ij")
+
+    def xyz(rg, m):
+        r = rg[m]
+        return np.stack([r * np.cos(E[m]) * np.cos(A[m]), r * np.cos(E[m]) * np.sin(A[m]), r * np.sin(E[m])], 1)
+
+    W, H = S.TEXTWIDTH, 1.76
+    cv = Canvas(W, H)
+    # ---- pipeline band ----
+    yb, hb = H - 0.36, 0.33
+    boxes = [("radar cube", "2×128×32×128", C["p_in"], C["p_in_e"], 0.95),
+             ("Conv3D encoder", "0.50 M, once per frame", C["p_mid"], C["p_mid_e"], 1.08),
+             ("tiny U-Net, 1 DDIM step", r"$z_T \rightarrow \hat z_0$, 1.61 M", C["p_red"], C["p_red_e"], 1.25),
+             ("frozen AE decoder", "latent → range image", C["p_out"], C["p_out_e"], 1.08),
+             ("3-D points", "+ spread over 8 draws", C["p_out"], C["p_out_e"], 1.0)]
+    gap = (W - 0.02 - sum(b[4] for b in boxes)) / (len(boxes) - 1)
+    x = 0.01
+    for k, (t1, t2, fc, ec, w) in enumerate(boxes):
+        cv.ax.add_patch(FancyBboxPatch((x, yb), w, hb, boxstyle="round,pad=0,rounding_size=0.05", fc=fc, ec=ec, lw=0.7, zorder=3))
+        cv.text(x + w / 2, yb + hb * 0.66, t1, 7, weight="bold")
+        cv.text(x + w / 2, yb + hb * 0.27, t2, 6.3, color=C["muted"])
+        if k < len(boxes) - 1:
+            cv.arrow((x + w + 0.025, yb + hb / 2), (x + w + gap - 0.025, yb + hb / 2), color=C["arrow"], lw=0.9, ms=7)
+        x += w + gap
+    cv.text(W / 2, yb - 0.11, "3.3 M parameters in total  ·  14.1 ms per frame on one TPU v6e chip  ·  281× fewer parameters "
+            "than the SD2-initialised reference", 6.5, color=C["ink"])
+    # ---- results: 2 rows × 2 scenes × (radar | ours | LiDAR) ----
+    lab_w, sgap, pgap = 0.16, 0.1, 0.03
+    pw = (W - 2 * lab_w - sgap - 4 * pgap) / 6
+    ph = pw * 0.52
+    top = yb - 0.25
+    heads = ["radar input", "ours (1 step)", "LiDAR reference"]
+    for n, i in enumerate(idx[:4]):
+        rr, cc = divmod(n, 2)
+        x0 = cc * (lab_w + 3 * pw + 2 * pgap + sgap) + lab_w
+        y0 = top - 0.12 - (rr + 1) * ph - rr * 0.05
+        seq, fid = frames[i].split("/")
+        sc = seq.split("_", 3)[3].rsplit("_run", 1)[0]
+        cv.text(x0 - 0.05, y0 + ph / 2, scene_name.get(sc, sc), 6.5, rotation=90, color=C["ink"])
+        bev = np.load(DS / seq / "range_image_pairs" / f"{fid}.npz")["radar_power"].astype(np.float32).max(axis=1)
+        cv.fan(x0, y0, pw, ph, bev)
+        lab = d[f"gt_label_{i}"]
+        occ = (d[f"tinys_prob_{i}"] >= 0.70) & d["band"]
+        for j, (pts, m) in enumerate(((d[f"tinys_range_{i}"], occ), (d[f"gt_range_{i}"], lab == 1))):
+            q = xyz(pts, m)
+            q = q[np.argsort(q[:, 0])[::-1]]  # far first, near points drawn on top
+            a = cv.fig.add_axes(cv.rect(x0 + (j + 1) * (pw + pgap), y0, pw, ph))
+            # oblique view from behind and above the sensor: lateral -> x, forward*0.62 + height*0.85 -> y
+            a.scatter(-q[:, 1], 0.62 * q[:, 0] + 0.85 * q[:, 2], c=q[:, 2], cmap="viridis", vmin=-1.2, vmax=1.6, s=0.25, lw=0,
+                      rasterized=True)
+            th = np.linspace(-AZ, AZ, 60)
+            a.plot(-RMAX * np.sin(th), 0.62 * RMAX * np.cos(th) - 0.85 * 0.35, color="#CCCCCC", lw=0.4, zorder=0)
+            a.set_xlim(-RMAX, RMAX), a.set_ylim(-1.3, -1.3 + 2 * RMAX * ph / pw), a.axis("off")
+        if rr == 0:
+            for j, h in enumerate(heads):
+                cv.text(x0 + j * (pw + pgap) + pw / 2, top - 0.06, h, 6.8)
+    cv.save("fig_overview")
+
+
 def pipeline():
     S.apply(7)
     A = assets()
@@ -321,6 +396,6 @@ def labels():
 
 
 if __name__ == "__main__":
-    overview()
+    teaser()
     pipeline()
     labels()
