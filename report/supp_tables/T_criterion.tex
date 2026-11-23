@@ -1,0 +1,25 @@
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lllll}
+\toprule
+ & \multicolumn{2}{l}{Test (frozen one-time run, 7\,368 frames)} & \multicolumn{2}{l}{Validation (post-test, 4\,664 frames)} \\
+Configuration & OR-CD (m) $\downarrow$ & OR-F $\uparrow$ & OR-CD (m) $\downarrow$ & OR-F $\uparrow$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Sampler budget: Tiny-S, $x_0$, cosine; mean over seeds 0--2 (test: [min, max] over seeds)}} \\
+DDIM-1 & 0.299 [0.297, 0.302] & 0.673 [0.671, 0.675] & 0.227 & 0.736 \\
+DDIM-2 & \textemdash & \textemdash & 0.226 & 0.733 \\
+DDIM-5 & 0.314 [0.308, 0.326] & 0.651 [0.629, 0.669] & 0.233 & 0.719 \\
+DDIM-10 & \textemdash & \textemdash & 0.240 & 0.709 \\
+DDIM-50 & \textemdash & \textemdash & 0.248 & 0.697 \\
+DDPM-1000 & \textemdash & \textemdash & 0.270 & 0.667 \\
+\midrule
+\multicolumn{5}{l}{\textit{Parameterisation and noise schedule: Tiny-S, training seed 1}} \\
+$x_0$, cosine (frozen), DDIM-1 & 0.298 & 0.671 & 0.228 & 0.735 \\
+$x_0$, cosine (frozen), DDIM-5 & 0.308 & 0.655 & 0.234 & 0.716 \\
+$x_0$, cosine (frozen), DDPM-1000 & \textemdash & \textemdash & 0.290 & 0.630 \\
+$\epsilon$, cosine, DDIM-1 & \textemdash & \textemdash & 0.271 & 0.646 \\
+$\epsilon$, cosine, DDIM-5 & \textemdash & \textemdash & 0.263 & 0.663 \\
+$\epsilon$, cosine, DDPM-1000 & \textemdash & \textemdash & 0.264 & 0.681 \\
+$x_0$, linear, DDIM-1 & \textemdash & \textemdash & 0.230 & 0.733 \\
+$x_0$, linear, DDIM-5 & \textemdash & \textemdash & 0.228 & 0.729 \\
+$x_0$, linear, DDPM-1000 & \textemdash & \textemdash & 0.251 & 0.689 \\
+\bottomrule
+\end{tabular}

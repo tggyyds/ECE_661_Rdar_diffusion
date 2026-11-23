@@ -7,7 +7,7 @@ Ordered by impact on course compliance. Items in `OPEN_ISSUES.md` (2026-11-15) s
    - The course rule quoted in the revision brief requires a three-person team to complete at least one Optional Requirement.
    - The strongest completed exploration is the three-seed diffusion-vs-regression study (Claim C: boundary error + sampling uncertainty). The report presents it as the main exploration beyond the Basic Requirements and does **not** claim that it replaces the Optional Requirement.
    - **Decision needed:** whether to (a) accept the gap as reported, (b) seek course approval for the substitution (you have decided not to contact the TA from this workspace), or (c) run the temporal experiment. Option (c) would need new training, which this revision was not allowed to do.
-   - **Resolved 2026-11-19 (post-test, validation only, option c):** an input-aligned K=3 temporal model was trained for the full 30 000 steps (one training seed) and lowers validation DDIM-1 OR-CD vs. the frozen single-frame Tiny-S s1 by 0.013 [0.010, 0.017] m (OR-F +0.021); TPU latency 15.3 ms + 543 ms host alignment. Supp. §K.3, Table S14; `REQUIREMENTS_COVERAGE_FINAL.md` §3.
+   - **Resolved 2026-11-19 (post-test, validation only, option c):** an input-aligned K=3 temporal model was trained for the full 30 000 steps (one training seed) and lowers validation DDIM-1 OR-CD vs. the frozen single-frame Tiny-S s1 by 0.013 [0.010, 0.017] m (OR-F +0.021); TPU latency 15.3 ms + 543 ms host alignment. Supp. §K.3, Table S15; `REQUIREMENTS_COVERAGE_FINAL.md` §3.
 2. **Basic Requirements that remain partial.** None of these can be closed by writing:
    - ε-prediction comparison: not trained.
    - Noise-schedule comparison: only cosine trained.

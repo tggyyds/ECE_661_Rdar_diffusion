@@ -2,6 +2,7 @@
   T_test_per_seed.tex    : figures/data/F27T_final_table.csv (one-time test, per model and seed, 95 % sequence CIs)
   T_claimc_per_seed.tex  : figures/data/F26T_tests.csv (Claim C tests per seed / pooled, incl. sensitivity and DDIM-5)
   T_pt_sampling.tex      : figures/data/PT01_sampling_budgets.csv (POST-TEST, validation only) if present
+  T_criterion.tex        : proposal comparison table; test columns from frozen F27T_*, validation columns from PT01/PT03
 Run: python report/make_supp_tables.py
 """
 import csv
@@ -132,11 +133,52 @@ def pt_tmp(tag="temporal", outname="T_pt_tmp.tex", model_label="temporal, aligne
     (OUT / outname).write_text("\n".join(lines) + "\n")
 
 
+def criterion_table():
+    """T_criterion.tex: the proposal's comparison of sampler budgets, parameterisations and schedules, assembled from
+    existing files only. Test columns: the frozen one-time test (F27T_*; DDIM-1/5 of x0/cosine only). Validation columns:
+    POST-TEST runs on the 4 664 held-out validation frames (PT01, PT03). No new test access; nothing recomputed."""
+    if not (D / "PT01_sampling_budgets.csv").exists() or not (D / "PT03_new_models.csv").exists():
+        (OUT / "T_criterion.tex").write_text(r"\emph{(post-test runs missing)}" + "\n")
+        return
+    T = {r["model"]: r for r in csv.DictReader(open(D / "F27T_across_seeds.csv"))}
+    TS = {(r["model"], r["seed"]): r for r in csv.DictReader(open(D / "F27T_final_table.csv")) if r["tau"] and float(r["tau"]) == 0.7}
+    V = list(csv.DictReader(open(D / "PT01_sampling_budgets.csv")))
+    N = list(csv.DictReader(open(D / "PT03_new_models.csv")))
+    names = {"ddim1": "DDIM-1", "ddim2": "DDIM-2", "ddim5": "DDIM-5", "ddim10": "DDIM-10", "ddim50": "DDIM-50", "ddpm1000": "DDPM-1000"}
+    na = r"\textemdash"
+
+    def vpool(c, m):
+        return [r for r in V if r["config"] == c and r["metric"] == m and r["scope"] == "pooled" and float(r["tau"]) == 0.7][0]["mean"]
+
+    def tpool(c, m):
+        r = T.get(f"tiny_{c}")
+        return f"{f(r[m + '_mean'])} [{f(r[m + '_min'])}, {f(r[m + '_max'])}]" if r else na
+
+    lines = [r"\setlength{\tabcolsep}{4pt}\begin{tabular}{lllll}", r"\toprule",
+             r" & \multicolumn{2}{l}{Test (frozen one-time run, 7\,368 frames)} & \multicolumn{2}{l}{Validation (post-test, 4\,664 frames)} \\",
+             r"Configuration & OR-CD (m) $\downarrow$ & OR-F $\uparrow$ & OR-CD (m) $\downarrow$ & OR-F $\uparrow$ \\", r"\midrule",
+             r"\multicolumn{5}{l}{\textit{Sampler budget: Tiny-S, $x_0$, cosine; mean over seeds 0--2 (test: [min, max] over seeds)}} \\"]
+    for c, nm in names.items():
+        lines.append(f"{nm} & {tpool(c, 'OR_CD')} & {tpool(c, 'OR_F')} & {f(vpool(c, 'OR_CD'))} & {f(vpool(c, 'OR_F'))} \\\\")
+    lines += [r"\midrule", r"\multicolumn{5}{l}{\textit{Parameterisation and noise schedule: Tiny-S, training seed 1}} \\"]
+    for key, lab in (("ref", r"$x_0$, cosine (frozen)"), ("eps_cos", r"$\epsilon$, cosine"), ("x0_lin", r"$x_0$, linear")):
+        for c in ("ddim1", "ddim5", "ddpm1000"):
+            src = "eps_cos" if key == "ref" else key
+            g = {m: [r for r in N if r["config"] == c and r["metric"] == m and r["comparison"] == f"{src} - x0_cos (s1)"][0] for m in ("OR_CD", "OR_F")}
+            v = {m: g[m]["ref_mean" if key == "ref" else "new_mean"] for m in g}
+            t = TS.get((f"tiny_{c}", "1")) if key == "ref" else None
+            tc, tf = (f(t["OR_CD"]), f(t["OR_F"])) if t else (na, na)
+            lines.append(f"{lab}, {names[c]} & {tc} & {tf} & {f(v['OR_CD'])} & {f(v['OR_F'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "T_criterion.tex").write_text("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     test_per_seed()
     claimc()
     pt_sampling()
     pt_new()
+    criterion_table()
     pt_tmp()
     _m = json.load(open(D / "PT03_new_models.json")) if (D / "PT03_new_models.json").exists() else {}
     _st = (_m.get("train:pt_tinys_tmp3i_full_s1") or {}).get("step")
