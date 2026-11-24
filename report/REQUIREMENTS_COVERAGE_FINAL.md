@@ -61,4 +61,4 @@ The original Optional Requirement is therefore **completed**, with a validation-
 | Reproduction gate of the post-test protocol failed its per-frame maximum (2 of 5 176 frames, sparse outdoor sequence; mean \|Δ\| < 0.7 mm) | low (process; resolved) | **Amendment 1 approved by the user 2026-11-16** (`review/posttest/POST_TEST_EXPERIMENT_PROTOCOL.md`); B2/B3 numbers are reported under it and labelled so in supp. §K.1 |
 | Test-split comparison table impossible for new experiments | medium | partly met by supp. Table S11 (test columns only where the frozen test ran); deviation stated in supp. §I |
 | Observed-region change not approved | medium | already disclosed in the paper and the supplement |
-| Poster | resolved (2026-11-24) | built from the official template: `report/poster/ECE661_Poster.pptx` + `ECE661_Poster.pdf` (build: `report/poster/build_poster.py`). Author names are still placeholders |
+| Poster | resolved (2026-11-24) | built from the official template: `report/poster/ECE661_Poster.pptx` + `ECE661_Poster.pdf` (build: `report/poster/build_poster.py`). Author: Yiwei Tang (NetID yt250) |

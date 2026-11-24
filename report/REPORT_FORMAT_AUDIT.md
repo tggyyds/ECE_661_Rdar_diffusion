@@ -19,7 +19,7 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 | 4 | Undefined citations or references | none: tectonic log has no undefined warnings; the PDF text contains no "??" |
 | 5 | Overfull boxes / clipped content | **0 overfull boxes** in both documents. One underfull vbox (page-break badness) in main, harmless |
 | 6 | Embedded fonts; readable figures | all fonts embedded (`pdffonts`: emb = yes for every font). Main figures are re-drawn at the 5.5 in text width with ≥ 6.3 pt text (pipeline 6.6 pt, Pareto 7.5 pt, Claim C 6.8–7.5 pt). Supplement figures (2026-11-19) are presentation-only redraws from the frozen `figures/data` files, drawn at the final 5.5 in supplement width in the same style as the main figures (Liberation Sans only, 7 pt titles/labels, ≥ 6 pt ticks and legends, aligned y-labels, shared x-labels and legends outside the data) |
-| 7 | Title / author information | title as in the paper; authors are **placeholders "[Author 1], [Author 2], [Author 3]"** (no real names in any project file); PDF metadata set |
+| 7 | Title / author information | title as in the paper; author: Yiwei Tang (NetID: yt250), set 2026-11-24 in the report, supplement and poster; PDF metadata set |
 | 8 | Numerical consistency | every frozen headline number required by the brief was found verbatim in the PDF text (automated check: 18/18). Supplement tables are generated from the frozen CSVs, not typed by hand |
 | 9 | Figure/table references resolve | yes (`\ref`, no "??") |
 | 10 | Separate PDFs | yes: `ECE661_Final_Report.pdf` (8 pages incl. references) and `ECE661_Supplementary.pdf` (18 pages, rebuilt 2026-11-19) |

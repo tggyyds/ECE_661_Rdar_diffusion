@@ -271,7 +271,7 @@ def layout():
 
 
 TITLE = "Lightweight Radar-Conditioned Latent Diffusion for LiDAR-like Reconstruction from Cascaded mmWave Radar"
-AUTHORS = [[R("[Author 1], [Author 2], [Author 3]", color=BLACK)],
+AUTHORS = [[R("Yiwei Tang", color=BLACK, bold=True), R("  (NetID: yt250)", color=BLACK)],
            [R("ECE 661 Final Project · Project 7", color=MUTED)]]
 
 
