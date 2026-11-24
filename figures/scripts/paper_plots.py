@@ -155,7 +155,7 @@ def qualitative():
     E, A = np.meshgrid(el, az, indexing="ij")
     ds = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
     cols = [("radar", "Radar input"), ("gt", "LiDAR (reference)"), ("regs", "Regression-S"), ("tinys", "Tiny-S (ours)"), ("sd2", "SD2-Radar-Large")]
-    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.5 * len(idx) + 0.18), squeeze=False)
+    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.48 * len(idx) + 0.18), squeeze=False)
     rb, ab = np.arange(129) / 128 * RM, -AZ + np.arange(129) / 128 * 2 * AZ
     Rg, Ag = np.meshgrid(rb, ab, indexing="ij")
     for row, i in enumerate(idx):

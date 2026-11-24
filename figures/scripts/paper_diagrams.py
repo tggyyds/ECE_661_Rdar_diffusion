@@ -267,7 +267,7 @@ def teaser():
         if k < len(boxes) - 1:
             cv.arrow((x + w + 0.025, yb + hb / 2), (x + w + gap - 0.025, yb + hb / 2), color=C["arrow"], lw=0.9, ms=7)
         x += w + gap
-    cv.text(W / 2, yb - 0.11, "3.3 M parameters in total  ·  14.1 ms per frame on one TPU v6e chip  ·  281× fewer parameters "
+    cv.text(W / 2, yb - 0.11, "3.3 M parameters in total  ·  14.9 ms per frame on one TPU v6e chip  ·  281× fewer parameters "
             "than the SD2-initialised reference", 6.5, color=C["ink"])
     # ---- results: 2 rows × 2 scenes × (radar | ours | LiDAR) ----
     lab_w, sgap, pgap = 0.16, 0.1, 0.03
@@ -399,7 +399,7 @@ def labels():
     order = [1, 2, 0, 3]
     lg.legend(handles=[Patch(fc=cols[k], ec="#888888", lw=0.4, label=f"{names[k]}  {100 * frac[k]:.0f} %") for k in order],
               loc="upper left", fontsize=6.5, frameon=False, handlelength=1.4, handleheight=1.1, borderaxespad=0.2)
-    lg.text(0.02, 0.22, "Supervised and scored: OCCUPIED and FREE only.\nUNKNOWN pixels are neither trained on\nnor counted as errors.",
+    lg.text(0.03, 0.47, "Supervised and scored: OCCUPIED and FREE only.\nUNKNOWN pixels are neither trained on\nnor counted as errors.",
             fontsize=6.5, va="top", color=C["ink"])
     fig.savefig(OUT / "fig_labels.pdf")
     fig.savefig(OUT / "fig_labels.png", dpi=250)
