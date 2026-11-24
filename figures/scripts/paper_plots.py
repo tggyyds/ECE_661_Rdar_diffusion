@@ -71,12 +71,14 @@ def claimc():
     seq = list(csv.DictReader(open(DATA / "F26T_per_sequence.csv")))
     u = json.load(open(DATA / "F26T_verdict.json"))["uncertainty"]
     fig = plt.figure(figsize=(W, 1.66))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1, 1.3], wspace=0.5)
-    panels = [("OR_CD", "tau_star_from_val512:heldout", "OR-Chamfer (m)"), ("OR_HD95", "tau_star_from_val512:heldout", "OR-HD95 (m)"),
-              ("BR_MAE_d0.5", None, "boundary range MAE (m)")]
+    gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1.12, 1.18], wspace=0.55, left=0.075, right=0.995, bottom=0.25, top=0.87)
+    panels = [("OR_CD", "tau_star_from_val512:heldout", "OR-Chamfer"), ("OR_HD95", "tau_star_from_val512:heldout", "OR-HD95"),
+              ("BR_MAE_d0.5", None, "boundary range MAE")]
     scopes = ["seed 0", "seed 1", "seed 2", "pooled"]
+    fax = []
     for i, (met, rule, lab) in enumerate(panels):
         ax = fig.add_subplot(gs[0, i])
+        fax.append(ax)
         ax.axvspan(-1, 0, color="#EEF3FA", zorder=0)
         for j, sc in enumerate(scopes):
             r = [t for t in tests if t["metric"] == met and t["compared"] == "tinys_ddim1" and t["scope"] == sc and (rule is None or t.get("rule") == rule)][0]
@@ -84,18 +86,34 @@ def claimc():
             col = C["tiny_s"] if hi < 0 else (C["sd2"] if lo > 0 else "#7A7A7A")
             y = len(scopes) - 1 - j
             ax.plot([lo, hi], [y, y], color=col, lw=1.4, solid_capstyle="round")
-            ax.plot(d, y, marker="D" if sc == "pooled" else "o", ms=4.6 if sc == "pooled" else 3.6, color=col, mec="white", mew=0.6)
+            ax.plot(d, y, marker="D" if sc == "pooled" else "o", ms=4.4 if sc == "pooled" else 3.6, color=col, mec="white", mew=0.6)
         ax.axvline(0, color="#444444", lw=0.7)
+        ax.axhline(0.5, color="#CCCCCC", lw=0.5)
         ax.set_yticks(range(4))
         ax.set_yticklabels(scopes[::-1] if i == 0 else [])
+        ax.tick_params(axis="y", length=0)
         ax.set_ylim(-0.6, 3.6)
         lim = max(max(abs(float(t["lo"])), abs(float(t["hi"]))) for t in tests if t["metric"] == met and t["compared"] == "tinys_ddim1" and t["scope"] in scopes and (rule is None or t.get("rule") == rule)) * 1.15
         ax.set_xlim(-lim, lim)
         ax.locator_params(axis="x", nbins=3)
-        ax.set_title(lab, fontsize=7, pad=3)
+        ax.set_title(lab, pad=3)
         ax.grid(axis="y", visible=False)
-    shared = fig.text(0.37, 0.005, "Tiny-S − Regression-S   (shaded: diffusion better)", ha="center", fontsize=7)
+    # per sequence x seed boundary error: regression vs diffusion (all 24 pairs)
     ax = fig.add_subplot(gs[0, 3])
+    xr = np.array([float(r["regs_BR_MAE_d0.5"]) for r in seq])
+    yt = np.array([float(r["tinys_ddim1_BR_MAE_d0.5"]) for r in seq])
+    lo_, hi_ = 0.95 * min(xr.min(), yt.min()), 1.03 * max(xr.max(), yt.max())
+    ax.fill_between([lo_, hi_], [lo_, lo_], [lo_, hi_], color="#EEF3FA", zorder=0)
+    ax.plot([lo_, hi_], [lo_, hi_], color="#444444", lw=0.6)
+    ax.scatter(xr, yt, s=9, color=C["tiny_s"], alpha=0.75, lw=0, zorder=3)
+    ax.text(0.97, 0.05, f"{int((yt < xr).sum())}/{len(xr)} below", transform=ax.transAxes, ha="right", va="bottom", fontsize=6.3, color=C["tiny_s"])
+    ax.set_xlim(lo_, hi_), ax.set_ylim(lo_, hi_)
+    ax.locator_params(nbins=3)
+    ax.set_xlabel("Regression-S (m)")
+    ax.set_ylabel("Tiny-S (m)", labelpad=1)
+    ax.set_title("BR-MAE per sequence", pad=3)
+    # uncertainty
+    ax = fig.add_subplot(gs[0, 4])
     rho = np.array([float(r["rho_mean"]) for r in seq])
     au = np.array([float(r["ause_ratio_mean"]) for r in seq])
     ax.axvspan(0.3, 0.6, ymin=0, ymax=(0.8 - 0.2) / 0.85, color="#EEF3FA", zorder=0)
@@ -103,20 +121,20 @@ def claimc():
     ax.errorbar(u["rho"]["point"], u["ause_ratio"]["point"],
                 xerr=[[u["rho"]["point"] - u["rho"]["lo"]], [u["rho"]["hi"] - u["rho"]["point"]]],
                 yerr=[[u["ause_ratio"]["point"] - u["ause_ratio"]["lo"]], [u["ause_ratio"]["hi"] - u["ause_ratio"]["point"]]],
-                marker="D", ms=4.6, color="#1E3F73", mec="white", mew=0.6, lw=1.0, capsize=1.5, label="pooled, 95% CI")
+                marker="D", ms=4.4, color="#1E3F73", mec="white", mew=0.6, lw=1.0, capsize=1.5, label="pooled, 95% CI")
     ax.axvline(0.3, color="#999999", lw=0.6, ls="--")
     ax.axhline(0.8, color="#999999", lw=0.6, ls="--")
-    ax.text(0.585, 0.83, "pass region", fontsize=6, color="#5B7FBF", ha="right", va="bottom")
+    ax.text(0.585, 0.83, "pass", fontsize=6.3, color="#5B7FBF", ha="right", va="bottom")
     ax.set_xlim(0, 0.6), ax.set_ylim(0.2, 1.05)
-    ax.set_xlabel("Spearman ρ (spread vs error) ↑")
-    ax.set_ylabel("AUSE / random ↓")
-    ax.set_title("sample-spread uncertainty", fontsize=7, pad=3)
-    ax.legend(loc="upper left", fontsize=6, handletextpad=0.3, borderaxespad=0.3, labelspacing=0.3)
-    fig.subplots_adjust(left=0.07, right=0.99, bottom=0.2, top=0.88)
+    ax.set_xticks([0, 0.3, 0.6])
+    ax.set_xlabel("Spearman ρ ↑")
+    ax.set_ylabel("AUSE / random ↓", labelpad=1)
+    ax.set_title("sample-spread uncertainty", pad=3)
+    ax.legend(loc="upper left", fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.25, markerscale=0.8)
     fig.canvas.draw()
-    a0, a2 = fig.axes[0].get_position(), fig.axes[2].get_position()
+    a0, a2 = fax[0].get_position(), fax[2].get_position()
     lab_y = fig.transFigure.inverted().transform(ax.xaxis.label.get_window_extent().get_points())[0, 1]
-    shared.set_position(((a0.x0 + a2.x1) / 2, lab_y)), shared.set_va("bottom")
+    fig.text((a0.x0 + a2.x1) / 2, lab_y, "Tiny-S − Regression-S (m); shaded: diffusion better", ha="center", va="bottom", fontsize=7)
     save(fig, "fig_claimc")
 
 

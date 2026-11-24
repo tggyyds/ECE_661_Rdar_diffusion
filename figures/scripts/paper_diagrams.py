@@ -41,6 +41,17 @@ class Canvas:
         kw.setdefault("ha", "center"), kw.setdefault("va", "center"), kw.setdefault("color", C["ink"])
         self.ax.text(x, y, s, fontsize=size, zorder=9, **kw)
 
+    def title2(self, xc, y, bold, rest, size=7.0):
+        """One centred line: bold `bold` + muted `rest` (same baseline)."""
+        r = self.fig.canvas.get_renderer()
+        t1 = self.ax.text(0, y, bold, fontsize=size, weight="bold", color=C["ink"], ha="left", va="center", zorder=9)
+        t2 = self.ax.text(0, y, rest, fontsize=size - 0.5, color=C["muted"], ha="left", va="center", zorder=9)
+        inv = self.ax.transData.inverted()
+        w1 = np.ptp(inv.transform(t1.get_window_extent(r).get_points())[:, 0])
+        w2 = np.ptp(inv.transform(t2.get_window_extent(r).get_points())[:, 0])
+        x0 = xc - (w1 + w2) / 2
+        t1.set_x(x0), t2.set_x(x0 + w1)
+
     def image(self, x, y, w, h, arr, cmap, vmin=None, vmax=None, bg=None, label=None, label_color="white"):
         a = self.fig.add_axes(self.rect(x, y, w, h))
         a.imshow(arr, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto", origin="lower", interpolation="nearest")
@@ -298,27 +309,27 @@ def pipeline():
     cv = Canvas(S.TEXTWIDTH, 2.4)
     # top-left: input
     cv.panel(0.03, 1.26, 1.22, 1.11, C["p_in"], C["p_in_e"])
-    cv.text(0.64, 2.25, "Radar input", 7.2)
+    cv.text(0.64, 2.25, "Radar input", 7.0, weight="bold")
     cv.fan(0.1, 1.42, 1.08, 0.72, A["radar_bev"])
-    cv.text(0.64, 1.34, r"$r=(P,\ P$·$D)$, 2×128×32×128", 5.9, color=C["muted"])
+    cv.text(0.64, 1.34, "2×128×32×128 cube", 6.3, color=C["muted"])
     # bottom-left: radar encoder (blue)
     cv.panel(0.03, 0.03, 3.85, 1.16, C["p_mid"], C["p_mid_e"])
-    cv.text(1.955, 1.04, "Radar encoder (0.50 M; once per frame)", 7.0)
+    cv.title2(1.955, 1.04, "Radar encoder", "   0.50 M · once per frame")
     cv.grid_prism(0.22, 0.24, 0.5, 0.5, 0.22, 6, 6)
-    cv.text(0.57, 0.12, "3-D cube", 6.1, color=C["muted"])
+    cv.text(0.57, 0.12, "3-D cube", 6.3, color=C["muted"])
     cv.fat((0.98, 0.5), (1.13, 0.5))
     for x, tx in ((1.15, "3× Conv3D\n16 / 32 / 64 ch"), (2.07, "learned range\ncollapse (16,1,1)")):
         cv.ax.add_patch(FancyBboxPatch((x, 0.28), 0.78, 0.44, boxstyle="round,pad=0.01,rounding_size=0.06", fc="white", ec="#5AA9B5", lw=0.8, zorder=4))
-        cv.text(x + 0.39, 0.5, tx, 6.3)
+        cv.text(x + 0.39, 0.5, tx, 6.5)
     cv.fat((1.95, 0.5), (2.05, 0.5))
     cv.fat((2.87, 0.5), (2.99, 0.5))
     for i, (w, h) in enumerate([(0.12, 0.5), (0.1, 0.36), (0.08, 0.24)]):
         cv.grid_prism(3.03 + i * 0.25, 0.5 - h / 2, w, h, 0.06, 1, 4)
-    cv.text(3.33, 0.12, r"pyramid $c_\ell$", 6.1, color=C["muted"])
+    cv.text(3.33, 0.12, "feature pyramid", 6.3, color=C["muted"])
     cv.arrow((0.5, 1.3), (0.5, 0.84), color=C["arrow"], lw=0.9, ms=7)
     # top-middle: denoiser (red)
     cv.panel(1.33, 1.26, 2.55, 1.11, C["p_red"], C["p_red_e"])
-    cv.text(2.6, 2.25, r"Tiny U-Net $f_\theta(z_t,t,c)$ (1.61 M), FiLM($t$)", 7.0)
+    cv.title2(2.6, 2.25, "Tiny U-Net denoiser", "   1.61 M · FiLM time embedding")
     cy = 1.78
     cv.image(1.42, cy - 0.16, 0.32, 0.32, A["zt"][:, :16], "gray")
     cv.text(1.58, cy - 0.23, r"$z_T$", 6.5, va="top")
@@ -326,7 +337,7 @@ def pipeline():
     for x, (h1, h2) in zip(xs, [(0.6, 0.5), (0.5, 0.42), (0.4, 0.33), (0.33, 0.26)]):
         cv.plate(x, cy, h1, h2, w=0.09)
     cv.ax.add_patch(Rectangle((2.56, cy - 0.1), 0.1, 0.2, fc="#B7AEE0", ec=C["net_e"], lw=0.7, zorder=4))
-    cv.text(2.61, cy + 0.19, "attn", 5.6, color=C["net_e"])
+    cv.text(2.61, cy + 0.19, "attn", 6.3, color=C["net_e"])
     for x, (h1, h2) in zip([2.79, 2.92, 3.09, 3.22], [(0.26, 0.33), (0.33, 0.4), (0.42, 0.5), (0.5, 0.6)]):
         cv.plate(x, cy, h1, h2, w=0.09)
     for x0, x1 in ((2.43, 2.79), (2.13, 3.09)):
@@ -342,19 +353,19 @@ def pipeline():
     for x, h in ((2.0, 0.55), (2.3, 0.37), (2.61, 0.2)):
         cv.arrow((x, yb + 0.05), (x, cy - h / 2 - 0.02), color=C["cond"], lw=0.8, ms=6)
         cv.oplus(x, yb)
-    cv.text(3.4, 1.0, "zero-init\n1×1 conv", 5.9, color=C["cond"], ha="left")
+    cv.text(3.4, 1.0, "zero-init\n1×1 conv", 6.3, color=C["cond"], ha="left")
     # right: outputs (green)
     cv.panel(3.96, 0.03, 2.01, 2.34, C["p_out"], C["p_out_e"])
-    cv.text(4.96, 2.25, "Frozen AE decoder → outputs", 7.0)
+    cv.title2(4.96, 2.25, "Frozen AE decoder", "   → outputs")
     cv.arrow((3.8, 1.97), (4.05, 1.95), connectionstyle="arc3,rad=-0.3", lw=0.9)
     cv.image(4.05, 1.58, 1.83, 0.52, rng, "magma", 0, RMAX, label=r"range image, $\hat p$ ≥ τ*")
-    cv.text(4.96, 1.43, "K = 8 noise draws", 6.2)
+    cv.text(4.96, 1.43, "K = 8 noise draws", 6.3)
     cv.fat((4.96, 1.35), (4.96, 1.2), color="#7CB342")
-    cv.text(5.06, 1.27, "variance", 6.2, ha="left")
+    cv.text(5.06, 1.27, "variance", 6.3, ha="left")
     cv.image(4.05, 0.67, 1.83, 0.52, std, "turbo", 0, smax, label="uncertainty map")
     pts = A["pred_pts"]
     cv.cloud3d(3.97, 0.02, 1.45, 0.66, pts, np.linalg.norm(pts, axis=1), "viridis", 0, 7, s=0.2, zoom=1.7)
-    cv.text(5.42, 0.34, "back-project\n→ 3-D points", 6.2, ha="left", multialignment="left")
+    cv.text(5.42, 0.34, "back-project\n→ 3-D points", 6.3, ha="left", multialignment="left")
     cv.save("fig_pipeline2")
 
 
