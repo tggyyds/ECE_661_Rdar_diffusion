@@ -70,7 +70,7 @@ def claimc():
     tests = list(csv.DictReader(open(DATA / "F26T_tests.csv")))
     seq = list(csv.DictReader(open(DATA / "F26T_per_sequence.csv")))
     u = json.load(open(DATA / "F26T_verdict.json"))["uncertainty"]
-    fig = plt.figure(figsize=(W, 1.66))
+    fig = plt.figure(figsize=(W, 1.6))
     gs = fig.add_gridspec(1, 5, width_ratios=[1, 1, 1, 1.12, 1.18], wspace=0.55, left=0.075, right=0.995, bottom=0.25, top=0.87)
     panels = [("OR_CD", "tau_star_from_val512:heldout", "OR-Chamfer"), ("OR_HD95", "tau_star_from_val512:heldout", "OR-HD95"),
               ("BR_MAE_d0.5", None, "boundary range MAE")]
@@ -111,7 +111,7 @@ def claimc():
     ax.locator_params(nbins=3)
     ax.set_xlabel("Regression-S (m)")
     ax.set_ylabel("Tiny-S (m)", labelpad=1)
-    ax.set_title("BR-MAE per sequence", pad=3)
+    ax.set_title("BR-MAE, sequence × seed", pad=3)
     # uncertainty
     ax = fig.add_subplot(gs[0, 4])
     rho = np.array([float(r["rho_mean"]) for r in seq])
@@ -155,7 +155,7 @@ def qualitative():
     E, A = np.meshgrid(el, az, indexing="ij")
     ds = Path.home() / "datasets/zjufast/coloradar_cascade_full_power_doppler_sync60ms"
     cols = [("radar", "Radar input"), ("gt", "LiDAR (reference)"), ("regs", "Regression-S"), ("tinys", "Tiny-S (ours)"), ("sd2", "SD2-Radar-Large")]
-    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.48 * len(idx) + 0.18), squeeze=False)
+    fig, axs = plt.subplots(len(idx), len(cols), figsize=(W, 0.46 * len(idx) + 0.16), squeeze=False)
     rb, ab = np.arange(129) / 128 * RM, -AZ + np.arange(129) / 128 * 2 * AZ
     Rg, Ag = np.meshgrid(rb, ab, indexing="ij")
     for row, i in enumerate(idx):

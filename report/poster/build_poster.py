@@ -159,8 +159,8 @@ def content():
         Header(1, "Introduction & motivation"),
         Text([[R("mmWave radar sees through smoke and darkness, but its point clouds are coarse and full of "),
                R("multipath ghosts, clutter and noise", bold=True),
-               R("; LiDAR scans are clean. Strong enhancement models use "),
-               R("near-billion-parameter diffusion models", bold=True),
+               R("; LiDAR scans are clean. Strong diffusion models fine-tune "),
+               R("near-billion-parameter networks", bold=True),
                R(", too heavy for a robot. "),
                R("Can a tiny latent diffusion model enhance radar nearly as well, and what does diffusion add over regression?",
                  italic=True, color=NAVY)]]),
@@ -172,11 +172,11 @@ def content():
               [R("Controlled: ", bold=True, color=NAVY),
                R("five models, one protocol, measured latency, test split used once.")],
               [R("Diffusion vs regression: ", bold=True, color=NAVY),
-               R("lower range error and useful uncertainty, no Chamfer gain.")]], bullets=True, space_after=1.2),
+               R("lower range error and useful uncertainty, no established Chamfer gain.")]], bullets=True, space_after=1.2),
         "gap",
         Header(3, "Enhancement results", "Top-down, validation; per-frame OR-Chamfer in each panel"),
-        Img(A / "fig_qualitative.png", "Dark blue: LiDAR-observed region (scored); orange: never observed "
-                                       "(unverifiable). Our models also fill unobserved directions."),
+        Img(A / "fig_qualitative.png", "Dark blue: LiDAR-observed (scored); orange: never observed (unverifiable).",
+            width_frac=0.96),
     ]
     c2 = [
         Header(4, "Method", "Tiny-S: 3.3 M parameters, one DDIM step"),
@@ -191,33 +191,35 @@ def content():
         Img(A / "fig_labels.png", "Only LiDAR-observed pixels are supervised and scored.", width_frac=0.78),
         "gap",
         Header(5, "Approaching the large model", "Pre-registered criterion A · test split, 7 368 frames, used once"),
-        Img(A / "fig_pareto.png", "Test OR-Chamfer vs measured TPU latency and calculated GMAC (3 seeds).", width_frac=0.95,
+        Img(A / "fig_pareto.png", "Test OR-Chamfer vs measured TPU latency and calculated GMAC; bars: range over 3 seeds.", width_frac=0.95,
             gap_after=0.05),
         Table(["Model", "Params", "OR-CD ↓", "OR-F ↑", "Latency"],
               [["Raw radar points (CFAR)", "–", "0.999", "0.206", "–"],
                ["Regression-S (3 seeds)", "3.29 M", "0.297", "0.669", "14.1 ms"],
                ["Tiny-S, 1 step (ours, 3 seeds)", "3.29 M", "0.299", "0.673", "14.9 ms"],
-               ["Tiny-L, 1 step", "27.0 M", "0.284", "0.692", "14.7 ms"],
+               ["Tiny-L, 1 step (1 seed)", "27.0 M", "0.284", "0.692", "14.7 ms"],
                ["SD2-Radar-Large", "925.5 M", "0.289", "0.695", "58.6 ms"]],
               widths=[0.38, 0.15, 0.155, 0.155, 0.16], highlight=2),
     ]
     c3 = [
         Header(6, "What does diffusion add?", "Claim C: Tiny-S − Regression-S, 3 + 3 seeds, test"),
         Img(A / "fig_claimc.png", None, gap_after=0.04),
-        Text([[R("Boundary range error −0.060 m", bold=True, color=NAVY),
-               R(" [−0.085, −0.034], 24/24 sequences; Chamfer / HD95 not different.")],
-              [R("Spread ranks errors: ", bold=True, color=NAVY), R("ρ = 0.425 [0.385, 0.457].")]],
+        Text([[R("Range error −0.060 m", bold=True, color=NAVY),
+               R(" [−0.085, −0.034] at boundaries, in all 24 sequence × seed pairs (equal gain image-wide); "
+                 "no established Chamfer / HD95 difference.")],
+              [R("Spread ranks errors: ", bold=True, color=NAVY),
+               R("ρ = 0.425 [0.385, 0.457]; calibration not tested.")]],
              bullets=True, space_after=1.2),
         "gap",
         Header(7, "Ablations", "Post-test runs: validation only, not pre-registered"),
-        Img(A / "supp_pt03_eps_lin.png", "More steps hurt the deployed x0 model; ε-prediction is worse at one step; "
-                                         "a linear schedule degrades less.", width_frac=0.9, gap_after=0.05),
-        Img(A / "supp_pt04_temporal.png", "Optional requirement: 3 pose-aligned radar frames lower OR-CD by "
-                                          "0.013 [0.010, 0.017] m vs one frame.", width_frac=0.8, gap_after=0.05),
+        Img(A / "supp_pt03_eps_lin.png", "Five or more steps hurt the deployed x0 model; ε-prediction is worse at one step; "
+                                         "a linear schedule degrades less.", width_frac=0.82, gap_after=0.05),
+        Img(A / "supp_pt04_temporal.png", "Optional requirement: 3 radar frames aligned with ground-truth poses lower OR-CD by "
+                                          "0.013 [0.010, 0.017] m (one seed; +543 ms host alignment).", width_frac=0.76, gap_after=0.05),
         "gap",
         Header(8, "Conclusion"),
         Text([[R("A 3.3 M one-step model approaches a 925 M reference on observed geometry; ", bold=True, color=NAVY),
-               R("diffusion adds range accuracy and uncertainty, not Chamfer.")]], bg=TINT, pad=0.06, gap_after=0.0),
+               R("diffusion adds range accuracy and uncertainty; no established Chamfer gain.")]], bg=TINT, pad=0.06, gap_after=0.0),
     ]
     refs = [R("References. ", color=BLACK, bold=True)]
     for i, (t, v) in enumerate(REFS):
@@ -378,7 +380,7 @@ def render_pdf(hdr, placed, out):
         else:
             draw_text(ax, b, x, y, w)
     fig.savefig(out, dpi=300)
-    fig.savefig(str(out).replace(".pdf", ".png"), dpi=220)
+    fig.savefig(str(out).replace(".pdf", ".png"), dpi=300)
     plt.close(fig)
 
 

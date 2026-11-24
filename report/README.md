@@ -1,4 +1,10 @@
-# Final report (ECE 661, Project 7) — draft of 2026-11-15
+# ECE 661 Final Project, Group 46 (Yiwei Tang): Lightweight Radar-Conditioned Latent Diffusion for mmWave Radar Point Cloud Enhancement
+
+**Submission files:** `ECE661_Final_Report.pdf` (6-page report, built from `main.tex`), `ECE661_Supplementary.pdf` (from `supplementary.tex`), `poster/ECE661_Poster.pdf` (+ editable `poster/ECE661_Poster.pptx`). Build: `bash build_neurips.sh`; poster: `poster/build_poster.py`.
+
+Earlier drafts (2026-11-15/16, old title and framing) are kept only for history in `archive_drafts_2026-11-16/`; do not submit them.
+
+## History: draft of 2026-11-15
 
 | File | What it is |
 |---|---|

@@ -361,7 +361,7 @@ def pipeline():
     cv.image(4.05, 1.58, 1.83, 0.52, rng, "magma", 0, RMAX, label=r"range image, $\hat p$ ≥ τ*")
     cv.text(4.96, 1.43, "K = 8 noise draws", 6.3)
     cv.fat((4.96, 1.35), (4.96, 1.2), color="#7CB342")
-    cv.text(5.06, 1.27, "variance", 6.3, ha="left")
+    cv.text(5.06, 1.27, "std. dev.", 6.3, ha="left")
     cv.image(4.05, 0.67, 1.83, 0.52, std, "turbo", 0, smax, label="uncertainty map")
     pts = A["pred_pts"]
     cv.cloud3d(3.97, 0.02, 1.45, 0.66, pts, np.linalg.norm(pts, axis=1), "viridis", 0, 7, s=0.2, zoom=1.7)
