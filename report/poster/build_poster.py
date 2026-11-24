@@ -157,12 +157,14 @@ class Table(Block):
 def content():
     c1 = [
         Header(1, "Introduction & motivation"),
-        Text([[R("mmWave radar sees through smoke and darkness but is coarse. Strong radar-to-LiDAR models fine-tune "),
+        Text([[R("mmWave radar sees through smoke and darkness, but its point clouds are coarse and full of "),
+               R("multipath ghosts, clutter and noise", bold=True),
+               R("; LiDAR scans are clean. Strong enhancement models use "),
                R("near-billion-parameter diffusion models", bold=True),
                R(", too heavy for a robot. "),
-               R("Can a tiny latent diffusion model get close, and what does diffusion add over regression?",
+               R("Can a tiny latent diffusion model enhance radar nearly as well, and what does diffusion add over regression?",
                  italic=True, color=NAVY)]]),
-        Img(A / "fig_overview.png", "Radar input, our one-step 3-D points and the LiDAR reference (validation)."),
+        Img(A / "fig_overview.png", "Radar input, our enhanced point cloud (one step) and the clean LiDAR reference (validation)."),
         "gap",
         Header(2, "Contributions"),
         Text([[R("Lightweight: ", bold=True, color=NAVY),
@@ -172,7 +174,7 @@ def content():
               [R("Diffusion vs regression: ", bold=True, color=NAVY),
                R("lower range error and useful uncertainty, no Chamfer gain.")]], bullets=True, space_after=1.2),
         "gap",
-        Header(3, "Reconstructions", "Top-down, validation; per-frame OR-Chamfer in each panel"),
+        Header(3, "Enhancement results", "Top-down, validation; per-frame OR-Chamfer in each panel"),
         Img(A / "fig_qualitative.png", "Dark blue: LiDAR-observed region (scored); orange: never observed "
                                        "(unverifiable). Our models also fill unobserved directions."),
     ]
@@ -192,7 +194,7 @@ def content():
         Img(A / "fig_pareto.png", "Test OR-Chamfer vs measured TPU latency and calculated GMAC (3 seeds).", width_frac=0.95,
             gap_after=0.05),
         Table(["Model", "Params", "OR-CD ↓", "OR-F ↑", "Latency"],
-              [["CFAR (classical)", "–", "0.999", "0.206", "–"],
+              [["Raw radar points (CFAR)", "–", "0.999", "0.206", "–"],
                ["Regression-S (3 seeds)", "3.29 M", "0.297", "0.669", "14.1 ms"],
                ["Tiny-S, 1 step (ours, 3 seeds)", "3.29 M", "0.299", "0.673", "14.9 ms"],
                ["Tiny-L, 1 step", "27.0 M", "0.284", "0.692", "14.7 ms"],
@@ -249,7 +251,7 @@ def layout():
     return placed, bottoms
 
 
-TITLE = "Lightweight Radar-Conditioned Latent Diffusion for LiDAR-like Reconstruction from Cascaded mmWave Radar"
+TITLE = "Lightweight Radar-Conditioned Latent Diffusion for mmWave Radar Point Cloud Enhancement"
 STATS = [("281×", "fewer parameters", "than the 925 M SD2 model"),
          ("3.9×", "lower TPU latency", "14.9 vs 58.6 ms, 1 step"),
          ("1.033", "Chamfer ratio vs SD2", "[0.992, 1.061] · pass ≤ 1.15")]
@@ -259,7 +261,7 @@ STAT_BOX = (5.62, 0.16, 2.78, 0.56)  # x, y, w, h of the three header cards
 def header_blocks():
     t = Text([[R(TITLE, color=NAVY, bold=True)]], size=13.0, color=NAVY, space_after=0)
     th = t.height(5.1)
-    a = Text([[R("Yiwei Tang", color=BLACK, bold=True), R("  (NetID: yt250)   ·   ECE 661 Final Project, Project 7   ·"
+    a = Text([[R("Yiwei Tang", color=BLACK, bold=True), R("  (NetID: yt250)   ·   ECE 661 Final Project, Group 46   ·"
                                                             "   Duke University", color=MUTED)]],
              size=5.6, color=BLACK, space_after=0)
     return [(t, 0.29, 0.14, 5.1, th), (a, 0.30, 0.14 + th + 0.06, 5.1, a.height(5.1))]
