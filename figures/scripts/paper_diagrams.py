@@ -254,7 +254,7 @@ def teaser():
     # ---- pipeline band ----
     yb, hb = H - 0.36, 0.33
     boxes = [("radar cube", "2×128×32×128", C["p_in"], C["p_in_e"], 0.95),
-             ("Conv3D encoder", "0.50 M, once per frame", C["p_mid"], C["p_mid_e"], 1.08),
+             ("Multi-range encoding", "16 ranges → learned map", C["p_mid"], C["p_mid_e"], 1.30),
              ("tiny U-Net, 1 DDIM step", r"$z_T \rightarrow \hat z_0$, 1.61 M", C["p_red"], C["p_red_e"], 1.25),
              ("frozen AE decoder", "latent → range image", C["p_out"], C["p_out_e"], 1.08),
              ("3-D points", "+ spread over 8 draws", C["p_out"], C["p_out_e"], 1.0)]
@@ -314,18 +314,23 @@ def pipeline():
     cv.text(0.64, 1.34, "2×128×32×128 cube", 6.3, color=C["muted"])
     # bottom-left: radar encoder (blue)
     cv.panel(0.03, 0.03, 3.85, 1.16, C["p_mid"], C["p_mid_e"])
-    cv.title2(1.955, 1.04, "Radar encoder", "   0.50 M · once per frame")
-    cv.grid_prism(0.22, 0.24, 0.5, 0.5, 0.22, 6, 6)
-    cv.text(0.57, 0.12, "3-D cube", 6.3, color=C["muted"])
-    cv.fat((0.98, 0.5), (1.13, 0.5))
-    for x, tx in ((1.15, "3× Conv3D\n16 / 32 / 64 ch"), (2.07, "learned range\ncollapse (16,1,1)")):
-        cv.ax.add_patch(FancyBboxPatch((x, 0.28), 0.78, 0.44, boxstyle="round,pad=0.01,rounding_size=0.06", fc="white", ec="#5AA9B5", lw=0.8, zorder=4))
-        cv.text(x + 0.39, 0.5, tx, 6.5)
-    cv.fat((1.95, 0.5), (2.05, 0.5))
-    cv.fat((2.87, 0.5), (2.99, 0.5))
-    for i, (w, h) in enumerate([(0.12, 0.5), (0.1, 0.36), (0.08, 0.24)]):
-        cv.grid_prism(3.03 + i * 0.25, 0.5 - h / 2, w, h, 0.06, 1, 4)
-    cv.text(3.33, 0.12, "feature pyramid", 6.3, color=C["muted"])
+    cv.title2(1.955, 1.04, "Multi-range radar map encoding", "   0.50 M · once per frame")
+    cv.grid_prism(0.16, 0.32, 0.28, 0.32, 0.10, 4, 4)
+    cv.text(0.34, 0.14, "radar cube", 6.0, color=C["muted"])
+    cv.arrow((0.59, 0.49), (0.72, 0.49), color="#54748F", lw=1.1, ms=7)
+    cv.ax.add_patch(FancyBboxPatch((0.76, 0.32), 0.46, 0.34, boxstyle="round,pad=0.01,rounding_size=0.045", fc="white", ec="#7193AF", lw=0.8))
+    cv.text(0.99, 0.49, "3×\nConv3D", 6.3)
+    cv.arrow((1.25, 0.49), (1.38, 0.49), color="#54748F", lw=1.1, ms=7)
+    for i, col in enumerate(["#DAE7F3", "#B8D0E5", "#90B4D3", "#6795BF"]):
+        cv.ax.add_patch(Rectangle((1.43 + i * 0.055, 0.31 + i * 0.02), 0.24, 0.36, fc=col, ec="white", lw=0.7, zorder=4+i))
+    cv.text(1.65, 0.14, "16 range slices", 6.0, color=C["ink"], weight="bold")
+    cv.arrow((1.88, 0.49), (2.01, 0.49), color="#54748F", lw=1.1, ms=7)
+    cv.ax.add_patch(FancyBboxPatch((2.05, 0.32), 0.68, 0.34, boxstyle="round,pad=0.01,rounding_size=0.045", fc="white", ec="#7193AF", lw=0.8))
+    cv.text(2.39, 0.49, "learned range\naggregation", 6.1)
+    cv.arrow((2.77, 0.49), (2.91, 0.49), color="#54748F", lw=1.1, ms=7)
+    for i, (w, h) in enumerate([(0.11, 0.43), (0.09, 0.32), (0.07, 0.23)]):
+        cv.grid_prism(3.00 + i * 0.22, 0.49 - h / 2, w, h, 0.05, 1, 4)
+    cv.text(3.25, 0.14, "multi-scale EA maps", 6.0, color=C["muted"])
     cv.arrow((0.5, 1.3), (0.5, 0.84), color=C["arrow"], lw=0.9, ms=7)
     # top-middle: denoiser (red)
     cv.panel(1.33, 1.26, 2.55, 1.11, C["p_red"], C["p_red_e"])

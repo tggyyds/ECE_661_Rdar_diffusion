@@ -25,11 +25,11 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 | 10 | Separate PDFs | yes: `ECE661_Final_Report.pdf` (8 pages incl. references) and `ECE661_Supplementary.pdf` (18 pages, rebuilt 2026-11-19) |
 
 **DEVIATION FROM THE TEMPLATE (user request, 2026-11-16).**
-- The text width is set to **6.0 in instead of 5.5 in** (left/right margins 1.25 in instead of 1.5 in), via `\AtBeginDocument{\newgeometry{...}}` in `main.tex`. The `.sty` file itself is unchanged.
+- The text width is set to **6.5 in instead of 5.5 in** (left/right margins 1.0 in instead of 1.5 in), via `\AtBeginDocument{\newgeometry{...}}` in `main.tex`. This was adjusted at the user's request to keep the report body within the six-page course limit. The `.sty` file itself is unchanged.
 - This **violates the NeurIPS formatting rule**. Delete that one marked line in `main.tex` to restore the official layout; the paper would then need about 0.5 page of further cuts.
 - The supplement keeps the official layout.
 
-**Figures (main).** All five are redrawn in one style (`figures/scripts/paper_style.py`: Liberation Sans, one model palette) at the final 6.0 in width and included at `width=\textwidth`, so nothing is rescaled.
+**Figures (main).** All five are redrawn in one style (`figures/scripts/paper_style.py`: Liberation Sans, one model palette) at the final 6.5 in width and included at `width=\textwidth`, so nothing is rescaled.
 1. Overview and 2. architecture: `paper_diagrams.py`, with thumbnails from the first pre-listed validation frame (frozen Tiny-S s0; K = 8 one-step samples on CPU).
 3. Qualitative top-down point clouds, 4. Pareto (F27T data) and 5. Claim C (F26T data): `paper_plots.py`, from frozen data files only.
 

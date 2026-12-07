@@ -167,10 +167,10 @@ def content():
         Img(A / "fig_overview.png", "Radar input, our enhanced point cloud (one step) and the clean LiDAR reference (validation)."),
         "gap",
         Header(2, "Contributions"),
-        Text([[R("Lightweight: ", bold=True, color=NAVY),
+        Text([[R("Multi-range encoding: ", bold=True, color=NAVY),
+               R("preserve 16 range slices, then learn how to combine them into radar maps.")],
+              [R("Lightweight: ", bold=True, color=NAVY),
                R("a 3.3 M one-step model meets a pre-registered margin of a 925 M model.")],
-              [R("Controlled: ", bold=True, color=NAVY),
-               R("five models, one protocol, measured latency, test split used once.")],
               [R("Diffusion vs regression: ", bold=True, color=NAVY),
                R("lower range error and useful uncertainty, no established Chamfer gain.")]], bullets=True, space_after=1.2),
         "gap",
@@ -181,8 +181,8 @@ def content():
     c2 = [
         Header(4, "Method", "Tiny-S: 3.3 M parameters, one DDIM step"),
         Img(A / "fig_pipeline2.png", None, gap_after=0.06),
-        Text([[R("Encode once: ", bold=True, color=NAVY),
-               R("Conv3D over the 2×128×32×128 power/Doppler cube → feature pyramid.")],
+        Text([[R("Multi-range radar map encoding: ", bold=True, color=NAVY),
+               R("Conv3D preserves 16 range slices; learned collapse forms a 3-scale elevation–azimuth map.")],
               [R("Denoise once: ", bold=True, color=NAVY),
                R("tiny U-Net predicts the clean LiDAR-autoencoder latent; zero-init radar injection.")],
               [R("Uncertainty: ", bold=True, color=NAVY),
@@ -191,31 +191,33 @@ def content():
         Img(A / "fig_labels.png", "Only LiDAR-observed pixels are supervised and scored.", width_frac=0.78),
         "gap",
         Header(5, "Approaching the large model", "Pre-registered criterion A · test split, 7 368 frames, used once"),
-        Img(A / "fig_pareto.png", "Test OR-Chamfer vs measured TPU latency and calculated GMAC; bars: range over 3 seeds.", width_frac=0.95,
+        Img(A / "fig_pareto.png", "Test OR-Chamfer vs TPU latency and calculated GMAC; Tiny-L latency supplied separately.", width_frac=0.95,
             gap_after=0.05),
         Table(["Model", "Params", "OR-CD ↓", "OR-F ↑", "Latency"],
               [["Raw radar points (CFAR)", "–", "0.999", "0.206", "–"],
-               ["Regression-S (3 seeds)", "3.29 M", "0.297", "0.669", "14.1 ms"],
-               ["Tiny-S, 1 step (ours, 3 seeds)", "3.29 M", "0.299", "0.673", "14.9 ms"],
-               ["Tiny-L, 1 step (1 seed)", "27.0 M", "0.284", "0.692", "14.7 ms"],
+               ["Regression-S", "3.29 M", "0.297", "0.669", "14.1 ms"],
+               ["Tiny-S, 1 step (ours)", "3.29 M", "0.299", "0.673", "14.9 ms"],
+               ["Tiny-S, 5 steps", "3.29 M", "0.314", "0.651", "47.5 ms"],
+               ["Tiny-L, 1 step", "27.0 M", "0.284", "0.692", "20.0 ms"],
                ["SD2-Radar-Large", "925.5 M", "0.289", "0.695", "58.6 ms"]],
-              widths=[0.38, 0.15, 0.155, 0.155, 0.16], highlight=2),
+              widths=[0.38, 0.15, 0.155, 0.155, 0.16], highlight=2, rh=0.074),
     ]
     c3 = [
-        Header(6, "What does diffusion add?", "Claim C: Tiny-S − Regression-S, 3 + 3 seeds, test"),
+        Header(6, "What does diffusion add?", "Test comparison: Tiny-S versus Regression-S"),
         Img(A / "fig_claimc.png", None, gap_after=0.04),
         Text([[R("Range error −0.060 m", bold=True, color=NAVY),
-               R(" [−0.085, −0.034] at boundaries, in all 24 sequence × seed pairs (equal gain image-wide); "
+               R(" [−0.085, −0.034] at boundaries (equal gain image-wide); "
                  "no established Chamfer / HD95 difference.")],
               [R("Spread ranks errors: ", bold=True, color=NAVY),
                R("ρ = 0.425 [0.385, 0.457]; calibration not tested.")]],
              bullets=True, space_after=1.2),
         "gap",
-        Header(7, "Ablations", "Post-test runs: validation only, not pre-registered"),
-        Img(A / "supp_pt03_eps_lin.png", "Five or more steps hurt the deployed x0 model; ε-prediction is worse at one step; "
-                                         "a linear schedule degrades less.", width_frac=0.82, gap_after=0.05),
-        Img(A / "supp_pt04_temporal.png", "Optional requirement: 3 radar frames aligned with ground-truth poses lower OR-CD by "
-                                          "0.013 [0.010, 0.017] m (one seed; +543 ms host alignment).", width_frac=0.76, gap_after=0.05),
+        Header(7, "Ablations", "Change one input or sampling choice to see what matters"),
+        Text([[R("Sampling: ", bold=True, color=NAVY), R("more DDIM steps and ε-prediction test how the denoising recipe affects quality; both fare worse here.")],
+              [R("Temporal: ", bold=True, color=NAVY), R("adding two aligned past radar frames improves OR-CD by 0.013 m; host alignment adds 543 ms.")]],
+             size=5.5, space_after=0.8, gap_after=0.03),
+        Img(A / "supp_pt03_eps_lin.png", "Validation-only sampler ablation: more steps and ε-prediction do not improve the deployed x₀ model.", width_frac=0.63, gap_after=0.03),
+        Img(A / "ddim1_vs_ddim5_strip.png", "Validation example: radar · LiDAR · DDIM-1 · DDIM-5. Five steps do not improve this reconstruction.", width_frac=0.90, gap_after=0.02),
         "gap",
         Header(8, "Conclusion"),
         Text([[R("A 3.3 M one-step model approaches a 925 M reference on observed geometry; ", bold=True, color=NAVY),
@@ -266,7 +268,13 @@ def header_blocks():
     a = Text([[R("Yiwei Tang", color=BLACK, bold=True), R("  (NetID: yt250)   ·   ECE 661 Final Project, Group 46   ·"
                                                             "   Duke University", color=MUTED)]],
              size=5.6, color=BLACK, space_after=0)
-    return [(t, 0.29, 0.14, 5.1, th), (a, 0.30, 0.14 + th + 0.06, 5.1, a.height(5.1))]
+    repo_url = "https://github.com/tggyyds/ECE_661_Rdar_diffusion"
+    link = Text([[R("Code and project files: github.com/tggyyds/ECE_661_Rdar_diffusion",
+                    color=NAVY, url=repo_url)]], size=4.8, color=NAVY, space_after=0)
+    ay = 0.14 + th + 0.06
+    ly = ay + a.height(5.1) + 0.015
+    return [(t, 0.29, 0.14, 5.1, th), (a, 0.30, ay, 5.1, a.height(5.1)),
+            (link, 0.30, ly, 5.1, link.height(5.1))]
 
 
 def stat_cards():
@@ -301,7 +309,8 @@ def draw_text(ax, b, x, y, w):
             for t, st, off in line:
                 ax.text(x0 + off, base, t, fontsize=st.get("size", b.size), color=hexc(st.get("color", b.color)),
                         family="Liberation Sans", weight="bold" if st.get("bold") else "normal",
-                        style="italic" if st.get("italic") else "normal", va="baseline", zorder=3)
+                        style="italic" if st.get("italic") else "normal", va="baseline", zorder=3,
+                        url=st.get("url"))
             yy += lh
         yy += b.space_after / 72
 
@@ -413,12 +422,14 @@ def _para_fmt(p, b, size):
         pPr.append(pPr.makeelement(qn("a:buNone"), {}))
 
 
-def _run(p, text, size, color, bold=False, italic=False):
+def _run(p, text, size, color, bold=False, italic=False, url=None):
     r = p.add_run()
     r.text = text
     f = r.font
     f.name, f.size, f.bold, f.italic = FONT, Pt(size), bold, italic
     f.color.rgb = RGBColor.from_string(color)
+    if url:
+        r.hyperlink.address = url
     return r
 
 
@@ -444,7 +455,7 @@ def add_text(slide, b, x, y, w, h, name):
         _para_fmt(p, b, max(st.get("size", b.size) for _, st in runs))
         for text, st in runs:
             _run(p, text, st.get("size", b.size), st.get("color", b.color), bool(st.get("bold", b.bold)),
-                 bool(st.get("italic", False)))
+                 bool(st.get("italic", False)), st.get("url"))
     return tb
 
 

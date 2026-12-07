@@ -252,11 +252,11 @@ def pipeline():
     ax.set_xlim(0, 11), ax.set_ylim(0, 5.0), ax.axis("off")
     # radar branch (bottom, blue)
     panel(ax, 0.05, 0.05, 6.6, 2.0, "enc")
-    ax.text(0.15, 1.85, "radar encoder (0.50 M; runs once per frame)", fontsize=6.8, ha="left", va="center")
+    ax.text(0.15, 1.85, "multi-range radar map encoding (0.50 M; once per frame)", fontsize=6.8, ha="left", va="center")
     cube(ax, 0.35, 0.62, 0.72, n=5)
     ax.text(0.78, 0.52, "radar cube $(P, PD)$\n2×128×32×128", fontsize=5.8, ha="center", va="top")
     fat_arrow(ax, (1.62, 0.85), (1.98, 0.85))
-    for x0, txt in ((2.0, "3× Conv3D\n16/32/64 ch"), (3.5, "learned range\ncollapse (16,1,1)")):
+    for x0, txt in ((2.0, "3× Conv3D\npreserve 16 ranges"), (3.5, "learned range\ncollapse 16 → 1")):
         ax.add_patch(FancyBboxPatch((x0, 0.47), 1.2, 0.76, boxstyle="round,pad=0.02,rounding_size=0.1", fc="#E6F4F6", ec="#5AA9B5", lw=1, zorder=3))
         ax.text(x0 + 0.6, 0.85, txt, fontsize=6.2, ha="center", va="center")
     fat_arrow(ax, (3.22, 0.85), (3.48, 0.85))
@@ -265,7 +265,7 @@ def pipeline():
         x = 5.1 + i * 0.36
         ax.add_patch(Polygon([(x, 0.85 - h), (x + 0.18, 0.85 - h + 0.08), (x + 0.18, 0.85 + h + 0.08), (x, 0.85 + h)],
                              closed=True, fc="#C9DCF2", ec="#5B87C5", lw=0.8, zorder=3))
-    ax.text(5.45, 0.32, r"$c_\ell$: 16×64, 8×32, 4×16", fontsize=5.8, ha="center", va="top")
+    ax.text(5.45, 0.32, r"multi-scale elevation–azimuth maps $c_\ell$", fontsize=5.8, ha="center", va="top")
     # diffusion model (top, red)
     panel(ax, 0.05, 2.2, 6.6, 2.75, "model")
     ax.text(0.15, 4.75, r"tiny U-Net denoiser $f_\theta(z_t,t,c)$ (1.61 M): $x_0$-prediction, FiLM($t$)", fontsize=6.8, ha="left", va="center")

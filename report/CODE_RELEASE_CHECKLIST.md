@@ -1,4 +1,4 @@
-# Code-release readiness checklist (nothing has been published; no license chosen)
+# Code-release checklist
 
 | Question | Status | Evidence / what is needed |
 |---|---|---|
@@ -8,9 +8,9 @@
 | **Are checkpoints redistributable?** | **decision needed** | Our checkpoints (AE-v1, Tiny-S/L, Regression-S) are our own work, trained on ColoRadar, so their release depends on the dataset terms (next row). They are not in git (`*.pt` untracked); they live in the course group bucket. |
 | **Is the dataset redistributable?** | **not verified** | ColoRadar (Kramer et al., IJRR 2022) is downloaded from the authors' site. The preprocessed range-image pairs and obs-mask labels are derived data. **Do not publish derived data without checking the ColoRadar license/terms.** Commit only code plus instructions. |
 | **Third-party code / weights** | **check before release** | SD2-Radar-Large builds on **Stable Diffusion 2 base** (Stability AI; model card currently returns HTTP 401, archived copy cited). Its weights are under the CreativeML Open RAIL++-M license, from memory and **not re-verified here**: verify before any redistribution. Do not redistribute the SD2-Radar-Large weights. The earlier project's Lotus-based code (`~/Lotus`, Apache-2.0 per its LICENSE file) is used only through `radar_ldm/radar_ldm/sd2_radar_large.py` for evaluation. Keep the attribution, and check whether any copied code requires the Apache NOTICE. `diffusers` (Apache-2.0) is used only in unit tests. |
-| **Open-source license present / approved?** | **no** | No `LICENSE` file exists in the repository. Choosing one is the team's decision, not made here. |
+| **Open-source license present / approved?** | **no** | No `LICENSE` file exists in the repository. The GitHub repository contains the project source and report/poster; no license was selected here. |
 | **Secrets** | clean in git | `key.txt` (group API key) is git-ignored and was never read. Run metadata contains user-specific absolute paths (`/home/<user>/…`); scrub or accept them before publishing. |
 | **Repository size** | large | `results/` is about 13 GB (per-frame CSVs, galleries; no checkpoints). A public release should include the code, `figures/data`, frozen manifests and summary results, and leave out the bulk per-frame outputs (or archive them separately). |
 | **Test-set integrity artefacts** | ready | `review/FINAL_TEST_FREEZE.json`, `TEST_LOCK.json`, `radar_ldm/scripts/test_freeze.py verify` (one documented, intended mismatch: the F27 plot-label script). |
 
-**Not done, by instruction:** no repository was published, no license was selected, and no third-party data or weights were released.
+**Release scope:** the GitHub repository contains project source and deliverables. No license was selected, and no third-party data or model weights are included.

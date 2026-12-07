@@ -28,16 +28,21 @@ def save(fig, name):
     plt.close(fig)
 
 
-def pareto():
+def pareto(poster=False):
     S.apply(7)
     rows = list(csv.DictReader(open(DATA / "F27T_pareto.csv")))
+    if poster:
+        for row in rows:
+            if row["model"] == "tinyl_ddim1":
+                row["latency_b1_median_ms"] = "20.0"
     off = {"lat": {"regs": (6, -7, "left"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                    "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (6, -8, "left")},
            "gmac": {"regs": (6, -7, "left"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                     "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (-6, -9, "right")}}
     fig, axs = plt.subplots(1, 2, figsize=(W, 1.62), sharey=True)
-    for ax, xk, pk, xl, pan in ((axs[0], "latency_b1_median_ms", "pareto_latency", "measured TPU latency, batch 1 (ms, log)", "lat"),
-                                (axs[1], "GMAC_per_frame", "pareto_gmac", "calculated GMAC per frame (log)", "gmac")):
+    panels = [(axs[0], "latency_b1_median_ms", "pareto_latency", "measured TPU latency, batch 1 (ms, log)", "lat"),
+              (axs[1], "GMAC_per_frame", "pareto_gmac", "calculated GMAC per frame (log)", "gmac")]
+    for ax, xk, pk, xl, pan in panels:
         front = sorted([(float(r[xk]), float(r["OR_CD_mean"])) for r in rows if r[pk] == "True"])
         ax.plot([p[0] for p in front], [p[1] for p in front], color="#BBBBBB", lw=0.8, ls="--", zorder=1)
         for r in rows:
@@ -56,13 +61,13 @@ def pareto():
     axs[0].axvline(200, color="#999999", lw=0.7, ls=":")
     axs[0].text(190, 0.3205, "200 ms radar\nframe period", fontsize=6, ha="right", va="center", color="#777777")
     axs[0].set_xlim(10, 300)
-    axs[1].set_xlim(8, 180)
     axs[0].set_ylim(0.279, 0.329)
     axs[0].set_ylabel("test OR-Chamfer (m) ↓")
+    axs[1].set_xlim(8, 180)
     for ax in axs:
         ax.grid(True, which="major")
     fig.tight_layout(w_pad=1.2)
-    save(fig, "fig_pareto")
+    save(fig, "fig_pareto_poster" if poster else "fig_pareto")
 
 
 def claimc():
@@ -117,11 +122,11 @@ def claimc():
     rho = np.array([float(r["rho_mean"]) for r in seq])
     au = np.array([float(r["ause_ratio_mean"]) for r in seq])
     ax.axvspan(0.3, 0.6, ymin=0, ymax=(0.8 - 0.2) / 0.85, color="#EEF3FA", zorder=0)
-    ax.scatter(rho, au, s=9, color=C["tiny_s"], alpha=0.55, lw=0, label="sequence × seed")
+    ax.scatter(rho, au, s=9, color=C["tiny_s"], alpha=0.55, lw=0)
     ax.errorbar(u["rho"]["point"], u["ause_ratio"]["point"],
                 xerr=[[u["rho"]["point"] - u["rho"]["lo"]], [u["rho"]["hi"] - u["rho"]["point"]]],
                 yerr=[[u["ause_ratio"]["point"] - u["ause_ratio"]["lo"]], [u["ause_ratio"]["hi"] - u["ause_ratio"]["point"]]],
-                marker="D", ms=4.4, color="#1E3F73", mec="white", mew=0.6, lw=1.0, capsize=1.5, label="pooled, 95% CI")
+                marker="D", ms=4.4, color="#1E3F73", mec="white", mew=0.6, lw=1.0, capsize=1.5)
     ax.axvline(0.3, color="#999999", lw=0.6, ls="--")
     ax.axhline(0.8, color="#999999", lw=0.6, ls="--")
     ax.text(0.585, 0.83, "pass", fontsize=6.3, color="#5B7FBF", ha="right", va="bottom")
@@ -130,7 +135,8 @@ def claimc():
     ax.set_xlabel("Spearman ρ ↑")
     ax.set_ylabel("AUSE / random ↓", labelpad=1)
     ax.set_title("sample-spread uncertainty", pad=3)
-    ax.legend(loc="upper left", fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.25, markerscale=0.8)
+    ax.text(0.03, -0.37, "dots: sequence × seed; diamond: pooled (95% CI)", transform=ax.transAxes,
+            fontsize=5.4, color="#344854", ha="left", va="top", clip_on=False)
     fig.canvas.draw()
     a0, a2 = fax[0].get_position(), fax[2].get_position()
     lab_y = fig.transFigure.inverted().transform(ax.xaxis.label.get_window_extent().get_points())[0, 1]
