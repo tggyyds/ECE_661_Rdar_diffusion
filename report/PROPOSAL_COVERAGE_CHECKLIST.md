@@ -52,7 +52,7 @@
 | 2c | Occupancy IoU, Chamfer, Hausdorff, F@0.25 | 🔶 | observed-region versions, plus unmasked as diagnostic; HD95 reported in tables (max-HD is in the per-frame files) |
 | 2d | Radar vs zero/shuffled radar | ✅ | validation and test (Table 3) |
 | 2e | Parameter count and inference latency | ✅ | Table 5 (TPU v6e-1, fp32) |
-| 3 | Documentation: hyperparameters and commands | ⚠️ | report Appendix A; no standalone `radar_ldm/README.md` |
+| 3 | Documentation: hyperparameters and commands | complete | report Appendix A and root `README.md` |
 
 ## Optional requirement — temporal multi-frame conditioning
 | Item | Status |

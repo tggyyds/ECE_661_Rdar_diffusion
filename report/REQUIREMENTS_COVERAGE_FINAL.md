@@ -28,7 +28,7 @@ Full evidence:
 | D2(c) IoU, Chamfer, Hausdorff, F@0.25 | COMPLETE / MODIFIED (observed-region versions + unmasked diagnostics; HD95 reported, max-HD in the per-frame files) | main Table 1; supp. §C |
 | D2(d) radar vs zero/shuffled radar | COMPLETE; temporal model (post-test, training-time validation, 512 frames): OR-CD 0.208 → 1.031 m (zero) / 1.214 m (shuffled) | supp. Table S5; §K.3 |
 | D2(e) parameters and latency | COMPLETE; DDPM-1000 TPU latency **measured post-test**: 9.30 s per frame (batch 1; DDIM-50 432 ms, DDIM-1 14.1 ms; session 2026-11-18, `results/posttest/tpu_ptd/latency_tinys_s0_ddpm.json`). Temporal model (post-test, 2026-11-19, `results/posttest/tpu_ptf/latency_tmp3.json`): DDIM-1 15.3 ms, DDIM-5 49.1 ms, plus 543 ms host-CPU alignment per frame | supp. Table S6 |
-| D3 hyperparameters and commands | COMPLETE | `radar_ldm/README.md`, supp. §B |
+| D3 hyperparameters and commands | COMPLETE | `README.md`, supp. §B |
 
 ## 2. Completed post-test, and the one item that cannot be completed
 | Requirement | Status | What is missing |

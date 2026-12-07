@@ -38,7 +38,7 @@ Complete every commitment of the proposal and test, on ColoRadar cascade radar â
 | Table comparing schedules, parameterizations, DDIM budgets **on test** | J9 + J11, Table 2 | P0 |
 | Approach a large pretrained-diffusion baseline, faster than radar frame rate, small parameter fraction | SD2-Radar-Large eval (J3) + F10/F11 | P0 |
 | Optional: temporal 3/5 frames, pose alignment, learned weights, dropout, gain vs single frame | Temporal-3 (P0), Temporal-5 (P1) | P0/P1 |
-| Documentation of hyperparameters + commands | `radar_ldm/README.md`, configs | P0 |
+| Documentation of hyperparameters + commands | `README.md`, configs | P0 |
 
 ## 4. Run list (training runs; everything else is evaluation of these checkpoints)
 Measured cost basis (J0): full training step 0.61 s at batch 32 (width-independent), compile â‰ˆ 6 min per process. Flex $1.35/h, on-demand $2.70/h.

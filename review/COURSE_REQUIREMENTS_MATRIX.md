@@ -52,7 +52,7 @@ Planned new repo: `~/ece661/radar_ldm/` (module names below are planned paths).
 | D2c | Occupancy IoU, Chamfer, Hausdorff, F-score@0.25 m | `eval/metrics.py` (port of `evaluate_radar2lidar_ablation_v2.py` metric block; Chamfer = ½(mean p→g + mean g→p), unsquared, metres — **VERIFIED in old code**) | T1 · TODO |
 | D2d | Radar vs zero / shuffled radar ablation | E-ABL | F18, T1 · TODO |
 | D2e | Parameter count + inference latency | E-PROF | F14, F15, T1 · params calculated, latency TODO |
-| D3 | Documentation: hyperparameters + commands for training and sampling | `radar_ldm/README.md`, `configs/*.yaml` | TODO |
+| D3 | Documentation: hyperparameters + commands for training and sampling | `README.md`, `configs/*.yaml` | TODO |
 
 ## Optional requirement — Temporal multi-frame conditioning
 

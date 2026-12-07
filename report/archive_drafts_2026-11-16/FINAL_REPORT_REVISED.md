@@ -466,7 +466,7 @@ Three patterns are consistent with the metrics:
 | **D1** Training logs and loss curves | complete | Appendix Figures C5, C6 |
 | **D2** Sample grids with DDPM (a) and with DDIM budgets (b) | (a) **not completed**; (b) partial (DDIM-1/5, validation) | Figure 5, Figure C3 |
 | **D2** IoU, Chamfer, Hausdorff, F@0.25 m; radar ablation; params, latency | complete (observed-region versions + unmasked diagnostics) | Tables 2–5 |
-| **D3** Hyperparameters and commands | complete | Appendix A; `radar_ldm/README.md` |
+| **D3** Hyperparameters and commands | complete | Appendix A; `README.md` |
 | **Optional:** temporal multi-frame conditioning | **not completed** | §8 |
 | Additional exploration: diffusion vs regression (3 seeds), boundary error, sampling uncertainty | complete, test-confirmed | §5.4 |
 
@@ -595,7 +595,7 @@ We asked whether a lightweight radar-conditioned latent model can reconstruct us
 
 Table: **Table A1.** Hyperparameters.
 
-The full command list (unit tests, AE training, latent cache, diffusion and regression training, evaluation, latency, GMAC, Claim C, B0, figures and the freeze check) is in `radar_ldm/README.md`. The core commands:
+The full command list (unit tests, AE training, latent cache, diffusion and regression training, evaluation, latency, GMAC, Claim C, B0, figures and the freeze check) is in `README.md`. The core commands:
 
 ```bash
 python radar_ldm/scripts/train_ldm.py --data <DATA> --masks <MASKS> \

@@ -63,7 +63,7 @@ The course rules below come from the revision request. None of them is in the re
 | D2(c) | Occupancy IoU, Chamfer, Hausdorff, F@0.25 m | MODIFIED | Observed-region versions are primary; unmasked versions are reported as a diagnostic; HD95 in the tables (max-HD in the per-frame files) |
 | D2(d) | Radar vs zero / shuffled radar ablation | COMPLETE | validation and test (report Table 3); every model and seed passes |
 | D2(e) | Parameter count and inference latency | COMPLETE | report Table 5 (calculated params/GMAC; measured TPU latency/memory) |
-| D3 | Documentation of hyperparameters and commands | COMPLETE (new) | **`radar_ldm/README.md`** written 2026-11-16 from run metadata and launch scripts; report Appendix A |
+| D3 | Documentation of hyperparameters and commands | COMPLETE (new) | **`README.md`** written 2026-11-16 from run metadata and launch scripts; report Appendix A |
 
 ## 5. Optional Requirement
 **What was proposed.** The proposal ("Optional requirement chosen: Temporal multi-frame conditioning") lists exactly one option: condition on 3 or 5 consecutive frames aligned by ego-pose, fuse them with learned per-frame weights and frame dropout, and measure the gain over single-frame radar. REVIEW.md and MASTER_PLAN.md planned it as P0 ("never cut: … temporal 3-frame").

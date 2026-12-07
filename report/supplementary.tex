@@ -70,7 +70,7 @@ Statistics & 95\,\% percentile sequence-cluster bootstrap, 2\,000 resamples; two
 \bottomrule
 \end{tabular}
 \end{table}
-\textbf{Seeds and implementation.} Tiny-S and Regression-S seeds 0--2, Tiny-L seed 0. Tiny-S seed~0 used a non-capturable AdamW implementation; all later runs (including Regression-S seed~0 from its step-6\,300 resume) used the capturable path (\texttt{--opt\_device\_scalars}); same update rule, float rounding differs. \textbf{Code and commands:} \texttt{radar\_ldm/README.md} (training, sampling, evaluation, latency, GMAC, Claim C, B0, figures, freeze check). \textbf{Compute:} all TPU sessions of the frozen study, including failed attempts, cost \$39.78\Mmeas.
+\textbf{Seeds and implementation.} Tiny-S and Regression-S seeds 0--2, Tiny-L seed 0. Tiny-S seed~0 used a non-capturable AdamW implementation; all later runs (including Regression-S seed~0 from its step-6\,300 resume) used the capturable path (\texttt{--opt\_device\_scalars}); same update rule, float rounding differs. \textbf{Code and commands:} the repository root \texttt{README.md} (training, sampling, evaluation, figures, and report build). \textbf{Compute:} all TPU sessions of the frozen study, including failed attempts, cost \$39.78\Mmeas.
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{figures/supp_F06.pdf}\\[4pt]
 \includegraphics[width=\textwidth]{figures/supp_F09.pdf}
