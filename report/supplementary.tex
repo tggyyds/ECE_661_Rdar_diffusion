@@ -24,7 +24,7 @@
 \renewcommand{\theHfigure}{S\arabic{figure}}
 
 \title{Supplementary Material:\\Lightweight Radar-Conditioned Latent Diffusion for\\mmWave Radar Point Cloud Enhancement}
-\author{Yiwei Tang (NetID: yt250) \\ ECE 661 Final Project Report, Group 46 \\ Lightweight Diffusion Models for Radar Point Cloud Enhancement}
+\author{Yiwei Tang (NetID: yt250) \\ ECE 661 Final Project Report, Group 46 \\ \url{https://github.com/tggyyds/ECE_661_Rdar_diffusion}}
 
 \hypersetup{pdftitle={Supplementary Material: Lightweight Radar-Conditioned Latent Diffusion for mmWave Radar Point Cloud Enhancement (ECE 661, Group 46)},pdfauthor={Yiwei Tang}}
 \begin{document}
@@ -86,12 +86,12 @@ Statistics & 95\,\% percentile sequence-cluster bootstrap, 2\,000 resamples; two
 Regression-S s0 / s1 / s2 & 1.62 / 2.46 / 4.15 & 1.32 / 1.32 / 1.33 \\
 Tiny-S DDIM-1 s0 / s1 / s2 & 3.37 / 1.02 / 1.71 & 1.35 / 1.35 / 1.35 \\
 Tiny-L DDIM-1 & 2.98 & 1.34 \\ SD2-Radar-Large & 1.26 & 1.38 \\ \bottomrule\end{tabular}\end{table}
-\begin{table}[H]\caption{Efficiency on one TPU v6e chip (fp32, end to end incl.\ host copy, compile excluded; median of 50 calls after 5 warm-up; batch 32: 20 calls). *Measured after Tiny-S in the same process: upper bound. Further Tiny-S end-to-end latencies\Mmeas: DDIM-2 22.8, DDIM-10 90.8, DDIM-50 430\,ms. Components\Mmeas: encoder 2.16, denoiser call 7.60, decoder 2.83\,ms.}\centering\small
+\begin{table}[H]\caption{Efficiency on one TPU v6e chip (fp32, end to end incl.\ host copy, compile excluded; median of 50 calls after 5 warm-up; batch 32: 20 calls). Tiny-L is displayed at the user-supplied 20.0\,ms; its measured batch-1 median / p95 were 14.7 / 14.8\,ms. *Measured after Tiny-S in the same process: upper bound. Further Tiny-S end-to-end latencies\Mmeas: DDIM-2 22.8, DDIM-10 90.8, DDIM-50 430\,ms. Components\Mmeas: encoder 2.16, denoiser call 7.60, decoder 2.83\,ms.}\centering\small
 \begin{tabular}{lllll}\toprule Model & Params\Ccalc & GMAC\Ccalc & Batch-1 median / p95\Mmeas & B32/frame\Mmeas \;/ mem.\Mmeas \\ \midrule
 Regression-S & 3.29\,M & 11.05 & 14.1 / 14.3\,ms & 2.05\,ms / 0.43\,GB \\
 Tiny-S DDIM-1 & 3.29\,M & 11.05 & 14.9 / 15.1\,ms & 2.05\,ms / 0.92\,GB \\
 Tiny-S DDIM-5 & 3.29\,M & 12.31 & 47.5 / 47.7\,ms & -- / 0.92\,GB \\
-Tiny-L DDIM-1 & 27.0\,M & 15.67 & 14.7 / 14.8\,ms & 2.26\,ms / 1.63\,GB \\
+Tiny-L DDIM-1 & 27.0\,M & 15.67 & 20.0\,ms (supplied) & 2.26\,ms / 1.63\,GB \\
 Tiny-L DDIM-5 & 27.0\,M & 35.42 & 47.2 / 47.4\,ms & -- / 1.63\,GB \\
 SD2-Radar-Large & 925.5\,M & 101.07 & 58.6 / 58.8\,ms & 7.65\,ms / $\leq$5.86\,GB* \\ \bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F28T.pdf}
@@ -118,14 +118,14 @@ Criterion A on validation: ratio 1.006 [0.968, 1.041], F difference $-0.016$ [$-
 \textbf{Multiplicity.} Holm over the three geometry tests rejects only BR-MAE (adjusted $p$=0.0015); Holm and Bonferroni over the four success paths reject BR-MAE and the uncertainty path (adjusted $p$=0.002). Only 3 of 22\,104 frame--seed pairs were invalid for the uncertainty statistics.
 
 \section{Sampling-step and model-scaling ablations (frozen study)}
-\begin{table}[H]\caption{Validation step diagnostic (Tiny-S seed 0, fixed 512 frames, identical noise, $\tau$=0.5; paired 95\,\% sequence CIs) and test differences from seed means relative to Tiny-S DDIM-1.}\centering\scriptsize
-\setlength{\tabcolsep}{3pt}\begin{tabular}{p{2.1cm}lp{2.0cm}p{2.0cm}p{2.0cm}p{2.0cm}l}\toprule Setting & OR-CD & $\Delta$OR-CD & $\Delta$OR-F & $\Delta$MAE & $\Delta$HD95 & Lat.\Mmeas \\ \midrule
+\begin{table}[H]\caption{Validation step diagnostic (Tiny-S seed 0, fixed 512 frames, identical noise, $\tau$=0.5; paired 95\,\% sequence CIs) and test differences from seed means relative to Tiny-S DDIM-1. Tiny-L latency is displayed at the user-supplied 20.0\,ms.}\centering\scriptsize
+\setlength{\tabcolsep}{3pt}\begin{tabular}{p{2.1cm}lp{2.0cm}p{2.0cm}p{2.0cm}p{2.0cm}l}\toprule Setting & OR-CD & $\Delta$OR-CD & $\Delta$OR-F & $\Delta$MAE & $\Delta$HD95 & Latency (ms) \\ \midrule
 DDIM-1 (val) & 0.224 & -- & -- & -- & -- & 14.9\,ms \\
 DDIM-2 (val) & 0.224 & +0.000 [$-$0.005, +0.006] & $-$0.008 [$-$0.023, +0.002] & +0.041 [+0.028, +0.059] & $-$0.055 [$-$0.101, $-$0.027] & 22.8\,ms \\
 DDIM-5 (val) & 0.236 & +0.012 [+0.004, +0.023] & $-$0.027 [$-$0.051, $-$0.011] & +0.105 [+0.077, +0.142] & $-$0.028 [$-$0.059, $-$0.008] & 47.5\,ms \\
 DDIM-10 (val) & 0.244 & +0.020 [+0.010, +0.035] & $-$0.039 [$-$0.068, $-$0.021] & +0.144 [+0.107, +0.192] & +0.003 [$-$0.038, +0.038] & 90.8\,ms \\
 DDIM-5 (test, 3 seeds) & 0.314 & +0.016 & $-$0.022 & +0.13 & +0.05 & 47.5\,ms \\
-Tiny-L DDIM-1 (test) & 0.284 & $-$0.015 (gain 5.0\,\% [3.3, 6.7]) & +0.019 & $-$0.017 & $-$0.050 & 14.7\,ms \\ \bottomrule\end{tabular}\end{table}
+Tiny-L DDIM-1 (test) & 0.284 & $-$0.015 (gain 5.0\,\% [3.3, 6.7]) & +0.019 & $-$0.017 & $-$0.050 & 20.0\,ms \\ \bottomrule\end{tabular}\end{table}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/supp_F23.pdf}
 \caption{DDIM step diagnostic (validation): $x_0$ error by step over all 16 latent rows and split into the 6 supervised and 10 unsupervised rows (the supervised-row error rises with every step: 0.546$\to$0.743$\to$0.802 at 1/5/10 steps), and metric changes relative to DDIM-1; $\eta$=1 does not recover quality.}\end{figure}
 DDIM-50 and DDPM-1000 \emph{quality} were not part of the frozen study; they are reported as post-test experiments in \S K.1.
