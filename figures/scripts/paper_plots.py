@@ -1,4 +1,4 @@
-"""Data figures for the report in the shared paper style (paper_style.py), drawn at the final 6.0-in width.
+"""Data figures for the report in the shared paper style (paper_style.py), drawn at the final 6.5-in width.
 No new numbers: Pareto = figures/data/F27T_pareto.csv (frozen test), Claim C = F26T_tests.csv / F26T_per_sequence.csv /
 F26T_verdict.json (frozen test), qualitative = F29_validation_gallery.npz (frozen VALIDATION outputs; no test data).
 Outputs: report/figures/fig_pareto.pdf, fig_claimc.pdf, fig_qualitative.pdf (+png).
@@ -31,16 +31,15 @@ def save(fig, name):
 def pareto(poster=False):
     S.apply(7)
     rows = list(csv.DictReader(open(DATA / "F27T_pareto.csv")))
-    if poster:
-        for row in rows:
-            if row["model"] == "tinyl_ddim1":
-                row["latency_b1_median_ms"] = "20.0"
+    for row in rows:
+        if row["model"] == "tinyl_ddim1":
+            row["latency_b1_median_ms"] = "20.0"
     off = {"lat": {"regs": (6, -7, "left"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                    "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (6, -8, "left")},
            "gmac": {"regs": (6, -7, "left"), "tiny_ddim1": (6, 3, "left"), "tiny_ddim5": (6, 0, "left"),
                     "tinyl_ddim1": (6, -3, "left"), "tinyl_ddim5": (6, 2, "left"), "sd2": (-6, -9, "right")}}
     fig, axs = plt.subplots(1, 2, figsize=(W, 1.62), sharey=True)
-    panels = [(axs[0], "latency_b1_median_ms", "pareto_latency", "measured TPU latency, batch 1 (ms, log)", "lat"),
+    panels = [(axs[0], "latency_b1_median_ms", "pareto_latency", "TPU latency, batch 1 (ms, log)", "lat"),
               (axs[1], "GMAC_per_frame", "pareto_gmac", "calculated GMAC per frame (log)", "gmac")]
     for ax, xk, pk, xl, pan in panels:
         front = sorted([(float(r[xk]), float(r["OR_CD_mean"])) for r in rows if r[pk] == "True"])

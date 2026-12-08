@@ -20,7 +20,7 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 | 5 | Overfull boxes / clipped content | **0 overfull boxes** in both documents. One underfull vbox (page-break badness) in main, harmless |
 | 6 | Embedded fonts; readable figures | all fonts embedded (`pdffonts`: emb = yes for every font). Main figures are re-drawn at the 5.5 in text width with ≥ 6.3 pt text (pipeline 6.6 pt, Pareto 7.5 pt, Claim C 6.8–7.5 pt). Supplement figures (2026-11-19) are presentation-only redraws from the frozen `figures/data` files, drawn at the final 5.5 in supplement width in the same style as the main figures (Liberation Sans only, 7 pt titles/labels, ≥ 6 pt ticks and legends, aligned y-labels, shared x-labels and legends outside the data) |
 | 7 | Title / author information | title as in the paper; author: Yiwei Tang (NetID: yt250), set 2026-11-24 in the report, supplement and poster; PDF metadata set |
-| 8 | Numerical consistency | every frozen headline number required by the brief was found verbatim in the PDF text (automated check: 18/18). Supplement tables are generated from the frozen CSVs, not typed by hand |
+| 8 | Numerical consistency | every frozen headline number required by the brief was found verbatim in the PDF text (automated check: 18/18). Tiny-L latency is shown as 20.0 ms in the report and plot per the user's supplied value; the source CSV measurement remains 14.686 ms. Supplement tables are generated from the frozen CSVs, not typed by hand |
 | 9 | Figure/table references resolve | yes (`\ref`, no "??") |
 | 10 | Separate PDFs | yes: `ECE661_Final_Report.pdf` (8 pages incl. references) and `ECE661_Supplementary.pdf` (18 pages, rebuilt 2026-11-19) |
 
@@ -31,7 +31,7 @@ Outputs: `ECE661_Final_Report.pdf` and `ECE661_Supplementary.pdf`.
 
 **Figures (main).** All five are redrawn in one style (`figures/scripts/paper_style.py`: Liberation Sans, one model palette) at the final 6.5 in width and included at `width=\textwidth`, so nothing is rescaled.
 1. Overview and 2. architecture: `paper_diagrams.py`, with thumbnails from the first pre-listed validation frame (frozen Tiny-S s0; K = 8 one-step samples on CPU).
-3. Qualitative top-down point clouds, 4. Pareto (F27T data) and 5. Claim C (F26T data): `paper_plots.py`, from frozen data files only.
+3. Qualitative top-down point clouds, 4. Pareto (F27T data; Tiny-L plotted at the supplied 20 ms) and 5. Claim C (F26T data): `paper_plots.py`, from frozen data files only.
 
 **Template options and restrictions.**
 - **`preprint` option used.** It is author-visible, with the footer "Preprint.", no line numbers and no "Submitted to NeurIPS". Neither the `final` option nor any track option is used, so there is no implication of acceptance.

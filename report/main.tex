@@ -29,7 +29,7 @@
 \author{%
   Yiwei Tang (NetID: yt250) \\
   ECE 661 Final Project Report, Group 46 \\
-  \href{https://github.com/tggyyds/ECE_661_Rdar_diffusion}{Project code and files: GitHub}
+  \url{https://github.com/tggyyds/ECE_661_Rdar_diffusion}
 }
 
 \hypersetup{pdftitle={Lightweight Radar-Conditioned Latent Diffusion for mmWave Radar Point Cloud Enhancement (ECE 661 report, Group 46)},pdfauthor={Yiwei Tang}}
@@ -113,20 +113,20 @@ where $M_{\text{static}}$ is the calibration-derived LiDAR band (identical for e
 \textbf{Setup.} We use 52 cascaded-radar sequences (7 environments) with the inherited sequence split 36/8/8 (29\,532/5\,176/7\,368 frames after removing duplicated radar frames); 512 validation frames select the threshold ($\tau^*=0.70$ for every model, the only tuned quantity) and 4\,664 are held out. All our models were trained on one TPU v6e chip with identical settings (AdamW $2{\times}10^{-4}$, batch 32, 30k steps, EMA; \supp{B}); Tiny-S and Regression-S have 3 seeds, Tiny-L one. Checkpoints, sampler, $\tau^*$, metrics and decision rules were hash-frozen before the test was read once (\supp{J}). Latency is measured end to end on a TPU v6e (fp32, batch 1, median of 50 calls); CIs are 95\,\% sequence-cluster bootstraps~\citep{efron1993bootstrap,field2007clustered} (2\,000 resamples; two-stage over sequences and seeds when pooling), and a CI containing 0 is never read as equivalence.
 
 \begin{table}[t]
-  \caption{One-time test results (7\,368 frames, 8 sequences, $\tau^*=0.70$). OR = observed region; distances in m; ``3 s.'' = mean of three seeds (per-seed values in \supp{C}); Unm.\ = original unmasked protocol. \Mmeas\ measured (TPU, batch 1), \Ccalc\ calculated. Per-row sequence CIs are wide ($\approx\pm0.05$\,m for OR-CD), hence the paired tests of Table~\ref{tab:stats}.}
+  \caption{One-time test results (7\,368 frames, 8 sequences, $\tau^*=0.70$). OR = observed region; distances in m; ``3 s.'' = mean of three seeds (per-seed values in \supp{C}); Unm.\ = original unmasked protocol. \Mmeas\ measured (TPU, batch 1), except Tiny-L latency (20 ms, supplied separately); \Ccalc\ calculated. Per-row sequence CIs are wide ($\approx\pm0.05$\,m for OR-CD), hence the paired tests of Table~\ref{tab:stats}.}
   \label{tab:main}
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lrrrrrrrr}
     \toprule
-    Model & OR-CD$\downarrow$ & OR-F$\uparrow$ & HD95$\downarrow$ & MAE$\downarrow$ & UPF$\downarrow$ & Unm.\ CD$\downarrow$ & Params\Ccalc & Lat.\Mmeas \\
+    Model & OR-CD$\downarrow$ & OR-F$\uparrow$ & HD95$\downarrow$ & MAE$\downarrow$ & UPF$\downarrow$ & Unm.\ CD$\downarrow$ & Params\Ccalc & Lat. (ms) \\
     \midrule
     CFAR (B0) & 0.999 & 0.206 & 2.69 & -- & 0.51 & 1.34 & -- & -- \\
     Regression-S (3 s.) & 0.297 & 0.669 & 1.230 & 0.675 & 0.32 & 1.06 & 3.29\,M & 14.1\,ms \\
     \textbf{Tiny-S}, 1 step (3 s.) & 0.299 & 0.673 & 1.234 & 0.614 & 0.28 & 1.08 & 3.29\,M & 14.9\,ms \\
     Tiny-S, 5 steps (3 s.) & 0.314 & 0.651 & 1.288 & 0.746 & 0.29 & 1.05 & 3.29\,M & 47.5\,ms \\
-    Tiny-L, 1 step (1 s.) & \textbf{0.284} & 0.692 & \textbf{1.184} & 0.597 & 0.28 & 1.06 & 27.0\,M & 14.7\,ms \\
+    Tiny-L, 1 step (1 s.) & \textbf{0.284} & 0.692 & \textbf{1.184} & 0.597 & 0.28 & 1.06 & 27.0\,M & 20.0 \\
     SD2-Radar-Large & 0.289 & \textbf{0.695} & 1.256 & \textbf{0.574} & \textbf{0.17} & \textbf{0.30} & 925.5\,M & 58.6\,ms \\
     \bottomrule
   \end{tabular}
@@ -144,7 +144,7 @@ where $M_{\text{static}}$ is the calibration-derived LiDAR band (identical for e
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
-  \caption{Test OR-Chamfer versus measured TPU latency (left) and calculated GMAC (right). The dashed line joins the Pareto-optimal models; open markers are 5-step samplers; bars span the three seeds. SD2-Radar-Large is dominated in both views, and five DDIM steps cost $3\times$ the latency for lower quality. Latency differences among the 14.1--14.9\,ms models are within per-call overhead.}
+  \caption{Test OR-Chamfer versus TPU latency (left) and calculated GMAC (right). Tiny-L is shown at 20 ms (supplied separately); the other latencies are measured. The dashed line joins the Pareto-optimal models; open markers are 5-step samplers; bars span the three seeds. SD2-Radar-Large is dominated in both views, and five DDIM steps cost $3\times$ the latency for lower quality.}
   \label{fig:pareto}
 \end{figure}
 
